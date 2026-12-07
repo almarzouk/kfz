@@ -1,0 +1,3 @@
+@import "@werkstattos/config/tailwind";
+
+@source "../ui/src/**/*.{ts,tsx}";

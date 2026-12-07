@@ -1,0 +1,20 @@
+{
+  "name": "@werkstattos/config",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node -e \"process.exit(0)\"",
+    "lint": "node -e \"process.exit(0)\"",
+    "typecheck": "node -e \"process.exit(0)\""
+  },
+  "exports": {
+    "./eslint": "./eslint.config.mjs",
+    "./typescript": "./tsconfig.base.json",
+    "./tailwind": "./tailwind.preset.css"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "typescript-eslint": "^8.46.0"
+  }
+}

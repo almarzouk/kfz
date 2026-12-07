@@ -1,0 +1,7 @@
+{
+  "extends": "@werkstattos/config/typescript",
+  "compilerOptions": {
+    "rootDir": "src"
+  },
+  "include": ["src/**/*"]
+}

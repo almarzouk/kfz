@@ -1,0 +1,20 @@
+{
+  "name": "@werkstattos/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "lint": "node -e \"process.exit(0)\"",
+    "test": "node -e \"process.exit(0)\""
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@werkstattos/config": "workspace:*",
+    "typescript": "^5"
+  }
+}
