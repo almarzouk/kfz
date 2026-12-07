@@ -9,8 +9,8 @@
 #   docker compose --profile ops run --rm kfz-ops php artisan migrate --force
 #   docker compose up -d
 #
-# Memory limits (sum 1312m ≈ 1.3 GB): api 320m, worker 128m, scheduler 192m,
-# web 192m, admin 96m, gotenberg 384m. kfz-ops is a one-off tool container.
+# Memory limits (sum 1440m ≈ 1.4 GB): api 320m, worker 128m, scheduler 192m,
+# web 192m, admin 96m, gotenberg 512m. kfz-ops is a one-off tool container.
 
 name: kfz
 
@@ -201,7 +201,7 @@ services:
   kfz-gotenberg:
     image: gotenberg/gotenberg:8
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 512m
     command:
       - gotenberg
       - --libreoffice-disable-routes=true

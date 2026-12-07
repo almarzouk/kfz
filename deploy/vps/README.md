@@ -32,8 +32,8 @@ platform-admin login in the API yet.
 | `kfz-scheduler` | same image, `schedule:work` (owner DB role) | 192m | edge, internal |
 | `kfz-web` | `docker/production/web` (Next.js standalone) | 192m | edge |
 | `kfz-admin` | `docker/production/admin` | 96m | edge |
-| `kfz-gotenberg` | `gotenberg/gotenberg:8` (LibreOffice routes off) | 384m | internal only |
-| **Total** | | **1312m** | |
+| `kfz-gotenberg` | `gotenberg/gotenberg:8` (LibreOffice routes off) | 512m | internal only |
+| **Total** | | **1440m** | |
 | `kfz-ops` (profile `ops`, one-off) | api image, owner DB role | 384m | edge, internal |
 
 Service names double as DNS names on `edge`, all prefixed `kfz-`.
