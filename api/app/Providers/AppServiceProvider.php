@@ -28,10 +28,14 @@ use App\Domain\Scheduling\Events\AppointmentMissed;
 use App\Domain\WorkOrders\Events\WorkOrderStatusChanged;
 use App\Domain\WorkOrders\Listeners\ApplyQcChecklistOnStatusTransition;
 use App\Models\Company;
+use App\Support\Auth\RlsAwareEloquentUserProvider;
 use App\Support\Observability\BindSentryScope;
 use App\Support\Observability\DegradedPath;
 use App\Support\Observability\ProductionChannelMisconfigured;
 use App\Support\Observability\ValidateProductionConfiguration;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -91,6 +95,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Cashier::useCustomerModel(Company::class);
+
+        Auth::provider('rls-eloquent', function (Application $app, array $config): RlsAwareEloquentUserProvider {
+            return new RlsAwareEloquentUserProvider($app->make(Hasher::class), $config['model']);
+        });
 
         Password::defaults(fn () => Password::min(12)->mixedCase()->numbers());
 

@@ -62,6 +62,7 @@ use App\Http\Controllers\WorkOrderItemController;
 use App\Http\Controllers\WorkOrderMediaController;
 use App\Http\Controllers\WorkOrderTaskController;
 use App\Http\Controllers\WorkshopResourceController;
+use App\Http\Middleware\AllowPreTenantLookups;
 use App\Http\Middleware\EnsureTenantNotSuspended;
 use App\Http\Middleware\SetTenantContext;
 use Illuminate\Support\Facades\Route;
@@ -290,21 +291,24 @@ Route::middleware(['auth:sanctum', SetTenantContext::class, EnsureTenantNotSuspe
     }
 });
 
-Route::post('/stripe/webhook', StripeWebhookController::class);
+Route::post('/stripe/webhook', StripeWebhookController::class)->middleware(AllowPreTenantLookups::class);
 
 Route::prefix('auth')->group(function (): void {
     Route::get('/bootstrap', BootstrapController::class)->middleware(SetTenantContext::class);
-    Route::post('/signup', [SignupController::class, 'store'])->middleware('throttle:5,1');
-    Route::post('/login', [LoginController::class, 'store'])
-        ->middleware(app()->environment(['local', 'testing']) ? [] : 'throttle:10,1');
     Route::get('/session', SessionController::class)->middleware('auth:sanctum');
 
-    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])
-        ->middleware('throttle:5,1');
-    Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+    Route::middleware(AllowPreTenantLookups::class)->group(function (): void {
+        Route::post('/signup', [SignupController::class, 'store'])->middleware('throttle:5,1');
+        Route::post('/login', [LoginController::class, 'store'])
+            ->middleware(app()->environment(['local', 'testing']) ? [] : 'throttle:10,1');
 
-    Route::get('/invitation/{token}', [InvitationController::class, 'show']);
-    Route::post('/invitation/{token}/accept', [InvitationController::class, 'accept']);
+        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])
+            ->middleware('throttle:5,1');
+        Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+
+        Route::get('/invitation/{token}', [InvitationController::class, 'show']);
+        Route::post('/invitation/{token}/accept', [InvitationController::class, 'accept']);
+    });
 });
 
 if (app()->environment('local', 'testing')) {

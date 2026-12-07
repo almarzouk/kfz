@@ -11,12 +11,13 @@ use App\Http\Controllers\Portal\PortalProfileController;
 use App\Http\Controllers\Portal\PortalSubscriptionController;
 use App\Http\Controllers\Portal\PortalVehicleController;
 use App\Http\Controllers\SevenIoWebhookController;
+use App\Http\Middleware\AllowPreTenantLookups;
 use App\Http\Middleware\SetPortalContext;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/webhooks/seven-io/sms', SevenIoWebhookController::class);
+Route::post('/webhooks/seven-io/sms', SevenIoWebhookController::class)->middleware(AllowPreTenantLookups::class);
 
-Route::prefix('portal/auth')->group(function (): void {
+Route::prefix('portal/auth')->middleware(AllowPreTenantLookups::class)->group(function (): void {
     Route::post('/magic-link', [PortalAuthController::class, 'requestMagicLink']);
     Route::post('/exchange', [PortalAuthController::class, 'exchange']);
 });

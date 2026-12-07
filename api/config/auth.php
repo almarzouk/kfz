@@ -68,11 +68,11 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'rls-eloquent',
             'model' => env('AUTH_MODEL', User::class),
         ],
         'portal_accounts' => [
-            'driver' => 'eloquent',
+            'driver' => 'rls-eloquent',
             'model' => PortalAccount::class,
         ],
 

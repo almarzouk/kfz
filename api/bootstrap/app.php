@@ -5,6 +5,7 @@ use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\PublicBookingController;
 use App\Http\Controllers\PublicQuoteApprovalController;
 use App\Http\Middleware\AddSentryContext;
+use App\Http\Middleware\AllowPreTenantLookups;
 use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\SetTenantContext;
 use Illuminate\Auth\Middleware\Authenticate;
@@ -30,16 +31,18 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/kiosk.php'));
 
             Route::get('/api/v1/billing-documents/{billingDocument}/download', [BillingDocumentController::class, 'signedDownload'])
-                ->middleware('signed')
+                ->middleware(['signed', AllowPreTenantLookups::class])
                 ->name('billing-documents.download');
 
-            Route::get('/api/v1/public/quote-approvals/{token}', [PublicQuoteApprovalController::class, 'show']);
-            Route::post('/api/v1/public/quote-approvals/{token}', [PublicQuoteApprovalController::class, 'store']);
-            Route::get('/api/v1/public/quote-approvals/{token}/media/{mediaId}', [PublicQuoteApprovalController::class, 'media']);
+            Route::middleware(AllowPreTenantLookups::class)->group(function (): void {
+                Route::get('/api/v1/public/quote-approvals/{token}', [PublicQuoteApprovalController::class, 'show']);
+                Route::post('/api/v1/public/quote-approvals/{token}', [PublicQuoteApprovalController::class, 'store']);
+                Route::get('/api/v1/public/quote-approvals/{token}/media/{mediaId}', [PublicQuoteApprovalController::class, 'media']);
 
-            Route::get('/api/v1/public/booking/{slug}', [PublicBookingController::class, 'show']);
-            Route::get('/api/v1/public/booking/{slug}/slots', [PublicBookingController::class, 'slots']);
-            Route::post('/api/v1/public/booking/{slug}', [PublicBookingController::class, 'store']);
+                Route::get('/api/v1/public/booking/{slug}', [PublicBookingController::class, 'show']);
+                Route::get('/api/v1/public/booking/{slug}/slots', [PublicBookingController::class, 'slots']);
+                Route::post('/api/v1/public/booking/{slug}', [PublicBookingController::class, 'store']);
+            });
 
             Route::middleware('api')
                 ->prefix('api/v1')
