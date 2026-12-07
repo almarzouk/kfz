@@ -27,7 +27,7 @@ final class StoreVehicleDocument
             $this->safeFilename($file),
         );
 
-        $storageDisk = 'documents';
+        $storageDisk = (string) config('filesystems.uploads_disk', 'documents');
 
         Storage::disk($storageDisk)->put($path, $file->getContent());
 

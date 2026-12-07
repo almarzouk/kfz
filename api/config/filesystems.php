@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Uploads Disk
+    |--------------------------------------------------------------------------
+    |
+    | Disk used for user uploads (work order media, vehicle documents,
+    | inspection protocols). The "documents" disk is S3/MinIO by default and
+    | a local directory when DOCUMENTS_DISK_DRIVER=local (single-server setups).
+    |
+    */
+
+    'uploads_disk' => env('UPLOADS_DISK', 'documents'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
@@ -66,7 +79,12 @@ return [
             'secret' => env('AWS_SECRET_ACCESS_KEY'),
             'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => env('AWS_BUCKET'),
-            'url' => env('AWS_URL'),
+            // Local driver: files are streamed by Laravel via short-lived signed
+            // URLs under /api/files/documents (temporaryUrl support).
+            'url' => env('DOCUMENTS_DISK_DRIVER', 's3') === 'local'
+                ? rtrim((string) env('APP_URL', 'http://localhost'), '/').'/api/files/documents'
+                : env('AWS_URL'),
+            'serve' => true,
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'root' => storage_path('app/documents'),

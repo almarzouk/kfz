@@ -54,7 +54,7 @@ final class StoreInspectionDocument
             $originalFilename,
         );
 
-        $disk = 'documents';
+        $disk = (string) config('filesystems.uploads_disk', 'documents');
         Storage::disk($disk)->put($path, $bytes);
 
         return VehicleDocument::query()->create([

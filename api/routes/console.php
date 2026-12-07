@@ -24,3 +24,4 @@ Schedule::call(function (): void {
     );
 })->everyMinute();
 Schedule::command('automation:tick')->everyFifteenMinutes();
+Schedule::command('audit:partition-maintain')->dailyAt('01:30');

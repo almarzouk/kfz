@@ -28,7 +28,7 @@ final class StoreWorkOrderMedia
             $this->safeFilename($file),
         );
 
-        $disk = 'documents';
+        $disk = (string) config('filesystems.uploads_disk', 'documents');
 
         Storage::disk($disk)->put($path, $file->getContent());
 
