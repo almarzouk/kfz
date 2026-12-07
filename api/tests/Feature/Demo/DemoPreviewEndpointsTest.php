@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 
@@ -68,7 +69,10 @@ function demoTablesFingerprint(): array
 {
     $ignored = ['sessions', 'cache', 'cache_locks', 'sqlite_sequence'];
 
-    return collect(DB::select("select name from sqlite_master where type = 'table'"))
+    // Schema::getTables() works on SQLite and Postgres alike (the suite runs on both).
+    return collect(Schema::getTables())
+        ->reject(fn (array $table): bool => DB::connection()->getDriverName() === 'pgsql'
+            && $table['schema'] !== 'public')
         ->pluck('name')
         ->reject(fn (string $table): bool => in_array($table, $ignored, true))
         ->sort()
