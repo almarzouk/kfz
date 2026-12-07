@@ -1,0 +1,40 @@
+[
+    {
+        "id": "document:stable-id",
+        "type": "document",
+        "icon": "file-text",
+        "occurred_at": "2026-07-12T10:00:00+00:00",
+        "title": "Dokument: HU Bericht",
+        "summary": "hu.pdf",
+        "meta": {
+            "document_id": "document-id",
+            "category": "hu_bericht",
+            "mime_type": "application\/pdf"
+        }
+    },
+    {
+        "id": "work_order:stable-id",
+        "type": "work_order",
+        "icon": "clipboard-list",
+        "occurred_at": "2026-07-10T10:00:00+00:00",
+        "title": "Auftrag A-2026-00100",
+        "summary": "Status: anfrage",
+        "meta": {
+            "work_order_id": "work-order-id",
+            "number": "A-2026-00100",
+            "status": "anfrage"
+        }
+    },
+    {
+        "id": "mileage:stable-id",
+        "type": "mileage",
+        "icon": "gauge",
+        "occurred_at": "2026-07-01T10:00:00+00:00",
+        "title": "Kilometerstand erfasst",
+        "summary": "50.000 km",
+        "meta": {
+            "km": 50000,
+            "source": "reception"
+        }
+    }
+]

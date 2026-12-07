@@ -1,0 +1,1093 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to function is_array\(\) with array\{key\: string, channel\: string, subject\: string\|null, body\: string\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Automation/Actions/ResetAutomationRecipe.php
+
+		-
+			message: '#^Offset ''attribution_days'' on array\{recipe_key\: string, name\: string, is_active\: bool, trigger\: array\<string, mixed\>, conditions\: list\<array\<string, mixed\>\>, steps\: list\<array\<string, mixed\>\>, goal\: array\<string, mixed\>\|null, channel_policy\: array\<string, mixed\>\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Automation/Actions/ResetAutomationRecipe.php
+
+		-
+			message: '#^Offset ''body'' on array\{key\: string, channel\: string, subject\: string\|null, body\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Automation/Actions/ResetAutomationRecipe.php
+
+		-
+			message: '#^Offset ''channel'' on array\{key\: string, channel\: string, subject\: string\|null, body\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Automation/Actions/ResetAutomationRecipe.php
+
+		-
+			message: '#^Offset ''conditions'' on array\{recipe_key\: string, name\: string, is_active\: bool, trigger\: array\<string, mixed\>, conditions\: list\<array\<string, mixed\>\>, steps\: list\<array\<string, mixed\>\>, goal\: array\<string, mixed\>\|null, channel_policy\: array\<string, mixed\>\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Automation/Actions/ResetAutomationRecipe.php
+
+		-
+			message: '#^Offset ''key'' on array\{key\: string, channel\: string, subject\: string\|null, body\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Automation/Actions/ResetAutomationRecipe.php
+
+		-
+			message: '#^Offset ''templates'' on array\{recipe_key\: string, name\: string, is_active\: bool, trigger\: array\<string, mixed\>, conditions\: list\<array\<string, mixed\>\>, steps\: list\<array\<string, mixed\>\>, goal\: array\<string, mixed\>\|null, channel_policy\: array\<string, mixed\>\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Automation/Actions/ResetAutomationRecipe.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Domain/Automation/Attribution/RecordAutomationAttribution.php
+
+		-
+			message: '#^Method App\\Domain\\Automation\\Engine\\AutomationTick\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Automation/Engine/AutomationTick.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\Company\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Automation/Engine/ExecutionDispatcher.php
+
+		-
+			message: '#^Property App\\Domain\\Automation\\Engine\\ExecutionDispatcher\:\:\$communicationLogger is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Automation/Engine/ExecutionDispatcher.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Domain/Automation/Engine/OccurrenceMaterializer.php
+
+		-
+			message: '#^Method App\\Domain\\Automation\\Engine\\OccurrenceMaterializer\:\:materialize\(\) should return array\{occurrence\: App\\Models\\AutomationOccurrence, created\: bool\}\|null but returns array\{occurrence\: App\\Models\\AutomationOccurrence\|null, created\: bool\}\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Automation/Engine/OccurrenceMaterializer.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Automation/Ledger/AutomationLedgerQuery.php
+
+		-
+			message: '#^Parameter \#1 \$document of method App\\Domain\\Automation\\Attribution\\RecordAutomationAttribution\:\:forPaidInvoice\(\) expects App\\Models\\BillingDocument, App\\Models\\BillingDocument\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Automation/Listeners/RecordAutomationAttributionOnInvoicePaid.php
+
+		-
+			message: '#^Method App\\Domain\\Automation\\Schedules\\CompleteWorkOrder\:\:execute\(\) should return array\{work_order\: App\\Models\\WorkOrder, service_records\: list\<App\\Models\\ServiceRecord\>, detected_service_types\: list\<array\<string, mixed\>\>\} but returns array\{work_order\: App\\Models\\WorkOrder\|null, service_records\: list\<App\\Models\\ServiceRecord\>, detected_service_types\: list\<array\{service_type\: string, label\: string, source\: string, matched_item_ids\: list\<string\>\}\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Automation/Schedules/CompleteWorkOrder.php
+
+		-
+			message: '#^Parameter \#1 \$workOrder of event class App\\Domain\\WorkOrders\\Events\\WorkOrderCompleted constructor expects App\\Models\\WorkOrder in App\\Domain\\WorkOrders\\Events\\WorkOrderCompleted\:\:dispatch\(\), App\\Models\\WorkOrder\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Automation/Schedules/CompleteWorkOrder.php
+
+		-
+			message: '#^Parameter \#1 \$workOrder of method App\\Domain\\Inventory\\Actions\\ConsumeWorkOrderParts\:\:execute\(\) expects App\\Models\\WorkOrder, App\\Models\\WorkOrder\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Automation/Schedules/CompleteWorkOrder.php
+
+		-
+			message: '#^Property App\\Domain\\Automation\\Schedules\\ServiceScheduleCalculator\:\:\$kmPerDayForecaster is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Automation/Schedules/ServiceScheduleCalculator.php
+
+		-
+			message: '#^Method App\\Domain\\Automation\\Seeders\\StarterRecipes\:\:definitions\(\) should return list\<array\{recipe_key\: string, name\: string, is_active\: bool, trigger\: array\<string, mixed\>, conditions\: list\<array\<string, mixed\>\>, steps\: list\<array\<string, mixed\>\>, goal\: array\<string, mixed\>\|null, channel_policy\: array\<string, mixed\>\|null, \.\.\.\}\> but returns array\{array\<string, mixed\>, array\<string, mixed\>, array\<string, mixed\>, array\<string, mixed\>, array\<string, mixed\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Automation/Seeders/StarterRecipes.php
+
+		-
+			message: '#^Method App\\Domain\\Automation\\Support\\QuietHoursGate\:\:isDispatchAllowed\(\) has parameter \$channelPolicy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Automation/Support/QuietHoursGate.php
+
+		-
+			message: '#^Method App\\Domain\\Automation\\Support\\RateCapGate\:\:allows\(\) has parameter \$channelPolicy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Automation/Support/RateCapGate.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\BillingDocument but returns App\\Models\\BillingDocument\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/Actions/CreateBillingDocumentFromWorkOrder.php
+
+		-
+			message: '#^Parameter \#1 \$num1 of function bcmul expects numeric\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Billing/Actions/CreateCreditNote.php
+
+		-
+			message: '#^Parameter \#2 \$document of method App\\Domain\\Billing\\Actions\\FinalizeBillingDocument\:\:execute\(\) expects App\\Models\\BillingDocument, App\\Models\\BillingDocument\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Billing/Actions/CreateCreditNote.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\BillingDocument but returns App\\Models\\BillingDocument\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/Actions/FinalizeBillingDocument.php
+
+		-
+			message: '#^Parameter \#1 \$customer of method App\\Domain\\Billing\\BillingSnapshotBuilder\:\:customerSnapshot\(\) expects App\\Models\\Customer, App\\Models\\Customer\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Billing/Actions/FinalizeBillingDocument.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\BillingDocument but returns App\\Models\\BillingDocument\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/Actions/SendBillingDocument.php
+
+		-
+			message: '#^Parameter \$customer of method App\\Domain\\Messaging\\CommunicationLogger\:\:sendMailable\(\) expects App\\Models\\Customer, App\\Models\\Customer\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Billing/Actions/SendBillingDocument.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\BillingDocument but returns App\\Models\\BillingDocument\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/Actions/UpdateBillingDocument.php
+
+		-
+			message: '#^Method App\\Domain\\Billing\\BillingTotalsCalculator\:\:calculate\(\) should return array\{net_cents\: int, vat_cents\: int, gross_cents\: int, net_by_rate\: array\<string, int\>, vat_by_rate\: array\<string, int\>, vat_breakdown\: list\<array\{rate\: float, net_cents\: int, vat_cents\: int\}\>\} but returns array\{net_cents\: int, vat_cents\: int, gross_cents\: int, net_by_rate\: array\<int\|string, int\>, vat_by_rate\: array\<int\|string, int\>, vat_breakdown\: list\<array\{rate\: float, net_cents\: int, vat_cents\: int\}\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/BillingTotalsCalculator.php
+
+		-
+			message: '#^Cannot call method startOfDay\(\) on Illuminate\\Support\\Carbon\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Billing/Datev/GenerateDatevExport.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Domain/Billing/Datev/GenerateDatevExport.php
+
+		-
+			message: '#^Method App\\Domain\\Billing\\Datev\\GenerateDatevExport\:\:buildCsv\(\) has parameter \$documents with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Domain/Billing/Datev/GenerateDatevExport.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Billing/Datev/GenerateDatevExport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>debitor_account" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Billing/Datev/GenerateDatevExport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Billing/Datev/GenerateDatevExport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>e_invoice_format" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Billing/EInvoice/ArchiveBillingDocumentEInvoice.php
+
+		-
+			message: '#^Property App\\Domain\\Billing\\EInvoice\\XRechnungUblBuilder\:\:\$en16931 is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Billing/EInvoice/XRechnungUblBuilder.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>leitweg_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Billing/EInvoice/XRechnungUblBuilder.php
+
+		-
+			message: '#^Parameter \#2 \$document of method App\\Domain\\Billing\\Actions\\FinalizeBillingDocument\:\:execute\(\) expects App\\Models\\BillingDocument, App\\Models\\BillingDocument\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Billing/Payments/CreateDunningDocument.php
+
+		-
+			message: '#^Parameter \#1 \$document of event class App\\Domain\\Billing\\Events\\InvoiceOverdue constructor expects App\\Models\\BillingDocument in App\\Domain\\Billing\\Events\\InvoiceOverdue\:\:dispatch\(\), App\\Models\\BillingDocument\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Billing/Payments/MarkOverdueInvoices.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: app/Domain/Billing/Payments/PaymentStatusCalculator.php
+
+		-
+			message: '#^Method App\\Domain\\Billing\\Payments\\PaymentStatusCalculator\:\:refreshStatus\(\) should return App\\Models\\BillingDocument but returns App\\Models\\BillingDocument\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/Payments/PaymentStatusCalculator.php
+
+		-
+			message: '#^Method App\\Domain\\Billing\\Payments\\ReceivablesAgingReport\:\:forCompany\(\) should return array\{buckets\: array\{current\: array\{label\: string, count\: int, open_cents\: int\}, days_1_30\: array\{label\: string, count\: int, open_cents\: int\}, days_31_60\: array\{label\: string, count\: int, open_cents\: int\}, days_61_90\: array\{label\: string, count\: int, open_cents\: int\}, days_90_plus\: array\{label\: string, count\: int, open_cents\: int\}\}, total_open_cents\: int, documents\: list\<array\<string, mixed\>\>\} but returns array\{buckets\: non\-empty\-array\<string, array\{label\?\: ''1–30 Tage''\|''31–60 Tage''\|''61–90 Tage''\|''\> 90 Tage''\|''Nicht fällig'', count\: int\<0, max\>, open_cents\: int\<0, max\>\}\>, total_open_cents\: int\<0, max\>, documents\: list\<array\{id\: string, number\: string\|null, status\: string, customer_id\: string, customer_name\: mixed, due_date\: string\|null, open_cents\: int\<1, max\>, gross_cents\: int, \.\.\.\}\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/Payments/ReceivablesAgingReport.php
+
+		-
+			message: '#^Offset ''open_cents'' might not exist on array\{label\?\: ''1–30 Tage''\|''31–60 Tage''\|''61–90 Tage''\|''\> 90 Tage''\|''Nicht fällig'', count\: int\<1, max\>, open_cents\?\: int\<0, max\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Domain/Billing/Payments/ReceivablesAgingReport.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\Payment but returns App\\Models\\Payment\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Billing/Payments/RecordPayment.php
+
+		-
+			message: '#^PHPDoc tag @return with type list\<string\> is incompatible with native type string\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Domain/Billing/Pdf/BillingMandatoryFieldsChecklist.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<480, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: app/Domain/Dashboard/DashboardQuery.php
+
+		-
+			message: '#^Method App\\Domain\\Dashboard\\DashboardQuery\:\:recentOrders\(\) should return list\<array\<string, mixed\>\> but returns array\<int, array\{id\: string, number\: string, status\: string, status_label\: string\|null, customer_name\: string\|null, vehicle_plate\: string\|null, vehicle_model\: string, gross_cents\: int, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Dashboard/DashboardQuery.php
+
+		-
+			message: '#^Offset ''count'' on array\{label\: string, count\: int, open_cents\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Dashboard/DashboardQuery.php
+
+		-
+			message: '#^Offset ''open_cents'' on array\{label\: string, count\: int, open_cents\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Dashboard/DashboardQuery.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Domain/Dashboard/DashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$part of event class App\\Domain\\Inventory\\Events\\StockBelowMinimum constructor expects App\\Models\\Part in App\\Domain\\Inventory\\Events\\StockBelowMinimum\:\:dispatch\(\), App\\Models\\Part\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Inventory/Actions/CheckStockMinimumAlert.php
+
+		-
+			message: '#^Method App\\Domain\\Inventory\\Actions\\RecordGoodsIn\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Inventory/Actions/RecordGoodsIn.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\StockMovement but returns App\\Models\\StockMovement\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Inventory/Actions/RecordStockMovement.php
+
+		-
+			message: '#^Parameter \#1 \$part of method App\\Domain\\Inventory\\Actions\\CheckStockMinimumAlert\:\:evaluate\(\) expects App\\Models\\Part, App\\Models\\Part\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Inventory/Actions/RecordStockMovement.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Part\>\:\:orWhereKey\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Inventory/Actions/ResolvePartScan.php
+
+		-
+			message: '#^Method App\\Domain\\Inventory\\Queries\\PurchaseSuggestionQuery\:\:groupedBySupplier\(\) should return list\<array\{supplier\: array\{id\: string, name\: string\}\|null, parts\: list\<array\<string, mixed\>\>\}\> but returns array\<int, array\{supplier\: array\{id\: string, name\: string\}\|null, parts\: array\<int, array\{id\: string, sku\: string\|null, name\: string, current_qty\: float, min_stock\: float, suggested_qty\: float\|int\}\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Inventory/Queries/PurchaseSuggestionQuery.php
+
+		-
+			message: '#^Method App\\Domain\\Inventory\\Support\\InventorySettingsResolver\:\:forCompany\(\) should return array\{allow_negative_stock\: bool, markup_matrix\: list\<array\{max_cents\: int\|null, percent\: int\}\>\} but returns array\{allow_negative_stock\: bool, markup_matrix\: array\<mixed\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Inventory/Support/InventorySettingsResolver.php
+
+		-
+			message: '#^Offset ''percent'' on array\{max_cents\: int\|null, percent\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Inventory/Support/MarkupCalculator.php
+
+		-
+			message: '#^Method App\\Domain\\Kiosk\\CreateKioskStationPairing\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Kiosk/CreateKioskStationPairing.php
+
+		-
+			message: '#^Method App\\Domain\\Kiosk\\PairKioskStation\:\:execute\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Kiosk/PairKioskStation.php
+
+		-
+			message: '#^Property App\\Domain\\Kiosk\\ProcessKioskAction\:\:\$clockOut is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Kiosk/ProcessKioskAction.php
+
+		-
+			message: '#^Method App\\Domain\\Kiosk\\SyncKioskEvents\:\:resolveEventEmployee\(\) should return App\\Models\\EmployeeProfile but returns App\\Models\\EmployeeProfile\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\EmployeeProfile\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Kiosk/SyncKioskEvents.php
+
+		-
+			message: '#^Parameter \#4 \$workOrder of method App\\Domain\\Kiosk\\ProcessKioskAction\:\:execute\(\) expects App\\Models\\WorkOrder\|null, App\\Models\\WorkOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\WorkOrder\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Kiosk/SyncKioskEvents.php
+
+		-
+			message: '#^Comparison operation "\<" between 2 and 2 is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 1
+			path: app/Domain/Messaging/OpeningHoursFormatter.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>brand" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>model" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>phone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>plate" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/TemplateContextFactory.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Domain/People/Time/TimesheetAnomalyDetector.php
+
+		-
+			message: '#^Method App\\Domain\\People\\Time\\TimesheetBuilder\:\:build\(\) should return array\{employee_id\: string, month\: string, target_minutes\: int, totals\: array\<string, int\>, warnings\: list\<array\{date\: string, code\: string, message\: string\}\>, entries\: list\<App\\Models\\TimeEntry\>\} but returns array\{employee_id\: string, month\: non\-falsy\-string, target_minutes\: int, totals\: array\{attendance\: int, break\: int, work\: int, all\: int\}, warnings\: list\<array\{date\: string, code\: string, message\: string\}\>, entries\: array\<int, App\\Models\\TimeEntry\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/People/Time/TimesheetBuilder.php
+
+		-
+			message: '#^Instanceof between string\|null and Illuminate\\Support\\Carbon will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Domain/Platform/Billing/BillingLifecycleManager.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Domain/Platform/Billing/BillingLifecycleManager.php
+
+		-
+			message: '#^Access to an undefined property Stripe\\StripeObject\:\:\$object\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Platform/Billing/StripeBillingGatewayImpl.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Domain/Platform/Billing/UsageLimitService.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\Seeders\\DemoTenant\:\:seedAutomations\(\) has parameter \$customers with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Domain/Platform/Seeders/DemoTenant.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\Seeders\\DemoTenant\:\:seedAutomations\(\) has parameter \$vehicles with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Domain/Platform/Seeders/DemoTenant.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\Seeders\\DemoTenant\:\:seedTodayAppointments\(\) has parameter \$customers with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Domain/Platform/Seeders/DemoTenant.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\Seeders\\DemoTenant\:\:seedTodayAppointments\(\) has parameter \$vehicles with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Domain/Platform/Seeders/DemoTenant.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\Seeders\\DemoTenant\:\:seedWorkOrderStates\(\) has parameter \$customers with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Domain/Platform/Seeders/DemoTenant.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\Seeders\\DemoTenant\:\:seedWorkOrderStates\(\) has parameter \$vehicles with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Domain/Platform/Seeders/DemoTenant.php
+
+		-
+			message: '#^Parameter \#2 \$document of method App\\Domain\\Billing\\Actions\\FinalizeBillingDocument\:\:execute\(\) expects App\\Models\\BillingDocument, App\\Models\\BillingDocument\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Platform/Seeders/DemoTenant.php
+
+		-
+			message: '#^Method App\\Domain\\Portal\\Actions\\IssuePortalMagicLink\:\:forAccount\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Portal/Actions/IssuePortalMagicLink.php
+
+		-
+			message: '#^Method App\\Domain\\Portal\\Support\\PortalBrandingResolver\:\:forCompany\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Portal/Support/PortalBrandingResolver.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(array\{name\: string, logo_url\: string\|null, primary_color\: string, secondary_color\: string\}\>\)\: Unexpected token "\>", expected TOKEN_HORIZONTAL_WS at offset 102 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/Domain/Portal/Support/PortalBrandingResolver.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\Appointment but returns App\\Models\\Appointment\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Scheduling/Actions/BookAppointment.php
+
+		-
+			message: '#^Method App\\Domain\\Scheduling\\Actions\\CancelAppointment\:\:execute\(\) should return App\\Models\\Appointment but returns App\\Models\\Appointment\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Scheduling/Actions/CancelAppointment.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\Appointment but returns App\\Models\\Appointment\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Scheduling/Actions/RescheduleAppointment.php
+
+		-
+			message: '#^Property App\\Domain\\Scheduling\\SlotEngine\:\:\$conflictChecker is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Scheduling/SlotEngine.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between 2 and 2 will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: app/Domain/Scheduling/SlotEngine.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Support\\Carbon and Illuminate\\Support\\Carbon will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 2
+			path: app/Domain/Scheduling/Support/IcsCalendarBuilder.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\CustomerSubscription but returns App\\Models\\CustomerSubscription\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Subscriptions/Actions/CancelCustomerSubscription.php
+
+		-
+			message: '#^Offset ''iban'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Domain/Subscriptions/Actions/GenerateSepaPain008.php
+
+		-
+			message: '#^Method App\\Domain\\Subscriptions\\Actions\\RedeemSubscriptionEntitlement\:\:execute\(\) should return array\{redemption\: App\\Models\\SubscriptionRedemption, item\: App\\Models\\WorkOrderItem\} but returns array\{redemption\: App\\Models\\SubscriptionRedemption, item\: App\\Models\\WorkOrderItem\|null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Subscriptions/Actions/RedeemSubscriptionEntitlement.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\TireStorage but returns App\\Models\\TireStorage\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/TireStorage/Actions/RetrieveTireSet.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\TireStorage but returns App\\Models\\TireStorage\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/TireStorage/Actions/StoreTireSet.php
+
+		-
+			message: '#^Method App\\Domain\\Vehicles\\VehicleTimelinePortalSerializer\:\:forVehicle\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{id\: string, type\: string, icon\: string, occurred_at\: string, title\: string, summary\: string\|null, meta\: array\<string, mixed\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Vehicles/VehicleTimelinePortalSerializer.php
+
+		-
+			message: '#^Cannot access property \$status on App\\Models\\WorkOrder\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/WorkOrders/Actions/ProcessQuoteApproval.php
+
+		-
+			message: '#^Method Illuminate\\Database\\Eloquent\\Model\:\:refresh\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Domain/WorkOrders/Actions/ProcessQuoteApproval.php
+
+		-
+			message: '#^Cannot access property \$company on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/AutomationPolicyController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PortalAccount\|App\\Models\\User\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AutomationRuleController.php
+
+		-
+			message: '#^Parameter \#1 \$rule of method App\\Domain\\Automation\\Rules\\AutomationRuleDryRun\:\:definitionFromRule\(\) expects App\\Models\\AutomationRule, App\\Models\\AutomationRule\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\AutomationRule\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AutomationRuleController.php
+
+		-
+			message: '#^Parameter \#2 \$user of method App\\Domain\\Automation\\Actions\\SaveAutomationRule\:\:create\(\) expects App\\Models\\User, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AutomationRuleController.php
+
+		-
+			message: '#^Parameter \#2 \$user of method App\\Domain\\Automation\\Actions\\SendAutomationRuleTest\:\:execute\(\) expects App\\Models\\User, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AutomationRuleController.php
+
+		-
+			message: '#^Parameter \#3 \$user of method App\\Domain\\Automation\\Actions\\SaveAutomationRule\:\:update\(\) expects App\\Models\\User, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AutomationRuleController.php
+
+		-
+			message: '#^Parameter \#2 \$approver of method App\\Domain\\People\\Actions\\ApproveAvailability\:\:execute\(\) expects App\\Models\\User, App\\Models\\PortalAccount\|App\\Models\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AvailabilityController.php
+
+		-
+			message: '#^Cannot access property \$company on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 7
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Parameter \#1 \$company of method App\\Domain\\Billing\\Actions\\CreateBillingDocumentFromWorkOrder\:\:execute\(\) expects App\\Models\\Company, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Parameter \#1 \$company of method App\\Domain\\Billing\\Actions\\CreateCreditNote\:\:execute\(\) expects App\\Models\\Company, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Parameter \#1 \$company of method App\\Domain\\Billing\\Actions\\FinalizeBillingDocument\:\:execute\(\) expects App\\Models\\Company, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Parameter \#1 \$company of method App\\Domain\\Billing\\Actions\\UpdateBillingDocument\:\:execute\(\) expects App\\Models\\Company, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Parameter \#2 \$sender of method App\\Domain\\Billing\\Actions\\SendBillingDocument\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Parameter \#3 \$creator of method App\\Domain\\Billing\\Actions\\CreateCreditNote\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Parameter \#3 \$finalizer of method App\\Domain\\Billing\\Actions\\FinalizeBillingDocument\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BillingDocumentController.php
+
+		-
+			message: '#^Cannot access property \$company_id on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/CustomerSubscriptionController.php
+
+		-
+			message: '#^Parameter \#1 \$product of method App\\Domain\\Subscriptions\\Actions\\CreateCustomerSubscription\:\:execute\(\) expects App\\Models\\SubscriptionProduct, App\\Models\\SubscriptionProduct\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\SubscriptionProduct\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CustomerSubscriptionController.php
+
+		-
+			message: '#^Parameter \#2 \$workOrder of method App\\Domain\\Subscriptions\\Actions\\RedeemSubscriptionEntitlement\:\:execute\(\) expects App\\Models\\WorkOrder, App\\Models\\WorkOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\WorkOrder\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CustomerSubscriptionController.php
+
+		-
+			message: '#^Cannot access property \$company_id on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/DatevExportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Part\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Part\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InventoryOperationsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorkOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\WorkOrder\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InventoryOperationsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorkOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\WorkOrder\>\:\:\$number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InventoryOperationsController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\WorkOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\WorkOrder\>\:\:items\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/InventoryOperationsController.php
+
+		-
+			message: '#^Cannot access property \$company_id on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/InventoryOperationsController.php
+
+		-
+			message: '#^Parameter \#3 \$actor of method App\\Domain\\Inventory\\Actions\\RecordGoodsIn\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/InventoryOperationsController.php
+
+		-
+			message: '#^Parameter \#3 \$actor of method App\\Domain\\Inventory\\Actions\\RecordStockMovement\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/InventoryOperationsController.php
+
+		-
+			message: '#^Parameter \#1 \$employee of method App\\Domain\\Kiosk\\ProcessKioskAction\:\:execute\(\) expects App\\Models\\EmployeeProfile, App\\Models\\EmployeeProfile\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\EmployeeProfile\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/KioskController.php
+
+		-
+			message: '#^Parameter \#4 \$workOrder of method App\\Domain\\Kiosk\\ProcessKioskAction\:\:execute\(\) expects App\\Models\\WorkOrder\|null, App\\Models\\WorkOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\WorkOrder\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/KioskController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/MeController.php
+
+		-
+			message: '#^Cannot access constant class on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: classConstant.nonObject
+			count: 4
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Parameter \#3 \$recorder of method App\\Domain\\Billing\\Payments\\RecordPayment\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PaymentController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/PlantafelController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PlantafelController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PlantafelController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/PlatformBillingController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\Customer\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Portal/PortalBookingController.php
+
+		-
+			message: '#^Parameter \#2 \$service of method App\\Domain\\Scheduling\\SlotEngine\:\:availableSlots\(\) expects App\\Models\\BookableService, App\\Models\\BookableService\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\BookableService\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Portal/PortalBookingController.php
+
+		-
+			message: '#^Parameter \#2 \$vehicle of method App\\Http\\Controllers\\Portal\\PortalBookingController\:\:authorizePortalVehicle\(\) expects App\\Models\\Vehicle, App\\Models\\Vehicle\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Vehicle\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Portal/PortalBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Portal\\PortalMediaController\:\:download\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Portal/PortalMediaController.php
+
+		-
+			message: '#^Parameter \#2 \$service of method App\\Domain\\Scheduling\\SlotEngine\:\:availableSlots\(\) expects App\\Models\\BookableService, App\\Models\\BookableService\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\BookableService\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PublicBookingController.php
+
+		-
+			message: '#^Template type T of method App\\Http\\Controllers\\PublicBookingController\:\:runInTenant\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: app/Http/Controllers/PublicBookingController.php
+
+		-
+			message: '#^Binary operation "\*" between float\|string and int results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/PublicQuoteApprovalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PublicQuoteApprovalController\:\:media\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PublicQuoteApprovalController.php
+
+		-
+			message: '#^Cannot access property \$company on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/ReceivablesController.php
+
+		-
+			message: '#^Parameter \#1 \$company of method App\\Domain\\Billing\\Payments\\CreateDunningDocument\:\:execute\(\) expects App\\Models\\Company, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ReceivablesController.php
+
+		-
+			message: '#^Parameter \#1 \$company of method App\\Domain\\Billing\\Payments\\ReceivablesAgingReport\:\:forCompany\(\) expects App\\Models\\Company, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ReceivablesController.php
+
+		-
+			message: '#^Parameter \#5 \$actor of method App\\Domain\\Billing\\Payments\\CreateDunningDocument\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ReceivablesController.php
+
+		-
+			message: '#^Parameter \#1 \$company of method App\\Http\\Controllers\\ServiceItemMappingController\:\:mappings\(\) expects App\\Models\\Company, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ServiceItemMappingController.php
+
+		-
+			message: '#^Cannot access property \$company_id on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/TenantGdprController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/TenantGdprController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/TenantGdprController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/TimeEntryController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\TireStorage\:\:\$count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TireStorageController.php
+
+		-
+			message: '#^Parameter \#2 \$issuer of method App\\Domain\\WorkOrders\\Actions\\IssueQuoteApprovalLink\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WorkOrderApprovalLinkController.php
+
+		-
+			message: '#^Parameter \#3 \$actor of method App\\Domain\\Automation\\Schedules\\CompleteWorkOrder\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WorkOrderCompletionController.php
+
+		-
+			message: '#^Parameter \#3 \$actor of method App\\Domain\\WorkOrders\\Actions\\TransitionWorkOrderStatus\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WorkOrderController.php
+
+		-
+			message: '#^Parameter \#3 \$creator of method App\\Domain\\WorkOrders\\Actions\\CreateWorkOrder\:\:execute\(\) expects App\\Models\\User\|null, App\\Models\\PortalAccount\|App\\Models\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WorkOrderController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PortalAccount\|App\\Models\\User\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/EnsureTenantNotSuspended.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$discount_percent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$qty\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$source_item_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$unit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$unit_price_cents\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Billing\\BillingDocumentItemResource\:\:\$vat_rate\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Billing/BillingDocumentItemResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Resources/Billing/BillingDocumentResource.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/Billing/PaymentResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Resources/Portal/PortalInvoiceResource.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Resources/Subscriptions/CustomerSubscriptionResource.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/Subscriptions/CustomerSubscriptionResource.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\Customer\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Resources/TireStorage/TireStorageResource.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\Vehicle\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Resources/TireStorage/TireStorageResource.php
+
+		-
+			message: '#^Cannot access property \$plate on App\\Models\\Vehicle\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Resources/TireStorage/TireStorageResource.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/TireStorage/TireStorageResource.php

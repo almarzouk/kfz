@@ -1,0 +1,4 @@
+"EXTF";700;21;"Buchungsstapel";13;20260120100000;1001;2002;20260101;20260131;"EUR";""
+"Umsatz (ohne Soll/Haben-Kz)";"Soll/Haben-Kennzeichen";"WKZ Umsatz";"Kurs";"Basis-Umsatz";"WKZ Basis-Umsatz";"Konto";"Gegenkonto (ohne BU-Schlüssel)";"BU-Schlüssel";"Belegdatum";"Belegfeld 1";"Buchungstext";"Kostenstelle"
+"100,00";"S";"EUR";"";"";"";"10000";"8400";"";"15012026";"RE-2026-00001";"Rechnung";""
+"119,00";"H";"EUR";"";"";"";"1200";"10000";"";"15012026";"RE-2026-00001";"Zahlungseingang";""

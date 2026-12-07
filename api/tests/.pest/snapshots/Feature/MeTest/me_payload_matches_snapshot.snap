@@ -1,0 +1,141 @@
+{
+    "user": {
+        "name": "Max Meyer",
+        "email": "max@meyer.example",
+        "locale": "de"
+    },
+    "company": {
+        "name": "Musterwerkstatt Meyer",
+        "slug": "meyer",
+        "billing_status": "trialing"
+    },
+    "permissions": [
+        "ai.use",
+        "appointments.manage",
+        "appointments.view",
+        "automation.manage",
+        "automation.view",
+        "billing_saas.manage",
+        "customers.create",
+        "customers.delete",
+        "customers.export",
+        "customers.update",
+        "customers.view",
+        "dashboard.view",
+        "dunning.manage",
+        "employees.manage",
+        "employees.view",
+        "inspections.perform",
+        "inventory.consume",
+        "inventory.manage",
+        "inventory.purchase",
+        "inventory.view",
+        "invoices.manage",
+        "payments.manage",
+        "portal.manage",
+        "quotes.manage",
+        "reports.view",
+        "reports.view_operational",
+        "reports.view_receivables",
+        "settings.manage",
+        "subscriptions_customers.manage",
+        "time.admin.view",
+        "time.track",
+        "tire_storage.manage",
+        "tire_storage.view",
+        "vehicles.manage",
+        "vehicles.view",
+        "work_orders.approve_qc",
+        "work_orders.assign",
+        "work_orders.create",
+        "work_orders.pricing",
+        "work_orders.update_status",
+        "work_orders.view"
+    ],
+    "features": {
+        "customer_portal": false,
+        "automation_engine": true,
+        "automation_builder": false,
+        "sms_channel": false,
+        "whatsapp_channel": false,
+        "inventory_module": true,
+        "tire_hotel": false,
+        "subscriptions_module": false,
+        "ai_assistant": false,
+        "advanced_reports": false,
+        "multi_location": false,
+        "api_access": false,
+        "online_booking_public": false,
+        "plantafel": false,
+        "e_invoice_xml": true
+    },
+    "limits": {
+        "users": 3,
+        "automation_sends": 150,
+        "ai_actions": 0,
+        "locations": 1,
+        "storage_gb": 10
+    },
+    "usage": {
+        "users": {
+            "usage": 1,
+            "limit": 3,
+            "status": "ok",
+            "percent": 33
+        },
+        "automation_sends": {
+            "usage": 0,
+            "limit": 150,
+            "status": "ok",
+            "percent": 0
+        }
+    },
+    "billing": {
+        "past_due": false,
+        "automation_paused": false,
+        "notifications": {
+            "automation_sends_warn": false,
+            "automation_sends_blocked": false,
+            "users_warn": false,
+            "users_blocked": false
+        }
+    },
+    "onboarding": {
+        "required": true,
+        "completed": false,
+        "progress_percent": 0,
+        "steps": [
+            {
+                "key": "workshop_data",
+                "label": "Werkstatt-Daten",
+                "completed": false,
+                "completed_at": null
+            },
+            {
+                "key": "logo",
+                "label": "Logo",
+                "completed": false,
+                "completed_at": null
+            },
+            {
+                "key": "opening_hours",
+                "label": "\u00d6ffnungszeiten",
+                "completed": false,
+                "completed_at": null
+            },
+            {
+                "key": "tax_number",
+                "label": "Steuernummer",
+                "completed": false,
+                "completed_at": null
+            },
+            {
+                "key": "invite_team",
+                "label": "Team einladen",
+                "completed": false,
+                "completed_at": null
+            }
+        ]
+    },
+    "running_timer": null
+}
