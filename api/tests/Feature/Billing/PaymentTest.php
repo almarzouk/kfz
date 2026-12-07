@@ -1,44 +1,14 @@
 <?php
 
-use App\Domain\Billing\Actions\CreateBillingDocumentFromWorkOrder;
-use App\Domain\Billing\Actions\FinalizeBillingDocument;
-use App\Domain\Billing\Actions\UpdateBillingDocument;
 use App\Domain\Billing\Events\InvoiceOverdue;
 use App\Domain\Billing\Payments\MarkOverdueInvoices;
 use App\Domain\Billing\Pdf\RenderBillingDocument;
 use App\Domain\Billing\States\BillingDocumentStatus;
-use App\Domain\Billing\States\BillingDocumentType;
 use App\Models\BillingDocument;
 use App\Models\Company;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
-
-function createFinalizedInvoice(Company $company, array $overrides = []): BillingDocument
-{
-    fakeGotenbergBillingPdf();
-
-    $workOrder = createWorkOrderWithItems($company);
-
-    return withTenant($company, function () use ($company, $workOrder, $overrides): BillingDocument {
-        $document = app(CreateBillingDocumentFromWorkOrder::class)->execute(
-            $company,
-            $workOrder,
-            BillingDocumentType::Invoice,
-        );
-
-        app(UpdateBillingDocument::class)->execute($company, $document, array_merge([
-            'issue_date' => now()->toDateString(),
-            'service_date' => now()->toDateString(),
-            'due_date' => now()->addDays(14)->toDateString(),
-        ], $overrides));
-
-        return app(FinalizeBillingDocument::class)->execute(
-            $company,
-            $document->fresh(['items', 'customer', 'vehicle']),
-        );
-    });
-}
 
 test('partial payments compute invoice status correctly', function (int $amount, string $expectedStatus) {
     $company = Company::factory()->create();
