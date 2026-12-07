@@ -34,10 +34,19 @@ test('every tenant isolation policy honours the explicit bypass flag', function 
 
     expect($policies)->not->toBeEmpty();
 
+    $missing = [];
+
     foreach ($policies as $policy) {
-        expect($policy->qual)->toContain('app.rls_bypass', "USING of {$policy->policyname} on {$policy->tablename}");
-        expect($policy->with_check)->toContain('app.rls_bypass', "WITH CHECK of {$policy->policyname} on {$policy->tablename}");
+        if (! str_contains((string) $policy->qual, 'app.rls_bypass')) {
+            $missing[] = "USING of {$policy->policyname} on {$policy->tablename}";
+        }
+
+        if (! str_contains((string) $policy->with_check, 'app.rls_bypass')) {
+            $missing[] = "WITH CHECK of {$policy->policyname} on {$policy->tablename}";
+        }
     }
+
+    expect($missing)->toBe([]);
 });
 
 test('rls hides rows unless a tenant or an explicit bypass is set', function () {
@@ -125,8 +134,10 @@ test('portal dashboard resolves the customer when connected as the app role', fu
         ]);
     });
 
+    $account = $account->fresh()->withoutRelations();
+
     asAppRole(function () use ($account): void {
-        $this->actingAs($account->fresh()->withoutRelations(), 'portal')
+        $this->actingAs($account, 'portal')
             ->getJson('/api/v1/portal/dashboard')
             ->assertOk();
     });
