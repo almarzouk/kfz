@@ -1,3 +1,5 @@
+import { isDemoModeBody, notifyDemoModeBlocked } from "@/lib/demo-mode";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
 export class ApiClientError extends Error {
@@ -6,6 +8,8 @@ export class ApiClientError extends Error {
     readonly status: number,
     readonly errors?: Record<string, string[]>,
     readonly type?: string,
+    /** True when the API rejected a write because the user is a read-only demo user. */
+    readonly demoMode: boolean = false,
   ) {
     super(message);
     this.name = "ApiClientError";
@@ -18,6 +22,51 @@ let authErrorHandler: AuthErrorHandler | null = null;
 
 export function setAuthErrorHandler(handler: AuthErrorHandler | null): void {
   authErrorHandler = handler;
+}
+
+type ErrorBody = {
+  detail?: string;
+  title?: string;
+  message?: string;
+  errors?: Record<string, string[]>;
+  type?: string;
+} | null;
+
+function toApiClientError(response: Response, body: ErrorBody): ApiClientError {
+  const demoMode = response.status === 403 && isDemoModeBody(body);
+
+  const error = new ApiClientError(
+    body?.detail ?? body?.title ?? body?.message ?? response.statusText,
+    response.status,
+    body?.errors,
+    body?.type,
+    demoMode,
+  );
+
+  if (demoMode) {
+    notifyDemoModeBlocked(error.message);
+  }
+
+  if ([401, 423].includes(response.status)) {
+    authErrorHandler?.(error);
+  }
+
+  return error;
+}
+
+/**
+ * For call sites that use fetch() directly (multipart uploads, file downloads):
+ * returns an ApiClientError (and shows the demo notice) when the API rejected
+ * the request because the user is a read-only demo user.
+ */
+export async function demoModeErrorFrom(response: Response): Promise<ApiClientError | null> {
+  if (response.status !== 403) {
+    return null;
+  }
+
+  const body = (await response.clone().json().catch(() => null)) as ErrorBody;
+
+  return isDemoModeBody(body) ? toApiClientError(response, body) : null;
 }
 
 function apiRoot(path: string): string {
@@ -100,25 +149,7 @@ export async function apiFetch<T>(
     | null;
 
   if (!response.ok) {
-    const problem = body as {
-      detail?: string;
-      title?: string;
-      errors?: Record<string, string[]>;
-      type?: string;
-    } | null;
-
-    const error = new ApiClientError(
-      problem?.detail ?? problem?.title ?? response.statusText,
-      response.status,
-      problem?.errors,
-      problem?.type,
-    );
-
-    if ([401, 423].includes(response.status)) {
-      authErrorHandler?.(error);
-    }
-
-    throw error;
+    throw toApiClientError(response, body as ErrorBody);
   }
 
   if (body !== null && typeof body === "object" && "data" in body) {
@@ -152,22 +183,11 @@ export async function apiFetchEnvelope<T, M = Record<string, unknown>>(
   });
 
   const body = (await response.json().catch(() => null)) as
-    | { data?: T; meta?: M; detail?: string; title?: string; errors?: Record<string, string[]>; type?: string }
+    | { data?: T; meta?: M; detail?: string; title?: string; message?: string; errors?: Record<string, string[]>; type?: string }
     | null;
 
   if (!response.ok) {
-    const error = new ApiClientError(
-      body?.detail ?? body?.title ?? response.statusText,
-      response.status,
-      body?.errors,
-      body?.type,
-    );
-
-    if ([401, 423].includes(response.status)) {
-      authErrorHandler?.(error);
-    }
-
-    throw error;
+    throw toApiClientError(response, body);
   }
 
   return {

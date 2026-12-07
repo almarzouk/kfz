@@ -1,4 +1,10 @@
-import { apiFetch, apiFetchEnvelope, ensureCsrfCookie, getApiBaseUrl } from "@/lib/api";
+import {
+  apiFetch,
+  apiFetchEnvelope,
+  demoModeErrorFrom,
+  ensureCsrfCookie,
+  getApiBaseUrl,
+} from "@/lib/api";
 import type { ImportMapping, ImportRecord, ImportUploadResult } from "@/lib/imports/types";
 
 export const importKeys = {
@@ -32,6 +38,12 @@ export async function uploadImportFile(file: File): Promise<ImportUploadResult> 
     },
     body: form,
   });
+
+  const demoError = await demoModeErrorFrom(response);
+
+  if (demoError) {
+    throw demoError;
+  }
 
   const body = await response.json();
 

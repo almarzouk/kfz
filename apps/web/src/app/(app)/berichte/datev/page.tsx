@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ApiClientError } from "@/lib/api";
+import { ApiClientError, demoModeErrorFrom } from "@/lib/api";
 
 function downloadFilename(contentDisposition: string | null, fallback: string): string {
   if (contentDisposition === null) {
@@ -33,6 +33,12 @@ export default function DatevExportPage() {
       );
 
       if (!response.ok) {
+        const demoError = await demoModeErrorFrom(response);
+
+        if (demoError) {
+          throw demoError;
+        }
+
         const body = (await response.json().catch(() => null)) as {
           detail?: string;
           title?: string;

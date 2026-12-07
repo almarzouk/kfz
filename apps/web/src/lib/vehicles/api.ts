@@ -1,4 +1,10 @@
-import { apiFetch, apiFetchEnvelope, ensureCsrfCookie, getApiBaseUrl } from "@/lib/api";
+import {
+  apiFetch,
+  apiFetchEnvelope,
+  demoModeErrorFrom,
+  ensureCsrfCookie,
+  getApiBaseUrl,
+} from "@/lib/api";
 import type {
   KbaLookupResult,
   MileageLog,
@@ -184,7 +190,7 @@ export async function uploadVehicleDocument(
   });
 
   if (!response.ok) {
-    throw new Error("Dokument konnte nicht hochgeladen werden.");
+    throw (await demoModeErrorFrom(response)) ?? new Error("Dokument konnte nicht hochgeladen werden.");
   }
 
   const body = (await response.json()) as { data: VehicleDocument };

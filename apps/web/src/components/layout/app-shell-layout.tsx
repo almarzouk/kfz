@@ -5,6 +5,7 @@ import { cn } from "@werkstattos/ui";
 import { AppBreadcrumbs, AppSidebar, AppTopbar } from "@/components/layout/app-shell";
 import { AppAuthGuard } from "@/components/auth/app-auth-guard";
 import { BillingStatusBanner } from "@/components/billing/billing-status-banner";
+import { DemoModeBanner, DemoModeNotice } from "@/components/layout/demo-mode-banner";
 import { PermissionGuard } from "@/components/auth/permission-guard";
 
 export function AppShellLayout({ children }: { children: React.ReactNode }) {
@@ -14,6 +15,7 @@ export function AppShellLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <AppAuthGuard>
+      <DemoModeNotice />
       {isOnboarding ? (
         <div className="min-h-screen bg-surface-canvas">{children}</div>
       ) : (
@@ -21,6 +23,7 @@ export function AppShellLayout({ children }: { children: React.ReactNode }) {
           <AppSidebar />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <AppTopbar />
+            <DemoModeBanner />
             <BillingStatusBanner />
             <main
               className={cn(

@@ -1,4 +1,10 @@
-import { apiFetch, apiFetchEnvelope, ensureCsrfCookie, getApiBaseUrl } from "@/lib/api";
+import {
+  apiFetch,
+  apiFetchEnvelope,
+  demoModeErrorFrom,
+  ensureCsrfCookie,
+  getApiBaseUrl,
+} from "@/lib/api";
 import type {
   PaginatedWorkOrders,
   StatusTransitionsMeta,
@@ -181,7 +187,7 @@ export async function uploadWorkOrderMedia(
   });
 
   if (!response.ok) {
-    throw new Error("Medien konnten nicht hochgeladen werden.");
+    throw (await demoModeErrorFrom(response)) ?? new Error("Medien konnten nicht hochgeladen werden.");
   }
 
   const body = (await response.json()) as { data: WorkOrderMedia };

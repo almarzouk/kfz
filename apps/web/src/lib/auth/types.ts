@@ -5,6 +5,8 @@ export interface MeUser {
   name: string;
   email: string;
   locale: string;
+  /** Read-only showcase account: every write is rejected by the API. */
+  is_demo?: boolean;
 }
 
 export interface MeCompany {
