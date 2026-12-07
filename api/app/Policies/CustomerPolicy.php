@@ -31,6 +31,15 @@ class CustomerPolicy extends TenantPolicy
         return $this->hasPermission($user, 'customers.delete');
     }
 
+    /**
+     * Irreversible GDPR erasure (anonymisation) of a customer: owner only,
+     * deliberately not a grantable permission.
+     */
+    public function eraseGdpr(User $user): bool
+    {
+        return $user->hasRole('owner');
+    }
+
     public function export(User $user): bool
     {
         return $this->hasPermission($user, 'customers.export');

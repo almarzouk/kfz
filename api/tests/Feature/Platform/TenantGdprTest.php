@@ -31,7 +31,7 @@ test('owner can export tenant gdpr zip', function () {
         ->and($payload['counts']['customers'])->toBeGreaterThan(0);
 });
 
-test('staff can process portal deletion request', function () {
+test('the owner can process a portal deletion request', function () {
     $company = Company::factory()->create();
     seedTenantRoles($company);
     $user = User::factory()->create(['company_id' => $company->id]);
@@ -64,3 +64,32 @@ test('staff can process portal deletion request', function () {
 
     expect($customer->fresh()->anonymized_at)->not->toBeNull();
 });
+
+test('only the owner can process a portal deletion request', function (string $role) {
+    $company = Company::factory()->create();
+    seedTenantRoles($company);
+    $user = User::factory()->create(['company_id' => $company->id]);
+    assignTenantRole($user, $role);
+
+    $customer = withTenant($company, fn () => Customer::factory()->create([
+        'company_id' => $company->id,
+    ]));
+    $account = withTenant($company, fn () => PortalAccount::factory()->create([
+        'company_id' => $company->id,
+        'customer_id' => $customer->id,
+    ]));
+    $request = withTenant($company, fn () => PortalDeletionRequest::query()->create([
+        'company_id' => $company->id,
+        'portal_account_id' => $account->id,
+        'customer_id' => $customer->id,
+        'status' => PortalDeletionRequest::STATUS_PENDING,
+        'requested_at' => now(),
+    ]));
+
+    $this->actingAs($user)
+        ->postJson("/api/v1/settings/gdpr/deletion-requests/{$request->id}/process")
+        ->assertForbidden();
+
+    expect($customer->fresh()->anonymized_at)->toBeNull()
+        ->and($request->fresh()->status)->toBe(PortalDeletionRequest::STATUS_PENDING);
+})->with(['manager', 'service_advisor', 'office', 'mechanic']);

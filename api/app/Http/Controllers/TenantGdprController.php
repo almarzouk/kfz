@@ -69,7 +69,7 @@ final class TenantGdprController extends Controller
         string $id,
         AnonymizeCustomer $anonymizeCustomer,
     ): JsonResponse {
-        $this->authorize('customers.update');
+        $this->authorize('customers.gdpr_erase');
 
         $deletionRequest = PortalDeletionRequest::query()->findOrFail($id);
 

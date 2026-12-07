@@ -20,6 +20,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('customers.create', [CustomerPolicy::class, 'create']);
         Gate::define('customers.update', [CustomerPolicy::class, 'update']);
         Gate::define('customers.delete', [CustomerPolicy::class, 'delete']);
+        Gate::define('customers.gdpr_erase', [CustomerPolicy::class, 'eraseGdpr']);
         Gate::define('customers.export', [CustomerPolicy::class, 'export']);
     }
 }
