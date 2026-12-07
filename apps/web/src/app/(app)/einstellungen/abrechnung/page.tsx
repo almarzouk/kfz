@@ -3,6 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { Button } from "@werkstattos/ui";
 import { Can } from "@/components/auth/Can";
+import { DemoBillingSettings } from "@/components/demo/demo-billing-settings";
+import { useMe } from "@/lib/auth/hooks";
 import { branding } from "@/lib/branding";
 import { useBillingPortal, useCheckout, usePlatformBillingSummary } from "@/lib/platform-billing/hooks";
 
@@ -62,6 +64,21 @@ function UsageBar({
 }
 
 export default function BillingSettingsPage() {
+  const { data: me, isLoading } = useMe();
+
+  if (isLoading) {
+    return <p className="text-sm text-slate-600">Abrechnung wird geladen…</p>;
+  }
+
+  // The read-only demo login gets a simulated checkout; real tenants keep Stripe.
+  if (me?.user.is_demo) {
+    return <DemoBillingSettings />;
+  }
+
+  return <StripeBillingSettings />;
+}
+
+function StripeBillingSettings() {
   const searchParams = useSearchParams();
   const checkoutState = searchParams.get("checkout");
   const { data, isLoading, isError } = usePlatformBillingSummary();
