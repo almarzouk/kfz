@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "@werkstattos/config/tailwind";
+
+@source "../**/*.{ts,tsx}";
+@source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+:root {
+  color-scheme: light;
+  --background: #f7f8fa;
+  --foreground: #111827;
+  --brand-primary: #ff8c42;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --page-gap: 1.5rem;
+  --section-gap: 1.25rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer components {
+  .app-card {
+    @apply rounded-xl border border-slate-200 bg-white;
+  }
+
+  .app-input {
+    @apply h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15;
+  }
+
+  .app-label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+
+  .app-field {
+    @apply h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15;
+  }
+
+  .nav-item-active {
+    @apply bg-brand-500 font-medium text-white;
+  }
+
+  .nav-item {
+    @apply font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  .kpi-trend-up {
+    @apply text-xs font-medium text-emerald-600;
+  }
+
+  .kpi-trend-down {
+    @apply text-xs font-medium text-rose-600;
+  }
+
+  .breadcrumb-link {
+    @apply text-slate-400 transition-colors duration-150 hover:text-slate-700;
+  }
+
+  .page-enter {
+    @apply animate-[fade-in_0.15s_ease-out];
+  }
+
+  .page-stack {
+    @apply flex flex-col gap-5;
+  }
+
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 bg-slate-900/30;
+  }
+}

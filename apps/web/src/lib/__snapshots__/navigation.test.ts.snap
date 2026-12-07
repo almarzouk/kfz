@@ -1,0 +1,133 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`navigation permissions > manager sees operational nav without settings 1`] = `
+[
+  {
+    "items": [
+      "/dashboard",
+      "/kunden",
+      "/fahrzeuge",
+      "/angebote",
+    ],
+    "section": "Nav.menu",
+  },
+  {
+    "items": [
+      "/auftraege",
+      "/termine",
+      "/auftraege/plantafel",
+      "/annahme",
+    ],
+    "section": "Nav.workshop",
+  },
+  {
+    "items": [
+      "/lager",
+      "/reifenhotel",
+      "/automationen",
+      "/team",
+    ],
+    "section": "Nav.explore",
+  },
+]
+`;
+
+exports[`navigation permissions > mechanic sees only permitted nav 1`] = `
+[
+  {
+    "items": [
+      "/kunden",
+      "/fahrzeuge",
+    ],
+    "section": "Nav.menu",
+  },
+  {
+    "items": [
+      "/auftraege",
+      "/termine",
+      "/auftraege/plantafel",
+      "/annahme",
+    ],
+    "section": "Nav.workshop",
+  },
+  {
+    "items": [
+      "/lager",
+      "/reifenhotel",
+    ],
+    "section": "Nav.explore",
+  },
+]
+`;
+
+exports[`navigation permissions > office sees billing and customer nav without team settings 1`] = `
+[
+  {
+    "items": [
+      "/dashboard",
+      "/kunden",
+      "/fahrzeuge",
+      "/rechnungen",
+      "/zahlungen",
+    ],
+    "section": "Nav.menu",
+  },
+  {
+    "items": [
+      "/auftraege",
+      "/termine",
+      "/auftraege/plantafel",
+      "/berichte/datev",
+      "/annahme",
+    ],
+    "section": "Nav.workshop",
+  },
+  {
+    "items": [
+      "/lager",
+      "/reifenhotel",
+      "/abos",
+      "/automationen",
+    ],
+    "section": "Nav.explore",
+  },
+]
+`;
+
+exports[`navigation permissions > owner sees all nav items 1`] = `
+[
+  {
+    "items": [
+      "/dashboard",
+      "/kunden",
+      "/fahrzeuge",
+      "/rechnungen",
+      "/angebote",
+      "/zahlungen",
+    ],
+    "section": "Nav.menu",
+  },
+  {
+    "items": [
+      "/auftraege",
+      "/termine",
+      "/auftraege/plantafel",
+      "/berichte/datev",
+      "/annahme",
+    ],
+    "section": "Nav.workshop",
+  },
+  {
+    "items": [
+      "/lager",
+      "/reifenhotel",
+      "/abos",
+      "/automationen",
+      "/team",
+      "/team/zeiten",
+      "/einstellungen",
+    ],
+    "section": "Nav.explore",
+  },
+]
+`;
