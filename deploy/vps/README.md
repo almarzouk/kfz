@@ -17,11 +17,15 @@ for its Dockerfiles.
 
 * `https://kfz.82-29-179-157.sslip.io/` → `kfz-web:3000` (staff app, customer portal, booking pages)
 * `…/api/*`, `…/sanctum/*`, `…/up` → `kfz-api:8080`
-* `https://admin-kfz.82-29-179-157.sslip.io/` → `kfz-admin:3001`
+* `https://admin-kfz.82-29-179-157.sslip.io/` → `kfz-admin:3001` (platform admin)
+* `https://admin-kfz…/api/*`, `…/sanctum/*`, `…/up` → `kfz-api:8080` as well
 
-The admin app has no `basePath` support, so it got its own host instead of a
-path (no code changes required). The admin app is still a stub; there is no
-platform-admin login in the API yet.
+The admin app has no `basePath` support, so it has its own host. That host also
+proxies the API paths, so the admin app calls the relative `/api/v1` and is
+same-origin with the API: the session cookie is host-only (no `SESSION_DOMAIN`)
+and no CORS is involved. `SANCTUM_STATEFUL_DOMAINS` lists both hosts
+(`KFZ_HOST`, `KFZ_ADMIN_HOST`, default `admin-${KFZ_HOST}`). After changing the
+Caddy file, copy it again and reload Caddy (see *Deploy*).
 
 ## Services and memory
 
@@ -139,6 +143,9 @@ docker compose build kfz-admin
 # Migrations (owner role)
 docker compose --profile ops run --rm kfz-ops php artisan migrate --force
 
+# Platform admin accounts (idempotent, see "Platform admin")
+docker compose --profile ops run --rm kfz-ops php artisan platform:create-admins
+
 # Demo data (requires KFZ_DEMO_SEED_ENABLED=true; idempotent)
 docker compose --profile ops run --rm kfz-ops php artisan db:seed --class=KfzDemoSeeder --force
 
@@ -192,6 +199,53 @@ such as DATEV/GDPR/SEPA exports and the billing portal) returns
 ```bash
 docker compose --profile ops run --rm kfz-ops php artisan demo:reset --force
 ```
+
+## Platform admin (apps/admin)
+
+Separate operator accounts in the table `platform_admins` (not tenant-scoped,
+no RLS) with their own session guard `platform`. The API lives under
+**`/api/v1/admin/*`** — not to be confused with `/api/v1/platform/billing`,
+which is a workshop's own SaaS billing. Workshop staff and portal sessions get
+401 on every admin route. Cross-tenant reads go only through
+`App\Support\Platform\PlatformQuery` (an explicit, short RLS bypass for an
+authenticated platform admin); every admin action (suspend, reactivate, plan
+change, feature override, user lock/unlock, admin login) writes an
+`audit_logs` entry with `actor_type = platform_admin`.
+
+Create the accounts after migrating (idempotent):
+
+```bash
+docker compose --profile ops run --rm kfz-ops php artisan platform:create-admins
+```
+
+| Login | Access | Password variable |
+| --- | --- | --- |
+| `KFZ_PLATFORM_ADMIN_EMAIL` | full | `KFZ_PLATFORM_ADMIN_PASSWORD` |
+| `demo-admin@kfz.example` | **read-only** (`is_demo`) | `KFZ_DEMO_ADMIN_PASSWORD` |
+
+Empty password variable: a password is generated and printed once, on first
+creation. Setting the variable and re-running the command changes the
+password. `--without-demo` skips the demo admin. The demo admin can open every
+page; every write returns `403 {"message":"Demo-Modus: …","demo_mode":true}`.
+
+What the admin enforces in the backend:
+
+* **Suspend** sets `billing_status = suspended`: the workshop's staff can no
+  longer log in (423), running staff sessions get 423 on every API request, and
+  the customer portal of that workshop answers 423.
+* **Lock** sets `users.disabled_at`: the user cannot log in, running sessions
+  get 401.
+
+System health shows DB, Redis, queue size, failed jobs, scheduler heartbeat,
+Gotenberg (`GOTENBERG_URL/health`) and free disk space. The last backup time is
+only shown when the host provides it: mount a file into `kfz-api` and point
+`KFZ_BACKUP_STATUS_FILE` at it; the backup job should `touch` it (or write an
+ISO-8601 timestamp into it) after each successful run. Otherwise the page says
+"not available".
+
+The SMS outbox page lists a demo SMS outbox table (`demo_sms_outbox`,
+`demo_sms_messages` or `sms_outbox`, whichever exists) and shows an empty
+state when none exists.
 
 ## Postgres-only tests (RLS)
 

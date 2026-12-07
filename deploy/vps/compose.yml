@@ -48,7 +48,9 @@ x-api-env: &api-env
   SESSION_DRIVER: redis
   SESSION_SECURE_COOKIE: "true"
   SESSION_SAME_SITE: lax
-  SANCTUM_STATEFUL_DOMAINS: ${KFZ_HOST}
+  # Both hosts are same-origin with the API (Caddy proxies /api/* and /sanctum/*),
+  # session cookies stay host-only (no SESSION_DOMAIN).
+  SANCTUM_STATEFUL_DOMAINS: ${KFZ_HOST},${KFZ_ADMIN_HOST:-admin-${KFZ_HOST}}
   CORS_ALLOWED_ORIGINS: https://${KFZ_HOST}
 
   # Uploads on the local `storage` volume instead of MinIO/S3.
@@ -75,6 +77,13 @@ x-api-env: &api-env
   KFZ_SEED_MECHANIC_PASSWORD: ${KFZ_SEED_MECHANIC_PASSWORD:-}
   KFZ_SEED_OFFICE_PASSWORD: ${KFZ_SEED_OFFICE_PASSWORD:-}
   DEMO_READONLY_PASSWORD: ${DEMO_READONLY_PASSWORD:-}
+
+  # Platform admin (apps/admin) — `php artisan platform:create-admins`, see README.
+  KFZ_PLATFORM_ADMIN_EMAIL: ${KFZ_PLATFORM_ADMIN_EMAIL:-}
+  KFZ_PLATFORM_ADMIN_PASSWORD: ${KFZ_PLATFORM_ADMIN_PASSWORD:-}
+  KFZ_DEMO_ADMIN_PASSWORD: ${KFZ_DEMO_ADMIN_PASSWORD:-}
+  # Optional backup status file (mounted read-only into the API container).
+  KFZ_BACKUP_STATUS_FILE: ${KFZ_BACKUP_STATUS_FILE:-}
 
 # Owner role (owns the schema, BYPASSRLS): migrations, seeding and the
 # scheduler's cross-tenant system jobs (partition maintenance, demo reset, ...).
@@ -182,7 +191,8 @@ services:
       context: ../..
       dockerfile: docker/production/admin/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: https://${KFZ_HOST}/api/v1
+        # Same-origin: Caddy proxies /api/* on the admin host to kfz-api.
+        NEXT_PUBLIC_API_URL: /api/v1
         NEXT_PUBLIC_PRODUCT_NAME: ${APP_NAME:-KFZ}
         NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${APP_ENV:-staging}
     image: kfz-admin:${IMAGE_TAG:-local}
