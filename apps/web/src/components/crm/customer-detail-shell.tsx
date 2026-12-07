@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CustomerPortalInviteButton } from "@/components/portal/customer-portal-invite-button";
 import { CustomerQuickCreateDialog } from "@/components/crm/customer-quick-create-dialog";
+import { DemoSmsButton } from "@/components/demo/demo-sms-button";
 import { Badge, Button } from "@werkstattos/ui";
 import { useCustomer } from "@/lib/crm/hooks";
 import { useVehicles } from "@/lib/vehicles/hooks";
@@ -186,6 +187,7 @@ export function CustomerDetailShell({
         </div>
         <div className="flex flex-col items-stretch gap-2 sm:items-end">
           <CustomerPortalInviteButton customerId={customerId} email={customer.email} />
+          <DemoSmsButton customerId={customerId} />
           <Button variant="secondary" onClick={() => setEditOpen(true)}>
             Bearbeiten
           </Button>

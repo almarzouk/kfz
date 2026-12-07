@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Badge, Button } from "@werkstattos/ui";
+import { DemoSmsButton } from "@/components/demo/demo-sms-button";
 import { formatGermanTimeRange } from "@/components/scheduling/calendar-utils";
 import {
   appointmentStatusBadgeVariant,
@@ -128,7 +129,10 @@ export function AppointmentDetailPanel({
           </dl>
         </div>
 
-        <div className="border-t border-slate-100 px-5 py-4">
+        <div className="space-y-2 border-t border-slate-100 px-5 py-4">
+          {appointment.customer_id ? (
+            <DemoSmsButton appointmentId={appointment.id} className="w-full" />
+          ) : null}
           {canMarkNoShow ? (
             <Button
               variant="destructive"
