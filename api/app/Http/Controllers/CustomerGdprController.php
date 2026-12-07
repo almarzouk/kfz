@@ -22,7 +22,8 @@ final class CustomerGdprController extends Controller
 
     public function anonymize(Customer $customer, AnonymizeCustomer $anonymizeCustomer): JsonResponse
     {
-        $this->authorize('customers.update');
+        // Irreversible erasure: owner only, same gate as processing portal deletion requests.
+        $this->authorize('customers.gdpr_erase');
 
         $anonymizeCustomer->execute($customer);
 

@@ -93,3 +93,41 @@ test('only the owner can process a portal deletion request', function (string $r
     expect($customer->fresh()->anonymized_at)->toBeNull()
         ->and($request->fresh()->status)->toBe(PortalDeletionRequest::STATUS_PENDING);
 })->with(['manager', 'service_advisor', 'office', 'mechanic']);
+
+test('the owner can anonymize a customer directly', function () {
+    $company = Company::factory()->create();
+    seedTenantRoles($company);
+    $user = User::factory()->create(['company_id' => $company->id]);
+    assignTenantRole($user, 'owner');
+
+    $customer = withTenant($company, fn () => Customer::factory()->create([
+        'company_id' => $company->id,
+    ]));
+
+    $this->actingAs($user)
+        ->postJson("/api/v1/customers/{$customer->id}/gdpr/anonymize")
+        ->assertOk()
+        ->assertJsonPath('data.customer_id', $customer->id);
+
+    expect($customer->fresh()->anonymized_at)->not->toBeNull();
+});
+
+test('only the owner can anonymize a customer directly', function (string $role) {
+    $company = Company::factory()->create();
+    seedTenantRoles($company);
+    $user = User::factory()->create(['company_id' => $company->id]);
+    assignTenantRole($user, $role);
+
+    $customer = withTenant($company, fn () => Customer::factory()->create([
+        'company_id' => $company->id,
+        'email' => 'keep@example.com',
+    ]));
+
+    $this->actingAs($user)
+        ->postJson("/api/v1/customers/{$customer->id}/gdpr/anonymize")
+        ->assertForbidden();
+
+    $fresh = $customer->fresh();
+    expect($fresh->anonymized_at)->toBeNull()
+        ->and($fresh->email)->toBe('keep@example.com');
+})->with(['manager', 'service_advisor', 'office', 'mechanic']);
