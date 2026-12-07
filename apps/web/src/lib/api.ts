@@ -69,16 +69,24 @@ export async function demoModeErrorFrom(response: Response): Promise<ApiClientEr
   return isDemoModeBody(body) ? toApiClientError(response, body) : null;
 }
 
+/**
+ * Joins the API base and a path with exactly one slash between them.
+ * An empty path returns the base without a trailing slash, so callers can
+ * append "/resource" without producing "//resource" (which the API answers with 404).
+ */
+export function joinApiUrl(base: string, path: string): string {
+  const trimmedBase = base.replace(/\/+$/, "");
+  const trimmedPath = path.replace(/^\/+/, "");
+
+  return trimmedPath === "" ? trimmedBase : `${trimmedBase}/${trimmedPath}`;
+}
+
 function apiRoot(path: string): string {
   if (path.startsWith("http")) {
     return path;
   }
 
-  if (API_BASE.startsWith("http")) {
-    return `${API_BASE.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
-  }
-
-  return `${API_BASE.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
+  return joinApiUrl(API_BASE, path);
 }
 
 function sanctumUrl(): string {
