@@ -3,6 +3,7 @@
 namespace App\Domain\Platform\Features;
 
 use App\Models\Company;
+use App\Support\Tenancy\CurrentTenant;
 use Illuminate\Support\Facades\Cache;
 
 final class FeatureCache
@@ -17,8 +18,18 @@ final class FeatureCache
         Cache::forget(self::keyFor($company));
     }
 
+    /**
+     * Forgets the feature cache of every company. Deliberately not Cache::flush():
+     * the cache store can be shared with other apps (and their sessions).
+     */
     public static function forgetAll(): void
     {
-        Cache::flush();
+        CurrentTenant::withoutRls(function (): void {
+            Company::query()->select('id')->chunkById(500, function ($companies): void {
+                foreach ($companies as $company) {
+                    self::forget($company);
+                }
+            });
+        });
     }
 }
