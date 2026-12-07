@@ -6,6 +6,7 @@ use App\Http\Controllers\PublicBookingController;
 use App\Http\Controllers\PublicQuoteApprovalController;
 use App\Http\Middleware\AddSentryContext;
 use App\Http\Middleware\AllowPreTenantLookups;
+use App\Http\Middleware\Authenticate as DemoAwareAuthenticate;
 use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\SetTenantContext;
 use Illuminate\Auth\Middleware\Authenticate;
@@ -54,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->redirectGuestsTo(fn () => null);
         $middleware->alias([
+            'auth' => DemoAwareAuthenticate::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

@@ -2,7 +2,8 @@
     "user": {
         "name": "Max Meyer",
         "email": "max@meyer.example",
-        "locale": "de"
+        "locale": "de",
+        "is_demo": false
     },
     "company": {
         "name": "Musterwerkstatt Meyer",

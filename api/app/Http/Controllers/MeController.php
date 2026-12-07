@@ -34,6 +34,7 @@ class MeController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'locale' => $user->locale,
+                    'is_demo' => (bool) $user->is_demo,
                 ],
                 'company' => [
                     'id' => $company->id,

@@ -22,6 +22,7 @@ class SessionController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'is_demo' => (bool) $user->is_demo,
                 'company' => [
                     'id' => $company->id,
                     'name' => $company->name,
