@@ -18,6 +18,13 @@ final class AuditPartitionManager
             return false;
         }
 
+        // The runtime role has no CREATE on the schema (the scheduler's
+        // audit:partition-maintain creates partitions ahead of time), and
+        // Postgres checks that privilege even for IF NOT EXISTS.
+        if ($this->partitionExists($month)) {
+            return true;
+        }
+
         $partition = $this->partitionNameFor($month);
         $from = $month->copy()->startOfMonth()->toDateString();
         $to = $month->copy()->startOfMonth()->addMonth()->toDateString();
