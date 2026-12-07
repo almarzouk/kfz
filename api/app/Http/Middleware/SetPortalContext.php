@@ -18,9 +18,11 @@ final class SetPortalContext
         $account = Auth::guard('portal')->user();
 
         if ($account !== null) {
-            $account->loadMissing('customer');
             CurrentTenant::set($account->company_id);
             CurrentTenant::applyDatabaseContext();
+            // Only after the tenant context is applied: under row-level
+            // security the customer is invisible before it.
+            $account->loadMissing('customer');
         }
 
         try {

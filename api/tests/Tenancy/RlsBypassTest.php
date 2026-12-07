@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Customer;
+use App\Models\PortalAccount;
 use App\Models\TenantProbe;
 use App\Models\User;
 use App\Support\Tenancy\CurrentTenant;
@@ -106,5 +108,26 @@ test('login and me work when connected as the app role', function () {
         $this->getJson('/api/v1/me')
             ->assertOk()
             ->assertJsonPath('data.user.email', $userA->email);
+    });
+});
+
+test('portal dashboard resolves the customer when connected as the app role', function () {
+    skipUnlessPostgres();
+
+    ['companyA' => $companyA] = createTenantPair();
+
+    $account = withTenant($companyA, function () use ($companyA): PortalAccount {
+        $customer = Customer::factory()->create(['company_id' => $companyA->id]);
+
+        return PortalAccount::factory()->create([
+            'company_id' => $companyA->id,
+            'customer_id' => $customer->id,
+        ]);
+    });
+
+    asAppRole(function () use ($account): void {
+        $this->actingAs($account->fresh()->withoutRelations(), 'portal')
+            ->getJson('/api/v1/portal/dashboard')
+            ->assertOk();
     });
 });
