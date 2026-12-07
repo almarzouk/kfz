@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build
+.next/
+.turbo/
+dist/
+build/
+*.tsbuildinfo
+
+# Laravel
+/api/.env
+/api/storage/*.key
+/api/bootstrap/cache/*
+!/api/bootstrap/cache/.gitkeep
+
+# Env
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.log
+
+# Testing
+coverage/
+.phpunit.result.cache
+/api/storage/logs/*
+!/api/storage/logs/.gitkeep
+
+# Misc
+*.pem
+
+# Local process id files
+.api-server.pid
+*.pid
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# pnpm local store
+.pnpm-store/
+
+# AI tooling (kept on disk, not tracked)
+.claude/
+.cursor/
+.specify/
+CLAUDE.md
+AGENTS.md

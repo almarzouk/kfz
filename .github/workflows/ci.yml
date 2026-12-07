@@ -1,0 +1,214 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP (pint, phpstan, pest)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: werkstattos
+          POSTGRES_PASSWORD: werkstattos
+          POSTGRES_DB: werkstattos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U werkstattos -d werkstattos_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, redis
+          coverage: none
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('api/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: werkstattos_test
+          DB_USERNAME: werkstattos
+          DB_PASSWORD: werkstattos
+          REDIS_HOST: 127.0.0.1
+          REDIS_CLIENT: predis
+
+      - name: Run quality gates
+        run: composer quality
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: werkstattos_test
+          DB_USERNAME: werkstattos
+          DB_PASSWORD: werkstattos
+          REDIS_HOST: 127.0.0.1
+          REDIS_CLIENT: predis
+
+      - name: Validate EN16931 e-invoices (ZUGFeRD)
+        run: ./vendor/bin/pest tests/Feature/Billing/EInvoiceTest.php
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: werkstattos_test
+          DB_USERNAME: werkstattos
+          DB_PASSWORD: werkstattos
+
+  js:
+    name: JS (lint, typecheck, build, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: [php, js]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: werkstattos
+          POSTGRES_PASSWORD: werkstattos
+          POSTGRES_DB: werkstattos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U werkstattos -d werkstattos_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, redis
+
+      - name: Install PHP dependencies
+        working-directory: api
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare API environment
+        working-directory: api
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+          php artisan migrate --force
+          php artisan db:seed --force
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: werkstattos_test
+          DB_USERNAME: werkstattos
+          DB_PASSWORD: werkstattos
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm e2e:install
+
+      - name: Run E2E tests
+        run: pnpm --dir e2e exec playwright test
+        env:
+          CI: true
+          E2E_BASE_URL: http://127.0.0.1:3000
+          E2E_API_URL: http://127.0.0.1:8000/api/v1
+          NEXT_PUBLIC_DEV_QUICK_LOGIN: "1"
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
+
+  docker:
+    name: Docker compose config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate docker-compose.dev.yml
+        run: docker compose -f docker-compose.dev.yml config --quiet
+
+      - name: Validate production compose
+        run: |
+          POSTGRES_PASSWORD=ci MINIO_ROOT_PASSWORD=ci ACME_EMAIL=ci@example.test \
+            docker compose -f docker/production/compose.prod.yml config --quiet
