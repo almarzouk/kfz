@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "@werkstattos/config/tailwind";
 
-@source "../../packages/ui/src/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
 
 :root {
   --background: #f8fafc;

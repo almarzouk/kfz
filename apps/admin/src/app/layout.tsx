@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { AuthProvider } from "@/lib/auth";
+import { productName } from "@/lib/branding";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,8 +10,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Platform Admin",
-  description: "Zunfta platform administration",
+  title: {
+    default: `Plattform-Admin · ${productName}`,
+    template: `%s · ${productName} Admin`,
+  },
+  description: `${productName} Plattform-Administration`,
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({
@@ -19,7 +25,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de" className={`${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="min-h-full">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }
