@@ -25,3 +25,7 @@ Schedule::call(function (): void {
 })->everyMinute();
 Schedule::command('automation:tick')->everyFifteenMinutes();
 Schedule::command('audit:partition-maintain')->dailyAt('01:30');
+Schedule::command('demo:reset --force')
+    ->dailyAt('03:00')
+    ->withoutOverlapping()
+    ->when(fn (): bool => (bool) config('kfz_demo.reset_enabled') && (bool) config('kfz_demo.seed_enabled'));

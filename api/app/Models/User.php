@@ -58,6 +58,7 @@ class User extends Authenticatable
             'joined_at' => 'datetime',
             'last_login_at' => 'datetime',
             'disabled_at' => 'datetime',
+            'is_demo' => 'boolean',
         ];
     }
 
