@@ -76,7 +76,12 @@ test('route sweep: every authenticated write route rejects the demo user', funct
     $exempt = collect($routes)->filter(fn (array $r): bool => in_array($r['uri'], $exceptions, true));
     expect($exempt->pluck('uri')->sort()->values()->all())->toBe(collect($exceptions)->sort()->values()->all());
     expect(config('kfz_demo.demo_preview_routes'))->toBe(['api/v1/demo/sms/preview', 'api/v1/demo/checkout']);
-    expect(config('kfz_demo.allowed_write_routes'))->toBe(['api/v1/auth/logout', 'api/v1/auth/login']);
+    expect(config('kfz_demo.allowed_write_routes'))->toBe([
+        'api/v1/auth/logout',
+        'api/v1/auth/login',
+        'api/v1/admin/auth/logout',
+        'api/v1/admin/auth/login',
+    ]);
 
     $checked = 0;
 
