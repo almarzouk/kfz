@@ -42,7 +42,9 @@ function staffWriteRoutes(): array
         $authMiddleware = collect($route->gatherMiddleware())
             ->filter(fn (mixed $m): bool => is_string($m) && ($m === 'auth' || str_starts_with($m, 'auth:')));
 
-        if ($authMiddleware->isEmpty() || $authMiddleware->contains(fn (string $m): bool => str_contains($m, 'portal'))) {
+        // Portal and platform-admin routes use other guards a staff user never satisfies
+        // (the demo platform admin is covered in tests/Feature/Admin).
+        if ($authMiddleware->isEmpty() || $authMiddleware->contains(fn (string $m): bool => str_contains($m, 'portal') || str_contains($m, 'platform'))) {
             continue;
         }
 

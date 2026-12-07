@@ -28,11 +28,13 @@ use App\Domain\Scheduling\Events\AppointmentMissed;
 use App\Domain\WorkOrders\Events\WorkOrderStatusChanged;
 use App\Domain\WorkOrders\Listeners\ApplyQcChecklistOnStatusTransition;
 use App\Models\Company;
+use App\Models\PlatformAdmin;
 use App\Support\Auth\RlsAwareEloquentUserProvider;
 use App\Support\Observability\BindSentryScope;
 use App\Support\Observability\DegradedPath;
 use App\Support\Observability\ProductionChannelMisconfigured;
 use App\Support\Observability\ValidateProductionConfiguration;
+use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Support\Facades\Auth;
@@ -98,6 +100,13 @@ class AppServiceProvider extends ServiceProvider
 
         Auth::provider('rls-eloquent', function (Application $app, array $config): RlsAwareEloquentUserProvider {
             return new RlsAwareEloquentUserProvider($app->make(Hasher::class), $config['model']);
+        });
+
+        // Platform admins (guard `platform`). The model is bound here instead of
+        // in config/auth.php so `$request->user()` keeps meaning a workshop user
+        // or portal account everywhere else (static analysis reads the config).
+        Auth::provider('platform-admins', function (Application $app): EloquentUserProvider {
+            return new EloquentUserProvider($app->make(Hasher::class), PlatformAdmin::class);
         });
 
         Password::defaults(fn () => Password::min(12)->mixedCase()->numbers());

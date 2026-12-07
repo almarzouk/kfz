@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * @property string $key
+ * @property string $name
+ * @property int $price_monthly_cents
+ * @property int|null $price_yearly_cents
+ * @property bool $is_public
+ * @property int $sort
  * @property array<string, int|null> $limits
  */
 class Plan extends Model

@@ -47,6 +47,12 @@ return [
             'driver' => 'session',
             'provider' => 'portal_accounts',
         ],
+        // Platform operators (apps/admin). Separate table, separate session key:
+        // workshop staff and portal accounts can never satisfy this guard.
+        'platform' => [
+            'driver' => 'session',
+            'provider' => 'platform_admins',
+        ],
     ],
 
     /*
@@ -74,6 +80,11 @@ return [
         'portal_accounts' => [
             'driver' => 'rls-eloquent',
             'model' => PortalAccount::class,
+        ],
+        // App\Models\PlatformAdmin via a plain Eloquent provider (not tenant-scoped,
+        // no RLS); registered in AppServiceProvider.
+        'platform_admins' => [
+            'driver' => 'platform-admins',
         ],
 
         // 'users' => [

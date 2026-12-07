@@ -2,6 +2,7 @@
 
 namespace App\Support\Audit;
 
+use App\Models\PlatformAdmin;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -10,10 +11,14 @@ final class AuditContext
 {
     public function actorType(): string
     {
-        $user = Auth::user();
+        $actor = $this->actor();
 
-        if ($user instanceof User) {
+        if ($actor instanceof User) {
             return 'user';
+        }
+
+        if ($actor instanceof PlatformAdmin) {
+            return 'platform_admin';
         }
 
         return 'system';
@@ -21,9 +26,23 @@ final class AuditContext
 
     public function actorId(): ?string
     {
+        $actor = $this->actor();
+
+        return $actor !== null ? (string) $actor->getKey() : null;
+    }
+
+    /** Workshop user / portal account of the request, else a platform admin. */
+    private function actor(): ?Model
+    {
         $user = Auth::user();
 
-        return $user instanceof Model ? (string) $user->getKey() : null;
+        if ($user instanceof Model) {
+            return $user;
+        }
+
+        $admin = Auth::guard('platform')->user();
+
+        return $admin instanceof PlatformAdmin ? $admin : null;
     }
 
     public function impersonatorId(): null

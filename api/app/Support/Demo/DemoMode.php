@@ -2,13 +2,15 @@
 
 namespace App\Support\Demo;
 
+use App\Models\PlatformAdmin;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 
 /**
- * Read-only enforcement for demo users (users.is_demo = true).
+ * Read-only enforcement for demo users (users.is_demo = true) and the demo
+ * platform admin (platform_admins.is_demo = true).
  *
  * Any non-safe HTTP method on an authenticated route is rejected, plus a short
  * list of GET endpoints that have side effects. Login and logout stay allowed.
@@ -26,7 +28,7 @@ final class DemoMode
 
     public function isDemoUser(mixed $user): bool
     {
-        return $user instanceof User && $user->is_demo;
+        return ($user instanceof User || $user instanceof PlatformAdmin) && $user->is_demo;
     }
 
     public function blocks(Request $request, mixed $user): bool

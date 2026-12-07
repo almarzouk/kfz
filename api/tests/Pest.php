@@ -22,6 +22,7 @@ require __DIR__.'/Tenancy/helpers.php';
 require __DIR__.'/Feature/Billing/helpers.php';
 require __DIR__.'/Feature/Automation/helpers.php';
 require __DIR__.'/Feature/Portal/helpers.php';
+require __DIR__.'/Feature/Admin/helpers.php';
 
 /*
 |--------------------------------------------------------------------------

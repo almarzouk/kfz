@@ -114,6 +114,8 @@ return [
     'allowed_write_routes' => [
         'api/v1/auth/logout',
         'api/v1/auth/login',
+        'api/v1/admin/auth/logout',
+        'api/v1/admin/auth/login',
     ],
 
     /*

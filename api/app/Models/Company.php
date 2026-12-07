@@ -8,12 +8,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Laravel\Cashier\Billable;
 
 /**
  * @property array<string, mixed>|null $settings
  * @property array<string, mixed>|null $address
  * @property array<string, mixed>|null $limits_override
+ * @property Carbon|null $trial_ends_at
+ * @property Carbon|null $onboarded_at
+ * @property Carbon|null $suspended_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class Company extends Model
 {

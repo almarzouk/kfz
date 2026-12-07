@@ -48,6 +48,11 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('api')
                 ->prefix('api/v1')
                 ->group(base_path('routes/portal.php'));
+
+            // Platform admin (apps/admin), separate `platform` guard.
+            Route::middleware('api')
+                ->prefix('api/v1/admin')
+                ->group(base_path('routes/admin.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

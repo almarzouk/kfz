@@ -463,18 +463,6 @@ parameters:
 			path: app/Domain/People/Time/TimesheetBuilder.php
 
 		-
-			message: '#^Instanceof between string\|null and Illuminate\\Support\\Carbon will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: app/Domain/Platform/Billing/BillingLifecycleManager.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Domain/Platform/Billing/BillingLifecycleManager.php
-
-		-
 			message: '#^Access to an undefined property Stripe\\StripeObject\:\:\$object\.$#'
 			identifier: property.notFound
 			count: 1
@@ -799,12 +787,6 @@ parameters:
 			path: app/Http/Controllers/KioskController.php
 
 		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/MeController.php
-
-		-
 			message: '#^Cannot access constant class on App\\Models\\PortalAccount\|App\\Models\\User\|null\.$#'
 			identifier: classConstant.nonObject
 			count: 4
@@ -839,12 +821,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/PlantafelController.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/PlatformBillingController.php
 
 		-
 			message: '#^Cannot access property \$id on App\\Models\\Customer\|null\.$#'

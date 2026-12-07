@@ -300,8 +300,19 @@ final class RouteIsolationKit
         return true;
     }
 
+    /**
+     * Platform-admin routes (auth:platform, cross-tenant by design through
+     * PlatformQuery). tests/Feature/Admin/AdminRouteSweepTest.php proves every
+     * one of them rejects workshop staff, portal accounts and guests.
+     */
+    public const PLATFORM_ADMIN_PREFIX = 'api/v1/admin/';
+
     public static function isClassified(string $uri): bool
     {
+        if (str_starts_with($uri, self::PLATFORM_ADMIN_PREFIX)) {
+            return true;
+        }
+
         foreach (self::classifiedRoutePatterns() as $pattern) {
             if (self::matchesPattern($uri, $pattern)) {
                 return true;
