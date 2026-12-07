@@ -1,9 +1,14 @@
 import type { APIRequestContext } from "@playwright/test";
 
 const API_BASE = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
+const CSRF_COOKIE_URL = new URL("/sanctum/csrf-cookie", API_BASE).toString();
+
+// Override against a deployed environment (the dev seeder accounts do not exist there).
+export const E2E_EMAIL = process.env.E2E_EMAIL ?? "demo@zunfta.de";
+export const E2E_PASSWORD = process.env.E2E_PASSWORD ?? "Password123!";
 
 export async function loginViaApi(request: APIRequestContext, email: string, password: string) {
-  await request.get("http://127.0.0.1:8000/sanctum/csrf-cookie");
+  await request.get(CSRF_COOKIE_URL);
 
   const response = await request.post(`${API_BASE}/auth/login`, {
     data: { email, password },

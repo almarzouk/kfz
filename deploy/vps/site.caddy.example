@@ -1,0 +1,31 @@
+# /etc/caddy/sites/kfz.caddy  (copy, then `caddy reload` / restart the caddy container)
+#
+# Single public host for the staff app + API. The admin app is a separate
+# Next.js app without basePath support, so it gets its own origin.
+
+kfz.82-29-179-157.sslip.io {
+	import security_headers
+	encode zstd gzip
+
+	# Laravel: API, Sanctum CSRF cookie, health probe.
+	@api path /api/* /sanctum/* /up
+	handle @api {
+		reverse_proxy kfz-api:8080
+	}
+
+	# Next.js staff app (also serves the customer portal and public booking pages).
+	handle {
+		reverse_proxy kfz-web:3000
+	}
+
+	request_body {
+		max_size 64MB
+	}
+}
+
+admin-kfz.82-29-179-157.sslip.io {
+	import security_headers
+	encode zstd gzip
+
+	reverse_proxy kfz-admin:3001
+}

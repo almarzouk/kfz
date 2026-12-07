@@ -5,6 +5,8 @@ import {
   createInvoiceFromWorkOrder,
   createVehicle,
   createWorkOrder,
+  E2E_EMAIL,
+  E2E_PASSWORD,
   issueApprovalLink,
   loginViaApi,
   recordPayment,
@@ -13,10 +15,17 @@ import {
 
 test.describe("Golden path", () => {
   test("login through approval link to payment", async ({ page, request }) => {
-    await loginViaApi(request, "demo@zunfta.de", "Password123!");
+    await loginViaApi(request, E2E_EMAIL, E2E_PASSWORD);
 
     await page.goto("/login");
-    await page.getByRole("button", { name: "Owner" }).click();
+    if (process.env.E2E_EMAIL) {
+      // Deployed builds have no dev quick-login buttons.
+      await page.locator("#email").fill(E2E_EMAIL);
+      await page.locator("#password").fill(E2E_PASSWORD);
+      await page.locator("form button[type=submit]").click();
+    } else {
+      await page.getByRole("button", { name: "Owner" }).click();
+    }
     await expect(page).toHaveURL(/\/dashboard/);
 
     const customer = await createCustomer(request, { first: "E2E", last: "Golden" });

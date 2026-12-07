@@ -1,0 +1,240 @@
+# KFZ / WerkstattOS on a small shared VPS (1 vCPU, ~4 GB RAM).
+#
+# Uses the shared infra stack on the external `edge` network:
+#   caddy (TLS + routing), postgres:16 (host `postgres`), redis:7 (host `redis`).
+# No own postgres/redis/minio/traefik. Uploads live on the local volume `storage`.
+#
+#   cd deploy/vps && cp env.example .env   # fill in, never commit
+#   docker compose build                    # see README for low-memory builds
+#   docker compose --profile ops run --rm kfz-ops php artisan migrate --force
+#   docker compose up -d
+#
+# Memory limits (sum 1312m ≈ 1.3 GB): api 320m, worker 128m, scheduler 192m,
+# web 192m, admin 96m, gotenberg 384m. kfz-ops is a one-off tool container.
+
+name: kfz
+
+x-api-env: &api-env
+  APP_NAME: ${APP_NAME:-KFZ}
+  APP_ENV: ${APP_ENV:-staging}
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?set APP_KEY}
+  APP_URL: https://${KFZ_HOST:?set KFZ_HOST}
+  FRONTEND_URL: https://${KFZ_HOST}
+  APP_LOCALE: de
+  APP_FALLBACK_LOCALE: de
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+  DB_CONNECTION: pgsql
+  DB_HOST: ${DB_HOST:-postgres}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_DATABASE: ${DB_DATABASE:-kfz}
+  # Runtime role: NOBYPASSRLS, so Postgres row-level security applies.
+  DB_USERNAME: ${DB_APP_USERNAME:-kfz_app}
+  DB_PASSWORD: ${DB_APP_PASSWORD:?set DB_APP_PASSWORD}
+  DB_SSLMODE: disable
+
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: ${REDIS_HOST:-redis}
+  REDIS_PORT: ${REDIS_PORT:-6379}
+  REDIS_USERNAME: ${REDIS_USERNAME:-kfz}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+  # ACL restricts this user to ~kfz_*: every key (cache, queue, sessions, locks) gets this prefix.
+  REDIS_PREFIX: kfz_
+  CACHE_STORE: redis
+  CACHE_PREFIX: cache_
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_SAME_SITE: lax
+  SANCTUM_STATEFUL_DOMAINS: ${KFZ_HOST}
+  CORS_ALLOWED_ORIGINS: https://${KFZ_HOST}
+
+  # Uploads on the local `storage` volume instead of MinIO/S3.
+  FILESYSTEM_DISK: local
+  DOCUMENTS_DISK_DRIVER: local
+  INVOICES_ARCHIVE_DISK_DRIVER: local
+  UPLOADS_DISK: documents
+
+  GOTENBERG_URL: http://kfz-gotenberg:3000
+
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@example.com}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-KFZ Demo}
+  STRIPE_FAKE: "true"
+  SMS_DRIVER: ${SMS_DRIVER:-fake}
+  SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:-}
+
+  # Demo workshop (opt-in) — see README.
+  KFZ_DEMO_SEED_ENABLED: ${KFZ_DEMO_SEED_ENABLED:-false}
+  KFZ_DEMO_RESET_ENABLED: ${KFZ_DEMO_RESET_ENABLED:-false}
+  KFZ_SEED_OWNER_PASSWORD: ${KFZ_SEED_OWNER_PASSWORD:-}
+  KFZ_SEED_MANAGER_PASSWORD: ${KFZ_SEED_MANAGER_PASSWORD:-}
+  KFZ_SEED_SERVICE_ADVISOR_PASSWORD: ${KFZ_SEED_SERVICE_ADVISOR_PASSWORD:-}
+  KFZ_SEED_MECHANIC_PASSWORD: ${KFZ_SEED_MECHANIC_PASSWORD:-}
+  KFZ_SEED_OFFICE_PASSWORD: ${KFZ_SEED_OFFICE_PASSWORD:-}
+  DEMO_READONLY_PASSWORD: ${DEMO_READONLY_PASSWORD:-}
+
+# Owner role (owns the schema, BYPASSRLS): migrations, seeding and the
+# scheduler's cross-tenant system jobs (partition maintenance, demo reset, ...).
+x-owner-db: &owner-db
+  DB_USERNAME: ${DB_OWNER_USERNAME:-kfz_owner}
+  DB_PASSWORD: ${DB_OWNER_PASSWORD:?set DB_OWNER_PASSWORD}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  kfz-api:
+    build:
+      context: ../..
+      dockerfile: docker/production/api/Dockerfile
+    image: kfz-api:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    mem_limit: 320m
+    environment:
+      <<: *api-env
+      WARMUP_CONFIG: "1"
+      RUN_MIGRATIONS: "0"
+    volumes:
+      - storage:/var/www/html/storage/app
+      - ./php/zz-kfz.ini:/usr/local/etc/php/conf.d/zz-kfz.ini:ro
+      - ./php/zz-kfz-fpm.conf:/usr/local/etc/php-fpm.d/zz-kfz.conf:ro
+    depends_on:
+      - kfz-gotenberg
+    networks:
+      - edge
+      - internal
+    logging: *logging
+
+  kfz-worker:
+    image: kfz-api:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    mem_limit: 128m
+    user: www-data
+    working_dir: /var/www/html
+    entrypoint: ["php", "artisan"]
+    command: ["queue:work", "redis", "--sleep=3", "--tries=3", "--max-time=3600", "--memory=96"]
+    environment:
+      <<: *api-env
+    volumes:
+      - storage:/var/www/html/storage/app
+      - ./php/zz-kfz.ini:/usr/local/etc/php/conf.d/zz-kfz.ini:ro
+    healthcheck:
+      disable: true
+    depends_on:
+      - kfz-api
+    networks:
+      - edge
+      - internal
+    logging: *logging
+
+  kfz-scheduler:
+    image: kfz-api:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    mem_limit: 192m
+    user: www-data
+    working_dir: /var/www/html
+    entrypoint: ["php", "artisan"]
+    command: ["schedule:work"]
+    environment:
+      <<: [*owner-db, *api-env]
+    volumes:
+      - storage:/var/www/html/storage/app
+      - ./php/zz-kfz.ini:/usr/local/etc/php/conf.d/zz-kfz.ini:ro
+    healthcheck:
+      disable: true
+    depends_on:
+      - kfz-api
+    networks:
+      - edge
+      - internal
+    logging: *logging
+
+  kfz-web:
+    build:
+      context: ../..
+      dockerfile: docker/production/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: /api/v1
+        NEXT_PUBLIC_PRODUCT_NAME: ${APP_NAME:-KFZ}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${MAIL_FROM_ADDRESS:-noreply@example.com}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${APP_ENV:-staging}
+        API_PROXY_TARGET: http://kfz-api:8080
+    image: kfz-web:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    mem_limit: 192m
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      NODE_OPTIONS: --max-old-space-size=128
+      API_PROXY_TARGET: http://kfz-api:8080
+    networks:
+      - edge
+    logging: *logging
+
+  kfz-admin:
+    build:
+      context: ../..
+      dockerfile: docker/production/admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${KFZ_HOST}/api/v1
+        NEXT_PUBLIC_PRODUCT_NAME: ${APP_NAME:-KFZ}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${APP_ENV:-staging}
+    image: kfz-admin:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    mem_limit: 96m
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      NODE_OPTIONS: --max-old-space-size=64
+    networks:
+      - edge
+    logging: *logging
+
+  # Chromium-based HTML→PDF. Needed: finalizing quotes/invoices, the vehicle
+  # intake protocol and employee badges render synchronously through it.
+  kfz-gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    mem_limit: 384m
+    command:
+      - gotenberg
+      - --libreoffice-disable-routes=true
+      - --chromium-restart-after=20
+      - --api-timeout=60s
+    networks:
+      - internal
+    logging: *logging
+
+  # One-off artisan runner with the owner role (migrations, seeding, demo reset).
+  #   docker compose --profile ops run --rm kfz-ops php artisan migrate --force
+  kfz-ops:
+    image: kfz-api:${IMAGE_TAG:-local}
+    profiles: ["ops"]
+    mem_limit: 384m
+    user: www-data
+    working_dir: /var/www/html
+    entrypoint: []
+    command: ["php", "artisan", "about"]
+    environment:
+      <<: [*owner-db, *api-env]
+    volumes:
+      - storage:/var/www/html/storage/app
+      - ./php/zz-kfz.ini:/usr/local/etc/php/conf.d/zz-kfz.ini:ro
+    networks:
+      - edge
+      - internal
+
+volumes:
+  storage:
+
+networks:
+  edge:
+    external: true
+  # Private network for api <-> gotenberg; not reachable from other apps on edge.
+  internal:
