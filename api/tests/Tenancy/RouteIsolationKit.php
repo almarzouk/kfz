@@ -203,6 +203,9 @@ final class RouteIsolationKit
             'api/v1/platform/billing',
             'api/v1/platform/billing/checkout',
             'api/v1/platform/billing/portal',
+            'api/v1/demo/sms/preview',
+            'api/v1/demo/plans',
+            'api/v1/demo/checkout',
         ];
     }
 
