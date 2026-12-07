@@ -1,0 +1,250 @@
+# Production stack — see docs/21-deployment.md and docs/runbook.md
+# Usage (on server): docker compose -f docker/production/compose.prod.yml --env-file /etc/werkstattos/production.env up -d
+
+name: werkstattos-prod
+
+x-app-env: &app-env
+  APP_ENV: production
+  APP_DEBUG: "false"
+  LOG_CHANNEL: stderr
+
+x-api-env: &api-env
+  <<: *app-env
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_DATABASE: ${POSTGRES_DB:-werkstattos}
+  DB_USERNAME: ${POSTGRES_USER:-werkstattos}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  QUEUE_CONNECTION: redis
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  FILESYSTEM_DISK: s3
+  AWS_ENDPOINT: http://minio:9000
+  AWS_USE_PATH_STYLE_ENDPOINT: "true"
+  AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minio}
+  AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-eu-central-1}
+  AWS_BUCKET: ${AWS_BUCKET:-werkstattos}
+  GOTENBERG_URL: http://gotenberg:3000
+  SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:-}
+  SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+  SENTRY_RELEASE: ${IMAGE_TAG:-local}
+
+services:
+  traefik:
+    image: traefik:v3.3
+    profiles: ["edge"]
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.dnschallenge=true
+      - --certificatesresolvers.le.acme.dnschallenge.provider=cloudflare
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_letsencrypt:/letsencrypt
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+    networks:
+      - edge
+
+  api:
+    image: ${API_IMAGE:-ghcr.io/werkstattos/api:latest}
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      WARMUP_CONFIG: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+      - edge
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.api.rule=Host(`${API_HOST:-api.example.test}`)
+      - traefik.http.routers.api.entrypoints=websecure
+      - traefik.http.routers.api.tls.certresolver=le
+      - traefik.http.services.api.loadbalancer.server.port=8080
+      - traefik.http.services.api.loadbalancer.healthcheck.path=/api/v1/health
+      - traefik.http.services.api.loadbalancer.healthcheck.interval=10s
+
+  web:
+    image: ${WEB_IMAGE:-ghcr.io/werkstattos/web:latest}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      PORT: "3000"
+      API_PROXY_TARGET: http://api:8080
+      NEXT_PUBLIC_API_URL: https://${API_HOST:-api.example.test}/api/v1
+      SENTRY_DSN: ${SENTRY_WEB_DSN:-}
+      SENTRY_RELEASE: ${IMAGE_TAG:-local}
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - internal
+      - edge
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.web.rule=Host(`${APP_HOST:-app.example.test}`)
+      - traefik.http.routers.web.entrypoints=websecure
+      - traefik.http.routers.web.tls.certresolver=le
+      - traefik.http.services.web.loadbalancer.server.port=3000
+
+  admin:
+    image: ${ADMIN_IMAGE:-ghcr.io/werkstattos/admin:latest}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      PORT: "3001"
+      API_PROXY_TARGET: http://api:8080
+      NEXT_PUBLIC_API_URL: https://${API_HOST:-api.example.test}/api/v1
+      SENTRY_DSN: ${SENTRY_ADMIN_DSN:-}
+      SENTRY_RELEASE: ${IMAGE_TAG:-local}
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - internal
+      - edge
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.admin.rule=Host(`${ADMIN_HOST:-admin.example.test}`)
+      - traefik.http.routers.admin.entrypoints=websecure
+      - traefik.http.routers.admin.tls.certresolver=le
+      - traefik.http.services.admin.loadbalancer.server.port=3001
+
+  horizon:
+    image: ${API_IMAGE:-ghcr.io/werkstattos/api:latest}
+    restart: unless-stopped
+    entrypoint: ["php", "artisan"]
+    command: ["horizon"]
+    working_dir: /var/www/html
+    environment:
+      <<: *api-env
+      WARMUP_CONFIG: "0"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - internal
+
+  scheduler:
+    image: ${API_IMAGE:-ghcr.io/werkstattos/api:latest}
+    restart: unless-stopped
+    entrypoint: ["php", "artisan"]
+    command: ["schedule:work"]
+    working_dir: /var/www/html
+    environment:
+      <<: *api-env
+      WARMUP_CONFIG: "0"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - internal
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-werkstattos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-werkstattos}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-werkstattos} -d ${POSTGRES_DB:-werkstattos}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    networks:
+      - internal
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    profiles: ["backup"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-werkstattos}
+      POSTGRES_USER: ${POSTGRES_USER:-werkstattos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      BACKUP_RCLONE_REMOTE: ${BACKUP_RCLONE_REMOTE:-}
+      BACKUP_ENCRYPTION_AGE_PUBLIC_KEY: ${BACKUP_ENCRYPTION_AGE_PUBLIC_KEY:-}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - ./backup:/backup
+      - backup_staging:/backups
+    entrypoint: ["/bin/sh", "/backup/entrypoint.sh"]
+    networks:
+      - internal
+
+networks:
+  internal:
+    internal: true
+  edge:
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+  traefik_letsencrypt:
+  backup_staging:

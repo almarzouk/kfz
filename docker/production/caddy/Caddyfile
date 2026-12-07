@@ -1,0 +1,17 @@
+zunfta.de, www.zunfta.de, app.zunfta.de {
+	@api path /sanctum/* /api/*
+	handle @api {
+		reverse_proxy wos-api:8080
+	}
+	handle {
+		reverse_proxy wos-web:3000
+	}
+}
+
+api.zunfta.de {
+	reverse_proxy wos-api:8080
+}
+
+admin.zunfta.de {
+	reverse_proxy wos-admin:3001
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "API Health",
+    "type": "http",
+    "url": "https://api.example.test/api/v1/health",
+    "interval": 60,
+    "maxretries": 3,
+    "keyword": "\"status\":\"ok\"",
+    "ignoreTls": false
+  },
+  {
+    "name": "API Queue heartbeat",
+    "type": "http",
+    "url": "https://api.example.test/api/v1/health",
+    "interval": 120,
+    "maxretries": 2,
+    "keyword": "\"queue\":true",
+    "ignoreTls": false
+  },
+  {
+    "name": "Tenant App",
+    "type": "http",
+    "url": "https://app.example.test/login",
+    "interval": 60,
+    "maxretries": 3,
+    "keyword": "Anmelden",
+    "ignoreTls": false
+  },
+  {
+    "name": "Admin App",
+    "type": "http",
+    "url": "https://admin.example.test/",
+    "interval": 300,
+    "maxretries": 2,
+    "ignoreTls": false
+  }
+]
