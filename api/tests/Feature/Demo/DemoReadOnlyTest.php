@@ -69,10 +69,17 @@ test('route sweep: every authenticated write route rejects the demo user', funct
     // Guards against the sweep silently matching nothing.
     expect(count($routes))->toBeGreaterThan(80);
 
+    // The explicit, complete list of non-GET exceptions for demo users.
+    $exceptions = ['api/v1/auth/logout', 'api/v1/demo/sms/preview', 'api/v1/demo/checkout'];
+    $exempt = collect($routes)->filter(fn (array $r): bool => in_array($r['uri'], $exceptions, true));
+    expect($exempt->pluck('uri')->sort()->values()->all())->toBe(collect($exceptions)->sort()->values()->all());
+    expect(config('kfz_demo.demo_preview_routes'))->toBe(['api/v1/demo/sms/preview', 'api/v1/demo/checkout']);
+    expect(config('kfz_demo.allowed_write_routes'))->toBe(['api/v1/auth/logout', 'api/v1/auth/login']);
+
     $checked = 0;
 
     foreach ($routes as ['method' => $method, 'uri' => $uri]) {
-        if ($uri === 'api/v1/auth/logout') {
+        if (in_array($uri, $exceptions, true)) {
             continue;
         }
 
@@ -87,7 +94,7 @@ test('route sweep: every authenticated write route rejects the demo user', funct
         $checked++;
     }
 
-    expect($checked)->toBe(count($routes) - 1);
+    expect($checked)->toBe(count($routes) - count($exceptions));
     expect(Customer::withoutCompanyScope()->where('company_id', $this->demoCompany->id)->count())->toBe(5);
 });
 

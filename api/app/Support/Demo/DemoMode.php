@@ -12,6 +12,11 @@ use Illuminate\Routing\Route;
  *
  * Any non-safe HTTP method on an authenticated route is rejected, plus a short
  * list of GET endpoints that have side effects. Login and logout stay allowed.
+ *
+ * The only other non-safe routes a demo user may call are the demo preview
+ * endpoints in `kfz_demo.demo_preview_routes` (simulated SMS and checkout).
+ * They write nothing and are themselves restricted to demo users by
+ * App\Http\Middleware\EnsureDemoUser.
  */
 final class DemoMode
 {
@@ -33,6 +38,10 @@ final class DemoMode
         $uri = $this->routeUri($request->route());
 
         if (in_array($uri, $this->configuredRoutes('kfz_demo.allowed_write_routes'), true)) {
+            return false;
+        }
+
+        if (in_array($uri, $this->configuredRoutes('kfz_demo.demo_preview_routes'), true)) {
             return false;
         }
 

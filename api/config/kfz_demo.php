@@ -116,4 +116,15 @@ return [
         'api/v1/auth/login',
     ],
 
+    /*
+     * Demo-only preview endpoints: the single, explicit exception to the
+     * read-only guard. They render an SMS / simulate a checkout without
+     * contacting a provider or persisting anything, and EnsureDemoUser
+     * answers 403 for every non-demo user.
+     */
+    'demo_preview_routes' => [
+        'api/v1/demo/sms/preview',
+        'api/v1/demo/checkout',
+    ],
+
 ];

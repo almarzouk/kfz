@@ -24,6 +24,8 @@ use App\Http\Controllers\CustomerTimelineController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DatevExportController;
 use App\Http\Controllers\DatevSettingsController;
+use App\Http\Controllers\Demo\DemoCheckoutController;
+use App\Http\Controllers\Demo\DemoSmsController;
 use App\Http\Controllers\DevAutomationProbeController;
 use App\Http\Controllers\DevCustomersProbeController;
 use App\Http\Controllers\DevValidationProbeController;
@@ -63,6 +65,7 @@ use App\Http\Controllers\WorkOrderMediaController;
 use App\Http\Controllers\WorkOrderTaskController;
 use App\Http\Controllers\WorkshopResourceController;
 use App\Http\Middleware\AllowPreTenantLookups;
+use App\Http\Middleware\EnsureDemoUser;
 use App\Http\Middleware\EnsureTenantNotSuspended;
 use App\Http\Middleware\SetTenantContext;
 use Illuminate\Support\Facades\Route;
@@ -281,6 +284,14 @@ Route::middleware(['auth:sanctum', SetTenantContext::class, EnsureTenantNotSuspe
         ->middleware('feature:automation_builder');
     Route::get('/message-templates', [MessageTemplateController::class, 'index']);
     Route::patch('/message-templates/{messageTemplate}', [MessageTemplateController::class, 'update']);
+
+    // Demo login only: simulated SMS + checkout. Allowlisted for demo users in
+    // kfz_demo.demo_preview_routes; EnsureDemoUser answers 403 for everyone else.
+    Route::prefix('demo')->middleware(EnsureDemoUser::class)->group(function (): void {
+        Route::post('/sms/preview', [DemoSmsController::class, 'preview']);
+        Route::get('/plans', [DemoCheckoutController::class, 'plans']);
+        Route::post('/checkout', [DemoCheckoutController::class, 'checkout']);
+    });
 
     if (app()->environment(['local', 'testing'])) {
         Route::get('/tenant-probes/{tenantProbe}', [TenantProbeController::class, 'show']);
