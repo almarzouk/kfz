@@ -62,6 +62,10 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
+        env:
+          # package:discover boots the app before .env exists; without this it
+          # boots as production and the production config check aborts.
+          APP_ENV: testing
 
       - name: Prepare environment
         run: |
@@ -168,6 +172,10 @@ jobs:
       - name: Install PHP dependencies
         working-directory: api
         run: composer install --no-interaction --prefer-dist
+        env:
+          # package:discover boots the app before .env exists; without this it
+          # boots as production and the production config check aborts.
+          APP_ENV: testing
 
       - name: Prepare API environment
         working-directory: api

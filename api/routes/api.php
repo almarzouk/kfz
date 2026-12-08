@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\BootstrapController;
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -312,6 +313,9 @@ Route::prefix('auth')->group(function (): void {
         Route::post('/signup', [SignupController::class, 'store'])->middleware('throttle:5,1');
         Route::post('/login', [LoginController::class, 'store'])
             ->middleware(app()->environment(['local', 'testing']) ? [] : 'throttle:10,1');
+
+        Route::get('/demo-login', [DemoLoginController::class, 'show']);
+        Route::post('/demo-login', [DemoLoginController::class, 'store'])->middleware('throttle:10,1');
 
         Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])
             ->middleware('throttle:5,1');

@@ -93,6 +93,13 @@ return [
         'password_env' => 'DEMO_READONLY_PASSWORD',
     ],
 
+    /*
+     * One-click demo login on the login pages (POST /api/v1/auth/demo-login and
+     * POST /api/v1/admin/auth/demo-login). Signs visitors in as the read-only
+     * demo accounts above without a password. Only for the public showcase.
+     */
+    'one_click_login' => (bool) env('KFZ_DEMO_LOGIN_ENABLED', false),
+
     // Customer-portal account (magic-link login, no password).
     'portal' => [
         'email' => 'kundenportal.demo@example.com',

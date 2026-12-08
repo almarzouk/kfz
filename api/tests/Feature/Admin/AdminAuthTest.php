@@ -82,3 +82,33 @@ test('the demo admin can log in and log out but not write', function () {
     $this->getJson('/api/v1/admin/auth/me')->assertOk()->assertJsonPath('data.is_demo', true);
     $this->postJson('/api/v1/admin/auth/logout')->assertOk();
 });
+
+test('one-click demo admin login is off by default and only signs in the demo admin', function () {
+    config(['kfz_demo.one_click_login' => false]);
+    $this->getJson('/api/v1/admin/auth/demo-login')->assertOk()->assertJsonPath('enabled', false);
+    $this->postJson('/api/v1/admin/auth/demo-login')->assertNotFound();
+
+    config(['kfz_demo.one_click_login' => true]);
+    // No demo admin yet: still unavailable.
+    $this->postJson('/api/v1/admin/auth/demo-login')->assertNotFound();
+
+    PlatformAdmin::factory()->demo()->create([
+        'email' => 'demo-admin@kfz.example',
+        'password' => Hash::make(ADMIN_PASSWORD),
+    ]);
+
+    $this->getJson('/api/v1/admin/auth/demo-login')->assertOk()->assertJsonPath('enabled', true);
+    $this->postJson('/api/v1/admin/auth/demo-login')
+        ->assertOk()
+        ->assertJsonPath('data.email', 'demo-admin@kfz.example')
+        ->assertJsonPath('data.is_demo', true);
+
+    $this->getJson('/api/v1/admin/auth/me')->assertOk()->assertJsonPath('data.is_demo', true);
+});
+
+test('one-click demo admin login never signs in a writable admin', function () {
+    config(['kfz_demo.one_click_login' => true, 'platform_admin.demo.email' => 'ops@example.com']);
+
+    $this->postJson('/api/v1/admin/auth/demo-login')->assertNotFound();
+    $this->getJson('/api/v1/admin/auth/me')->assertUnauthorized();
+});

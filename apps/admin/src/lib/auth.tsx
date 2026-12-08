@@ -11,6 +11,7 @@ type AuthState =
 
 type AuthContextValue = AuthState & {
   login: (email: string, password: string) => Promise<Admin>;
+  demoLogin: () => Promise<Admin>;
   logout: () => Promise<void>;
 };
 
@@ -45,6 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data;
   }, []);
 
+  const demoLogin = useCallback(async () => {
+    const { data } = await request<Admin>("/admin/auth/demo-login", { method: "POST", body: {} });
+    setState({ status: "authenticated", admin: data });
+
+    return data;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await request("/admin/auth/logout", { method: "POST" });
@@ -53,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo<AuthContextValue>(() => ({ ...state, login, logout }), [state, login, logout]);
+  const value = useMemo<AuthContextValue>(() => ({ ...state, login, demoLogin, logout }), [state, login, demoLogin, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

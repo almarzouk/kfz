@@ -193,6 +193,13 @@ The read-only login can browse everything; every write (and side-effect GETs
 such as DATEV/GDPR/SEPA exports and the billing portal) returns
 `403 {"message":"Demo-Modus: Änderungen sind deaktiviert","demo_mode":true}`.
 
+With `KFZ_DEMO_LOGIN_ENABLED=true` both login pages show a "Demo ausprobieren"
+button. It calls `POST /api/v1/auth/demo-login` (workshop) or
+`POST /api/v1/admin/auth/demo-login` (platform admin), which sign in only the
+read-only accounts (`is_demo = true`) without a password; no password reaches
+the browser. Both routes are throttled (10 per minute) and answer 404 when the
+flag is off or the account is missing.
+
 `demo:reset` rebuilds only the demo workshop's data (accounts stay). With
 `KFZ_DEMO_RESET_ENABLED=true` the scheduler runs it daily at 03:00. Manually:
 

@@ -2,10 +2,10 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
-import { Activity, Building2, ScrollText, ShieldCheck } from "lucide-react";
+import { Activity, Building2, Eye, LogIn, ScrollText, ShieldCheck } from "lucide-react";
 import { Alert, Button, Input, Label } from "@werkstattos/ui";
 import { FullPageLoader } from "@/components/full-page-loader";
-import { ApiError } from "@/lib/api";
+import { ApiError, request } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { productName } from "@/lib/branding";
 
@@ -21,7 +21,7 @@ const highlights = [
 ];
 
 function LoginForm() {
-  const { status, login } = useAuth();
+  const { status, login, demoLogin } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get("next"));
@@ -30,6 +30,39 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [demoPending, setDemoPending] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    request<{ enabled: boolean }>("/admin/auth/demo-login")
+      .then(({ data }) => {
+        if (!cancelled) setDemoEnabled(Boolean(data?.enabled));
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleDemoLogin() {
+    setDemoPending(true);
+    setError(null);
+
+    try {
+      await demoLogin();
+      router.replace(next);
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError && caught.status === 429
+          ? "Zu viele Anmeldeversuche. Bitte warten Sie einen Moment."
+          : "Demo-Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      );
+      setDemoPending(false);
+    }
+  }
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -146,6 +179,38 @@ function LoginForm() {
               Anmelden
             </Button>
           </form>
+
+          {demoEnabled ? (
+            <section
+              aria-labelledby="demo-login-title"
+              className="mt-8 rounded-2xl border border-brand-200 bg-brand-50/60 p-5"
+              data-testid="demo-login"
+            >
+              <h3 id="demo-login-title" className="text-sm font-semibold text-slate-900">
+                Demo ausprobieren
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                Ein Klick meldet Sie ohne Passwort mit dem schreibgeschützten Demo-Admin an.
+              </p>
+              <button
+                type="button"
+                data-testid="demo-login-admin"
+                disabled={demoPending || pending}
+                onClick={handleDemoLogin}
+                className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60"
+              >
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">Als Plattform-Admin ansehen</span>
+                  <span className="block text-xs text-slate-500">Werkstätten, Tarife, Audit-Log, Systemstatus</span>
+                </span>
+                <LogIn className="h-4 w-4 shrink-0 text-brand-700" aria-hidden />
+              </button>
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+                <Eye className="h-3.5 w-3.5" aria-hidden />
+                Der Demo-Admin kann alles ansehen, aber nichts ändern.
+              </p>
+            </section>
+          ) : null}
 
           <p className="mt-8 text-xs leading-relaxed text-slate-400">
             Werkstatt-Mitarbeiter melden sich in der Werkstatt-App an, nicht hier.

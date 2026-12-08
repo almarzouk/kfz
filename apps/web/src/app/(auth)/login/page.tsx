@@ -20,6 +20,7 @@ import {
   AuthFormHeader,
   AuthLoading,
 } from "@/components/layout/auth-shell";
+import { DemoLogin } from "@/components/auth/demo-login";
 import { DevQuickLogin } from "@/components/auth/dev-quick-login";
 import { LegalLinks } from "@/components/legal/legal-links";
 
@@ -160,6 +161,8 @@ export default function LoginPage() {
           {mutation.isPending ? t("loggingIn") : t("login")}
         </Button>
       </form>
+
+      <DemoLogin />
 
       <AuthDivider label="Neu hier?" />
 

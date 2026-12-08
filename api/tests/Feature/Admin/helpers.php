@@ -18,7 +18,7 @@ function platformAdminRoutes(): array
 
     /** @var RoutingRoute $route */
     foreach (Route::getRoutes()->getRoutes() as $route) {
-        if (! str_starts_with($route->uri(), ADMIN_ROUTE_PREFIX) || $route->uri() === 'api/v1/admin/auth/login') {
+        if (! str_starts_with($route->uri(), ADMIN_ROUTE_PREFIX) || in_array($route->uri(), ['api/v1/admin/auth/login', 'api/v1/admin/auth/demo-login'], true)) {
             continue;
         }
 

@@ -59,6 +59,59 @@ class AdminAuthController extends Controller
         return response()->json(['data' => $this->payload($admin)]);
     }
 
+    /**
+     * Whether the one-click demo login is offered on the admin login page.
+     */
+    public function demoStatus(): JsonResponse
+    {
+        return response()->json(['enabled' => $this->demoAdmin() !== null]);
+    }
+
+    /**
+     * One-click login as the read-only demo platform admin
+     * (platform_admins.is_demo = true). Off unless KFZ_DEMO_LOGIN_ENABLED=true;
+     * every non-GET request of that account is rejected by the demo guard.
+     */
+    public function demoLogin(Request $request, AuditLogger $audit): JsonResponse
+    {
+        $admin = $this->demoAdmin();
+
+        if ($admin === null) {
+            abort(404);
+        }
+
+        Auth::guard('platform')->login($admin);
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
+        $admin->forceFill(['last_login_at' => now()])->save();
+
+        Auth::shouldUse('platform');
+        $audit->log('platform.admin.login', $admin);
+
+        return response()->json(['data' => $this->payload($admin)]);
+    }
+
+    private function demoAdmin(): ?PlatformAdmin
+    {
+        if (! config('kfz_demo.one_click_login')) {
+            return null;
+        }
+
+        $email = config('platform_admin.demo.email');
+
+        if (! is_string($email) || $email === '') {
+            return null;
+        }
+
+        /** @var PlatformAdmin|null $admin */
+        $admin = PlatformAdmin::query()->where('email', mb_strtolower($email))->where('is_demo', true)->first();
+
+        return $admin;
+    }
+
     public function logout(Request $request): JsonResponse
     {
         Auth::guard('platform')->logout();
