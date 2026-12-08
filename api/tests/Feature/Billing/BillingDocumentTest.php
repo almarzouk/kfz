@@ -13,6 +13,7 @@ use App\Models\WorkOrderItem;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 
 test('invoice can be created from work order with item snapshot', function () {
     $company = Company::factory()->create();
@@ -144,6 +145,7 @@ test('finalized billing document items reject updates at database level', functi
         $this->markTestSkipped('Immutability trigger requires PostgreSQL.');
     }
 
+    Storage::fake('invoices_archive');
     fakeGotenbergBillingPdf();
 
     $company = Company::factory()->create();

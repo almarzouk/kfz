@@ -68,6 +68,7 @@ test('preview and finalized pdf use the same render template path', function () 
 });
 
 test('finalized invoice pdf passes mandatory fields checklist from pdf text', function () {
+    Storage::fake('invoices_archive');
     $company = Company::factory()->create(['tax_number' => '123/456/78901']);
     $user = createBillingActor($company);
     $workOrder = createWorkOrderWithItems($company);
