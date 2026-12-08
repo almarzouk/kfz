@@ -30,7 +30,8 @@ export default defineConfig({
         {
           command: "php artisan serve --host=127.0.0.1 --port=8000",
           cwd: "../api",
-          url: "http://127.0.0.1:8000/api/v1/health",
+          // /up only needs the app to boot; /api/v1/health also wants a queue heartbeat.
+          url: "http://127.0.0.1:8000/up",
           reuseExistingServer: !process.env.CI,
           timeout: 120_000,
           env: {
@@ -43,7 +44,8 @@ export default defineConfig({
           cwd: "../apps/web",
           url: "http://127.0.0.1:3000/login",
           reuseExistingServer: !process.env.CI,
-          timeout: 120_000,
+          timeout: 240_000,
+          stdout: "pipe",
           env: {
             NEXT_PUBLIC_DEV_QUICK_LOGIN: "1",
             NEXT_PUBLIC_API_URL: "http://127.0.0.1:8000/api/v1",
