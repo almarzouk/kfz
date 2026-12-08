@@ -44,6 +44,9 @@ jobs:
   build:
     name: Build & push images
     needs: quality-gate
+    # The live demo is deployed by hand (deploy/vps). Pushes to main only build
+    # and deploy when the repository variable DEPLOY_ENABLED is "true".
+    if: github.event_name != 'push' || vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
