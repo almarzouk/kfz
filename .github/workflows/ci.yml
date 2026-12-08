@@ -211,7 +211,7 @@ jobs:
         run: pnpm e2e:install
 
       - name: Run E2E tests
-        run: pnpm --dir e2e exec playwright test
+        run: cd e2e && npx playwright test
         env:
           CI: true
           E2E_BASE_URL: http://127.0.0.1:3000

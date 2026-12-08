@@ -8,8 +8,8 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "e2e": "pnpm --dir e2e test",
-    "e2e:install": "pnpm --dir e2e install && pnpm --dir e2e exec playwright install chromium webkit",
+    "e2e": "npm --prefix e2e test",
+    "e2e:install": "npm --prefix e2e ci && cd e2e && npx playwright install --with-deps chromium webkit",
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
