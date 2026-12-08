@@ -144,6 +144,8 @@ test('finalized billing document items reject updates at database level', functi
         $this->markTestSkipped('Immutability trigger requires PostgreSQL.');
     }
 
+    fakeGotenbergBillingPdf();
+
     $company = Company::factory()->create();
     $user = createBillingActor($company);
     $workOrder = createWorkOrderWithItems($company);
