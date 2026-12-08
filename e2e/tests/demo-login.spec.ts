@@ -27,6 +27,18 @@ test("workshop: one click signs in the read-only demo account", async ({ page, r
   expect(JSON.stringify(me)).toContain("demo@kfz.example");
 });
 
+test("landing page: offers login and opens the demo with one click", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByTestId("landing-login").first()).toHaveAttribute("href", "/login");
+
+  const status = await request.get(`${API_BASE}/auth/demo-login`).then((r) => r.json()).catch(() => null);
+  test.skip(!status?.enabled, "Demo login is not enabled on this instance");
+
+  await page.getByTestId("landing-demo-login").first().click();
+  await expect(page).not.toHaveURL(/\/(login)?$/);
+});
+
 test("admin: one click signs in the read-only demo admin", async ({ page, request }) => {
   test.skip(!ADMIN_ORIGIN, "E2E_ADMIN_URL not set");
   const status = await request.get(`${ADMIN_ORIGIN}/api/v1/admin/auth/demo-login`).then((r) => r.json()).catch(() => null);

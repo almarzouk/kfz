@@ -18,12 +18,8 @@ const LABELS: Record<string, { title: string; description: string }> = {
   },
 };
 
-/**
- * One-click login into the read-only demo workshop. The API decides whether
- * it is offered (KFZ_DEMO_LOGIN_ENABLED) and which account it signs in, so no
- * password ships to the browser.
- */
-export function DemoLogin() {
+/** Shared state of the one-click demo login (status query + login mutation). */
+export function useDemoLogin() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +51,22 @@ export function DemoLogin() {
     },
   });
 
+  const start = () => {
+    setError(null);
+    mutation.mutate();
+  };
+
+  return { status, mutation, error, start, setError };
+}
+
+/**
+ * One-click login into the read-only demo workshop. The API decides whether
+ * it is offered (KFZ_DEMO_LOGIN_ENABLED) and which account it signs in, so no
+ * password ships to the browser.
+ */
+export function DemoLogin() {
+  const { status, mutation, error, start } = useDemoLogin();
+
   if (!status.data?.enabled) {
     return null;
   }
@@ -83,10 +95,7 @@ export function DemoLogin() {
                 type="button"
                 data-testid={`demo-login-${account.key}`}
                 disabled={mutation.isPending}
-                onClick={() => {
-                  setError(null);
-                  mutation.mutate();
-                }}
+                onClick={start}
                 className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60"
               >
                 <span>
