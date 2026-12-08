@@ -113,7 +113,7 @@ export default function Home() {
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-slate-200 [&>div]:flex [&>div]:w-full [&>div]:border-r-0">
-            <AuthProductPreview />
+            <AuthProductPreview showIntro={false} />
           </div>
         </section>
 

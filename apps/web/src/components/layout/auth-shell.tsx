@@ -1,11 +1,13 @@
 import { branding } from "@/lib/branding";
 import { LegalLinks } from "@/components/legal/legal-links";
 
-export function AuthProductPreview() {
+/** `showIntro={false}` drops the headline block (the landing page has its own). */
+export function AuthProductPreview({ showIntro = true }: { showIntro?: boolean } = {}) {
   return (
     <div className="relative hidden h-full w-full flex-col justify-center overflow-hidden border-r border-slate-200 bg-[#f7f8fa] lg:flex lg:w-[52%] xl:w-[55%]">
 
       <div className="relative mx-auto w-full max-w-[540px] px-10 py-12 xl:px-14">
+        {showIntro ? (
         <div className="mb-8 space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-brand-700">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
@@ -19,6 +21,7 @@ export function AuthProductPreview() {
             Oberfläche.
           </p>
         </div>
+        ) : null}
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <div className="mb-4 flex items-center justify-between">
