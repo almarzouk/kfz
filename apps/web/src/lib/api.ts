@@ -124,6 +124,14 @@ export async function ensureCsrfCookie(): Promise<void> {
   csrfInitialized = true;
 }
 
+/** For writes that use fetch() directly, such as a POST that answers with a file. */
+export async function csrfHeaders(): Promise<Record<string, string>> {
+  await ensureCsrfCookie();
+  const xsrf = readCookie("XSRF-TOKEN");
+
+  return xsrf ? { "X-XSRF-TOKEN": xsrf } : {};
+}
+
 export async function apiFetch<T>(
   path: string,
   init?: RequestInit & { skipCsrf?: boolean },

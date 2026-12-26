@@ -1,0 +1,69 @@
+/* The hall as material: concrete, steel, tool wall, number plates. */
+@layer components {
+  /* Fair-faced concrete: formwork joints and the four tie holes of each panel */
+  .concrete {
+    --panel: 360px;
+    background-color: #e4e8e6;
+    background-image:
+      radial-gradient(circle at 28px 28px, #c9d0cd 0 4px, #f3f6f5 4px 5.500px, transparent 6px),
+      radial-gradient(circle at calc(var(--panel) - 28px) 28px, #c9d0cd 0 4px, #f3f6f5 4px 5.500px, transparent 6px),
+      linear-gradient(90deg, #d3d9d6 0 1.500px, #f0f3f2 1.500px 3px, transparent 3px),
+      linear-gradient(#d3d9d6 0 1.500px, #f0f3f2 1.500px 3px, transparent 3px);
+    background-size: var(--panel) calc(var(--panel) * 0.62);
+  }
+
+  /* Perforated steel of the tool wall */
+  .pegboard {
+    background-color: #dfe4e2;
+    background-image: radial-gradient(circle, #aab4b0 0 2.200px, #f4f6f5 2.200px 3.200px, transparent 3.600px);
+    background-size: 20px 20px;
+  }
+
+  .steel {
+    background-color: #262c2f;
+    background-image: linear-gradient(#3d464a 0 3px, #2b3235 3px, #242a2d calc(100% - 4px), #14181a calc(100% - 4px));
+  }
+
+  .ws-bay-art { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .ws-parked { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .ws-move { transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.35s, rx 0.5s, ry 0.5s; }
+  .ws-scrub .ws-move { transition-duration: 0.09s; transition-timing-function: linear; }
+  .ws-drop { animation: ws-drop 1.7s cubic-bezier(0.5, 0, 0.9, 0.6) infinite; }
+  @keyframes ws-drop { 0% { translate: 0 -42px; opacity: 0; } 12% { opacity: 1; } 62% { translate: 0 22px; opacity: 1; } 66%, 100% { translate: 0 24px; opacity: 0; } }
+
+  .ws-plate { display: inline-flex; align-items: stretch; vertical-align: middle; border: 1.500px solid #1c2120; border-radius: 3px; background: #fdfdfb; color: #1c2120; font-weight: 700; line-height: 1; white-space: nowrap; font-feature-settings: "tnum"; overflow: hidden; }
+  .ws-plate-eu { flex: none; background: #0b4aa2; }
+  .ws-plate-sm { font-size: 0.8125rem; padding: 3px 6px 3px 0; gap: 5px; }
+  .ws-plate-sm .ws-plate-eu { width: 6px; margin-block: -3px; }
+  .ws-plate-md { font-size: 1rem; padding: 4px 8px 4px 0; gap: 7px; letter-spacing: 0.01em; }
+  .ws-plate-md .ws-plate-eu { width: 8px; margin-block: -4px; }
+  .ws-plate-lg { font-size: 1.375rem; padding: 6px 11px 6px 0; gap: 9px; letter-spacing: 0.015em; }
+  .ws-plate-lg .ws-plate-eu { width: 11px; margin-block: -6px; }
+
+  .sticker { width: 100%; font-family: var(--font-sans); }
+  .sticker-ring { transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.4, 1); }
+  .sticker-ring circle { transition: fill 0.3s; }
+
+  /* key figures on one steel plate */
+  .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #fff; overflow: hidden; }
+  .figures a { position: relative; display: flex; flex-direction: column; padding: 22px 24px 20px; transition: background-color 0.15s; }
+  .figures a + a::before { content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 2px; background: #e3e8e6; }
+  .figures a:hover { background: #fff2ea; }
+  .figures a:focus-visible { outline-offset: -4px; }
+  .figures-label { font-weight: 600; color: #333a38; }
+  .figures b { margin-top: 10px; font-size: clamp(1.875rem, 2.9vw, 2.75rem); font-weight: 900; line-height: 1; letter-spacing: -0.035em; font-feature-settings: "tnum"; white-space: nowrap; }
+  .figures small { margin-top: 9px; font-size: 0.875rem; font-weight: 600; color: #545e5a; }
+  .figures small[data-tone="good"] { color: #157347; }
+  .figures small[data-tone="bad"] { color: #b3261e; }
+  @media (width < 900px) {
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .figures a { padding: 18px 16px 16px; }
+    .figures a + a::before { display: none; }
+    .figures a:nth-child(even) { border-left: 2px solid #e3e8e6; }
+    .figures a:nth-child(n + 3) { border-top: 2px solid #e3e8e6; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ws-drop { animation: none; }
+  }
+}

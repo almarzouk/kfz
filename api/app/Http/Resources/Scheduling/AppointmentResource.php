@@ -40,6 +40,8 @@ class AppointmentResource extends JsonResource
                 'vehicle',
                 fn () => trim(($this->vehicle->brand ?? '').' '.($this->vehicle->model ?? '')),
             ),
+            'vehicle_color' => $this->whenLoaded('vehicle', fn () => $this->vehicle?->color),
+            'work_order_status' => $this->whenLoaded('workOrder', fn () => $this->workOrder?->status),
             'work_order_number' => $this->whenLoaded('workOrder', fn () => $this->workOrder?->number),
             'resource_name' => $this->whenLoaded('resource', fn () => $this->resource?->name),
             'created_at' => $this->created_at?->toIso8601String(),

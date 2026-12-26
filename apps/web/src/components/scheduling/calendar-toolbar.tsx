@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button, PageHeader, Tabs } from "@werkstattos/ui";
 import { addDays, formatDateInput, formatGermanDate, startOfWeek } from "@/components/scheduling/calendar-utils";
 
@@ -25,7 +26,7 @@ export function CalendarToolbar({
   const title =
     view === "day"
       ? formatGermanDate(cursorDate, { weekday: "long", day: "2-digit", month: "long", year: "numeric" })
-      : `${formatGermanDate(weekStart, { day: "2-digit", month: "short" })} – ${formatGermanDate(weekEnd, {
+      : `${formatGermanDate(weekStart, { day: "2-digit", month: "short" })} bis ${formatGermanDate(weekEnd, {
           day: "2-digit",
           month: "short",
           year: "numeric",
@@ -48,6 +49,7 @@ export function CalendarToolbar({
           />
           <input
             type="date"
+            aria-label="Datum"
             className="app-input h-11 w-[148px]"
             value={formatDateInput(cursorDate)}
             onChange={(event) => {
@@ -57,17 +59,19 @@ export function CalendarToolbar({
               }
             }}
           />
-          <Button variant="outline" size="sm" onClick={() => onDateChange(addDays(cursorDate, view === "day" ? -1 : -7))}>
-            ←
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => onDateChange(new Date())}>
-            Heute
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => onDateChange(addDays(cursorDate, view === "day" ? 1 : 7))}>
-            →
-          </Button>
-          <Button size="sm" onClick={onCreateClick}>
-            Neuer Termin
+          <div className="flex gap-1">
+            <Button variant="secondary" size="icon" aria-label="Zurück" onClick={() => onDateChange(addDays(cursorDate, view === "day" ? -1 : -7))}>
+              <ChevronLeft className="size-5" />
+            </Button>
+            <Button variant="secondary" onClick={() => onDateChange(new Date())}>
+              Heute
+            </Button>
+            <Button variant="secondary" size="icon" aria-label="Weiter" onClick={() => onDateChange(addDays(cursorDate, view === "day" ? 1 : 7))}>
+              <ChevronRight className="size-5" />
+            </Button>
+          </div>
+          <Button onClick={onCreateClick}>
+            <Plus className="size-4" strokeWidth={3} aria-hidden /> Neuer Termin
           </Button>
         </>
       }

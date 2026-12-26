@@ -1,12 +1,42 @@
 "use client";
 
-import { Button, Checkbox, Input } from "@werkstattos/ui";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Check } from "lucide-react";
+import { HallMark, Input, LicensePlate, ParkedCar, carFrom } from "@werkstattos/ui";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { formatEuro, useQuoteApproval, useSubmitQuoteApproval } from "@/lib/approvals/hooks";
+import type { QuoteApprovalPreview } from "@/lib/approvals/api";
 
 type ItemDecision = "approved" | "declined" | "pending";
 
+function Frame({ portal, data, children }: { portal: boolean; data?: QuoteApprovalPreview; children: React.ReactNode }) {
+  if (portal) {
+    return (
+      <PortalShell branding={data?.branding}>
+        <div className="approval">{children}</div>
+      </PortalShell>
+    );
+  }
+
+  return (
+    <div className="concrete min-h-screen">
+      <header className="beam on-steel">
+        <div className="beam-top steel">
+          <p className="beam-brand">
+            <HallMark className="beam-mark" />
+            <span>
+              <b>{data?.company.name ?? "Ihre Werkstatt"}</b>
+              <small>Kostenvoranschlag</small>
+            </span>
+          </p>
+        </div>
+      </header>
+      <main className="approval">{children}</main>
+    </div>
+  );
+}
+
+/** The estimate as the customer sees it, mostly on a phone. */
 export function QuoteApprovalPage({ token, portal = false }: { token: string; portal?: boolean }) {
   const { data, isLoading, isError } = useQuoteApproval(token);
   const submit = useSubmitQuoteApproval(token);
@@ -14,208 +44,144 @@ export function QuoteApprovalPage({ token, portal = false }: { token: string; po
   const [comments, setComments] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
 
-  const resolvedDecisions = useMemo(() => {
-    if (!data) {
-      return {};
-    }
-
-    const next: Record<string, ItemDecision> = { ...decisions };
-
-    for (const item of data.items) {
-      next[item.id] ??= "pending";
-    }
-
-    return next;
-  }, [data, decisions]);
-
-  const Wrapper = portal ? PortalShell : "div";
-  const wrapperProps = portal ? { branding: data?.branding } : { className: "min-h-screen bg-slate-50" };
-
   if (isLoading) {
     return (
-      <Wrapper {...wrapperProps}>
-        <main className="mx-auto max-w-lg px-4 py-8">
-          <p className="text-sm text-slate-500">Freigabe wird geladen…</p>
-        </main>
-      </Wrapper>
+      <Frame portal={portal}>
+        <p className="font-semibold text-slate-700">Freigabe wird geladen…</p>
+      </Frame>
     );
   }
 
   if (isError || !data) {
     return (
-      <Wrapper {...wrapperProps}>
-        <main className="mx-auto max-w-lg px-4 py-8">
-          <h1 className="text-xl font-semibold text-slate-900">Link ungültig</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Der Freigabe-Link ist abgelaufen oder wurde bereits verwendet.
-          </p>
-        </main>
-      </Wrapper>
+      <Frame portal={portal}>
+        <h1>Link ungültig</h1>
+        <p className="approval-lead">Der Freigabe-Link ist abgelaufen oder wurde bereits verwendet.</p>
+      </Frame>
     );
   }
+
+  const decisionOf = (id: string): ItemDecision => decisions[id] ?? "pending";
+  const decide = (id: string, decision: ItemDecision) =>
+    setDecisions((current) => ({ ...current, [id]: (current[id] ?? "pending") === decision ? "pending" : decision }));
+  const idsWith = (decision: ItemDecision) => data.items.filter((item) => decisionOf(item.id) === decision).map((item) => item.id);
+
+  const approved = idsWith("approved");
+  const everything = approved.length === data.items.length;
+  const total = data.items.filter((item) => decisionOf(item.id) === "approved").reduce((sum, item) => sum + item.line_total_cents, 0);
+  const car = <ParkedCar car={carFrom(data.vehicle?.model, data.vehicle?.color, data.vehicle?.plate)} plate={data.vehicle?.plate} className="approval-car" />;
 
   if (done) {
     return (
-      <Wrapper {...wrapperProps}>
-        <main className="mx-auto max-w-lg px-4 py-8">
-          <h1 className="text-xl font-semibold text-slate-900">Vielen Dank!</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Ihre Entscheidung für Auftrag {data.work_order.number} wurde übermittelt.
-          </p>
-        </main>
-      </Wrapper>
+      <Frame portal={portal} data={data}>
+        {car}
+        <h1>Vielen Dank!</h1>
+        <p className="approval-lead">
+          Ihre Entscheidung für Auftrag {data.work_order.number} ist in der Werkstatt angekommen.
+        </p>
+      </Frame>
     );
   }
 
-  function setDecision(id: string, decision: ItemDecision) {
-    setDecisions((current) => ({ ...current, [id]: decision }));
-  }
-
   async function handleSubmit() {
-    if (!data) {
-      return;
-    }
-
-    const approvedItemIds = data.items
-      .filter((item) => resolvedDecisions[item.id] === "approved")
-      .map((item) => item.id);
-    const declinedItemIds = data.items
-      .filter((item) => resolvedDecisions[item.id] === "declined")
-      .map((item) => item.id);
-
-    await submit.mutateAsync({
-      approvedItemIds,
-      declinedItemIds,
-      itemComments: comments,
-    });
+    await submit.mutateAsync({ approvedItemIds: approved, declinedItemIds: idsWith("declined"), itemComments: comments });
     setDone(true);
   }
 
-  const decidedCount = data.items.filter((item) => resolvedDecisions[item.id] !== "pending").length;
-  const approvedTotal = data.items
-    .filter((item) => resolvedDecisions[item.id] === "approved")
-    .reduce((sum, item) => sum + item.line_total_cents, 0);
-
   return (
-    <Wrapper {...wrapperProps}>
-      <main className="mx-auto min-h-screen max-w-lg px-4 py-8">
-        <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-slate-500">{data.company.name}</p>
-            <h1 className="mt-1 text-xl font-semibold text-slate-900">Kostenvoranschlag</h1>
-            <p className="mt-2 text-sm text-slate-600">
-              {data.customer_name} · {data.vehicle?.model} ({data.vehicle?.plate})
-            </p>
-            <p className="mt-1 text-sm text-slate-500">Auftrag {data.work_order.number}</p>
-          </div>
-
-          {data.photos.length > 0 ? (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-slate-700">Fotos</p>
-              <div className="grid grid-cols-2 gap-2">
-                {data.photos.map((photo) => (
-                  <a
-                    key={photo.id}
-                    href={photo.download_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-lg border border-slate-200 p-3 text-xs text-brand-700 hover:bg-slate-50"
-                  >
-                    {photo.caption ?? photo.kind}
-                  </a>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          <div className="space-y-3">
-            {data.items.map((item) => {
-              const decision = resolvedDecisions[item.id] ?? "pending";
-
-              return (
-                <article key={item.id} className="rounded-xl border border-slate-200 p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-medium text-slate-900">{item.title}</p>
-                      {item.description ? (
-                        <p className="mt-1 text-sm text-slate-500">{item.description}</p>
-                      ) : null}
-                      <p className="mt-1 text-sm text-slate-500">
-                        {item.qty} {item.unit} · {formatEuro(item.line_total_cents)}
-                      </p>
-                    </div>
-                    {item.type === "text" ? (
-                      <span className="text-xs text-slate-500">Info</span>
-                    ) : null}
-                  </div>
-
-                  {item.type !== "text" ? (
-                    <>
-                      <div className="mt-3 flex gap-2">
-                        <button
-                          type="button"
-                          className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                            decision === "approved" ? "bg-green-600 text-white" : "bg-slate-100 text-slate-600"
-                          }`}
-                          onClick={() => setDecision(item.id, "approved")}
-                        >
-                          Freigeben
-                        </button>
-                        <button
-                          type="button"
-                          className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                            decision === "declined" ? "bg-red-600 text-white" : "bg-slate-100 text-slate-600"
-                          }`}
-                          onClick={() => setDecision(item.id, "declined")}
-                        >
-                          Ablehnen
-                        </button>
-                      </div>
-                      {decision === "declined" ? (
-                        <Input
-                          className="mt-2"
-                          placeholder="Optionaler Kommentar"
-                          value={comments[item.id] ?? ""}
-                          onChange={(event) =>
-                            setComments((current) => ({ ...current, [item.id]: event.target.value }))
-                          }
-                        />
-                      ) : null}
-                    </>
-                  ) : (
-                    <label className="mt-3 flex items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={decision === "approved"}
-                        onChange={() =>
-                          setDecision(item.id, decision === "approved" ? "pending" : "approved")
-                        }
-                      />
-                      Gelesen
-                    </label>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-            <span className="text-sm text-slate-600">Summe freigegeben</span>
-            <span className="text-lg font-semibold text-slate-900">{formatEuro(approvedTotal)}</span>
-          </div>
-
-          <Button
-            className="w-full"
-            disabled={decidedCount === 0 || submit.isPending}
-            onClick={() => void handleSubmit()}
-          >
-            Entscheidung senden ({decidedCount}/{data.items.length})
-          </Button>
-
-          <p className="text-center text-xs text-slate-500">
-            Fragen? {data.company.phone ?? "Rufen Sie unsere Werkstatt an."}
+    <Frame portal={portal} data={data}>
+      <div className="approval-head">
+        <div>
+          <h1>Kostenvoranschlag freigeben</h1>
+          <p className="approval-lead">
+            {data.customer_name ? `${data.customer_name}, bitte` : "Bitte"} wählen Sie, was wir machen sollen. Ohne Ihr Ja
+            fangen wir nicht an.
           </p>
         </div>
-      </main>
-    </Wrapper>
+        {car}
+      </div>
+
+      <p className="approval-order">
+        <LicensePlate>{data.vehicle?.plate}</LicensePlate>
+        <span>
+          {data.vehicle?.model}, Auftrag {data.work_order.number}
+        </span>
+      </p>
+
+      {data.photos.length > 0 ? (
+        <section className="approval-photos" aria-label="Fotos">
+          {data.photos.map((photo) => (
+            <a key={photo.id} href={photo.download_url} target="_blank" rel="noreferrer">
+              Foto: {photo.caption ?? photo.kind}
+            </a>
+          ))}
+        </section>
+      ) : null}
+
+      <div className="approval-sheet">
+        <button
+          type="button"
+          className="approval-all"
+          onClick={() => setDecisions(everything ? {} : Object.fromEntries(data.items.map((item) => [item.id, "approved" as const])))}
+        >
+          {everything ? "Auswahl aufheben" : "Alle auswählen"}
+        </button>
+        <ul>
+          {data.items.map((item) => {
+            const decision = decisionOf(item.id);
+
+            return (
+              <li key={item.id} data-decision={decision}>
+                <button type="button" aria-pressed={decision === "approved"} className="approval-item" onClick={() => decide(item.id, "approved")}>
+                  <i aria-hidden>{decision === "approved" ? <Check className="size-5" strokeWidth={3.5} /> : null}</i>
+                  <span>
+                    <b>{item.title}</b>
+                    {item.description ? <small>{item.description}</small> : null}
+                    <small>
+                      {item.type === "text" ? "Hinweis, zum Bestätigen antippen" : `${item.qty.toLocaleString("de-DE")} ${item.unit}`}
+                    </small>
+                  </span>
+                  {item.type === "text" ? null : <strong>{formatEuro(item.line_total_cents)}</strong>}
+                </button>
+                {item.type === "text" ? null : (
+                  <button type="button" aria-pressed={decision === "declined"} className="approval-no" onClick={() => decide(item.id, "declined")}>
+                    {decision === "declined" ? "Abgelehnt, zurücknehmen" : "Ablehnen"}
+                    <span className="sr-only">: {item.title}</span>
+                  </button>
+                )}
+                {decision === "declined" ? (
+                  <Input
+                    className="mb-3"
+                    placeholder="Kommentar für die Werkstatt"
+                    aria-label={`Kommentar zu ${item.title}`}
+                    value={comments[item.id] ?? ""}
+                    onChange={(event) => setComments((current) => ({ ...current, [item.id]: event.target.value }))}
+                  />
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="approval-send">
+        <p>
+          <span>{approved.length ? `${approved.length} von ${data.items.length} ausgewählt` : "Noch nichts ausgewählt"}</span>
+          <b aria-live="polite">{formatEuro(total)}</b>
+        </p>
+        <button type="button" disabled={approved.length === 0 || submit.isPending} onClick={() => void handleSubmit()}>
+          {submit.isPending ? "Wird gesendet…" : "Ausgewählte Positionen freigeben"}
+        </button>
+        {submit.isError ? (
+          <p role="alert" className="approval-error">
+            Das Senden hat nicht geklappt. Bitte noch einmal versuchen.
+          </p>
+        ) : null}
+      </div>
+
+      <p className="approval-help">
+        Sie möchten nichts davon oder haben eine Frage? {data.company.phone ? `Rufen Sie an: ${data.company.phone}` : "Rufen Sie unsere Werkstatt an."}
+      </p>
+    </Frame>
   );
 }

@@ -20,13 +20,13 @@ function FeatureRow({ item }: { item: FeatureFlagItem }) {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-semibold text-slate-900">{item.label}</p>
-          <Badge variant={item.enabled ? "success" : "secondary"} shape="rounded">
+          <Badge variant={item.enabled ? "success" : "secondary"}>
             {sourceLabel[item.source]}
           </Badge>
         </div>
         <p className="mt-1 text-sm leading-relaxed text-slate-500">{item.description}</p>
         {!item.can_toggle && !item.enabled && item.required_plan ? (
-          <p className="mt-2 text-xs font-medium text-brand-700">
+          <p className="mt-2 text-[13px] font-medium text-brand-700">
             Verfügbar ab {item.required_plan[0].toUpperCase() + item.required_plan.slice(1)}.{" "}
             <Link href="/einstellungen/abrechnung" className="underline">
               Plan upgraden
@@ -61,9 +61,9 @@ export function FeatureFlagsPanel() {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+    <section className="rounded-xl bg-white p-5">
       <div className="mb-2">
-        <h2 className="text-base font-semibold text-slate-900">Module & Feature Flags</h2>
+        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Module & Feature Flags</h2>
         <p className="mt-1 text-sm text-slate-500">
           {data.plan_key
             ? `Plan ${data.plan_key} legt die Basis fest. Enthaltene Module können Sie abschalten; fehlende brauchen ein Upgrade.`

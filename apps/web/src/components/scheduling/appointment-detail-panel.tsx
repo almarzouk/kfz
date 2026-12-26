@@ -40,8 +40,8 @@ export function AppointmentDetailPanel({
       <aside className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white">
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Termin</p>
-            <h2 className="truncate text-xl font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-slate-600">Termin</p>
+            <h2 className="truncate text-2xl font-extrabold tracking-tight text-slate-900">
               {appointment.title ?? "Termin"}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
@@ -60,11 +60,11 @@ export function AppointmentDetailPanel({
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={appointmentStatusBadgeVariant[appointment.status]} shape="rounded">
+            <Badge variant={appointmentStatusBadgeVariant[appointment.status]}>
               {appointment.status_label ?? appointment.status}
             </Badge>
             {appointment.resource_name ? (
-              <Badge variant="outline" shape="rounded">
+              <Badge variant="outline">
                 {appointment.resource_name}
               </Badge>
             ) : null}
@@ -72,7 +72,7 @@ export function AppointmentDetailPanel({
 
           <dl className="space-y-4 text-sm">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Kunde</dt>
+              <dt className="text-sm font-semibold text-slate-600">Kunde</dt>
               <dd className="mt-1 font-medium text-slate-900">
                 {appointment.customer_id ? (
                   <Link href={`/kunden/${appointment.customer_id}`} className="text-brand-700 hover:underline">
@@ -85,7 +85,7 @@ export function AppointmentDetailPanel({
             </div>
 
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Fahrzeug</dt>
+              <dt className="text-sm font-semibold text-slate-600">Fahrzeug</dt>
               <dd className="mt-1 font-medium text-slate-900">
                 {appointment.vehicle_id ? (
                   <Link href={`/fahrzeuge/${appointment.vehicle_id}`} className="text-brand-700 hover:underline">
@@ -98,7 +98,7 @@ export function AppointmentDetailPanel({
             </div>
 
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Auftrag</dt>
+              <dt className="text-sm font-semibold text-slate-600">Auftrag</dt>
               <dd className="mt-1 font-medium text-slate-900">
                 {appointment.work_order_id ? (
                   <Link
@@ -115,14 +115,14 @@ export function AppointmentDetailPanel({
 
             {appointment.service_type ? (
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Leistung</dt>
+                <dt className="text-sm font-semibold text-slate-600">Leistung</dt>
                 <dd className="mt-1 text-slate-800">{appointment.service_type}</dd>
               </div>
             ) : null}
 
             {appointment.notes ? (
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Notizen</dt>
+                <dt className="text-sm font-semibold text-slate-600">Notizen</dt>
                 <dd className="mt-1 whitespace-pre-wrap text-slate-700">{appointment.notes}</dd>
               </div>
             ) : null}

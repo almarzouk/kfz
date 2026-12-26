@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@werkstattos/ui";
+import { readableSummary } from "@/lib/work-orders/status-labels";
 import { useVehicleTimeline } from "@/lib/vehicles/hooks";
 import type { HuDueInfo, VehicleTimelineItem, VehicleTimelineType } from "@/lib/vehicles/types";
 
@@ -28,10 +29,11 @@ function timelineBadge(type: VehicleTimelineType) {
   return <Badge variant="secondary">{typeLabels[type] ?? type}</Badge>;
 }
 
-function formatWhen(value: string): string {
+function formatWhen(value: string, withTime: boolean): string {
   return new Intl.DateTimeFormat("de-DE", {
     dateStyle: "medium",
-    timeStyle: "short",
+    // Services are booked per day, their time says nothing.
+    ...(withTime ? { timeStyle: "short" } : {}),
   }).format(new Date(value));
 }
 
@@ -44,16 +46,16 @@ export function VehicleTimeline({ vehicleId }: VehicleTimelineProps) {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+      <div className="rounded-xl bg-white p-6 text-sm text-slate-500">
         Fahrzeug-Timeline wird geladen…
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white">
+    <div className="rounded-xl bg-white">
       <div className="border-b border-slate-200 px-6 py-4">
-        <h2 className="text-base font-semibold text-slate-900">Fahrzeug-Timeline</h2>
+        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Fahrzeug-Timeline</h2>
         <p className="text-sm text-slate-600">
           Kilometerstände, Aufträge und Dokumente in einem Verlauf.
         </p>
@@ -71,12 +73,12 @@ export function VehicleTimeline({ vehicleId }: VehicleTimelineProps) {
                 <div className="min-w-0">
                   <p className="font-medium text-slate-900">{item.title}</p>
                   {item.summary ? (
-                    <p className="mt-1 text-sm text-slate-600">{item.summary}</p>
+                    <p className="mt-1 text-sm text-slate-600">{readableSummary(item.summary)}</p>
                   ) : null}
                 </div>
                 {timelineBadge(item.type)}
               </div>
-              <p className="mt-2 text-xs text-slate-500">{formatWhen(item.occurred_at)}</p>
+              <p className="mt-2 text-[13px] text-slate-500">{formatWhen(item.occurred_at, item.type !== "service_record")}</p>
             </li>
           ))}
         </ul>

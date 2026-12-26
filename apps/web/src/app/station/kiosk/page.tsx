@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, Input } from "@werkstattos/ui";
+import { Check, Delete } from "lucide-react";
+import { HallMark, Input, ToolIcon } from "@werkstattos/ui";
 import { fetchKioskSession } from "@/lib/kiosk/api";
 import { identifyKioskEmployee } from "@/lib/kiosk/api";
 import {
@@ -127,163 +128,156 @@ export default function KioskPage() {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-slate-300">
-        Kiosk wird vorbereitet…
+      <main className="station items-center justify-center">
+        <p className="font-semibold">Kiosk wird vorbereitet…</p>
       </main>
     );
   }
 
+  const canIdentify = !pending && (badge.trim() !== "" || pin.length >= 4);
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+    <main className="station">
+      <header className="station-head">
+        <HallMark className="size-12" />
         <div>
-          <p className="text-sm uppercase tracking-[0.18em] text-slate-400">
-            {companyName || "Werkstatt"}
-          </p>
-          <h1 className="text-2xl font-bold">{stationName || "Kiosk-Station"}</h1>
+          <h1>{stationName || "Kiosk-Station"}</h1>
+          <p>{companyName || "Werkstatt"}</p>
         </div>
-        <div className="flex items-center gap-3">
-          {offlineCount > 0 ? (
-            <span className="rounded-full bg-amber-500/20 px-3 py-1 text-sm text-amber-200">
-              {offlineCount} offline
-            </span>
-          ) : null}
-          <Button
-            variant="outline"
-            className="border-white/20 bg-transparent text-white hover:bg-white/10"
-            onClick={() => {
-              clearKioskSession();
-              router.replace("/station/pair");
-            }}
-          >
-            Entkoppeln
-          </Button>
-        </div>
+        {offlineCount > 0 ? <span className="station-offline">{offlineCount} offline gespeichert</span> : null}
+        <button
+          type="button"
+          className="station-quiet ml-auto"
+          onClick={() => {
+            clearKioskSession();
+            router.replace("/station/pair");
+          }}
+        >
+          Entkoppeln
+        </button>
       </header>
 
       {screen === "identify" ? (
-        <section className="mt-10 space-y-6">
+        <form
+          className="station-identify"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (canIdentify) void handleIdentify();
+          }}
+        >
           <div>
-            <h2 className="text-3xl font-bold">Badge scannen oder PIN eingeben</h2>
-            <p className="mt-2 text-slate-300">Mitarbeiter identifizieren, dann Aktion wählen.</p>
+            <h2>Badge scannen oder PIN eingeben</h2>
+            <label className="mt-8 block font-semibold">
+              Badge
+              <Input value={badge} onChange={(event) => setBadge(event.target.value)} autoFocus autoComplete="off" className="mt-2 h-16 text-xl" />
+            </label>
+            <label className="mt-6 block font-semibold">
+              PIN, 4 bis 6 Ziffern
+              <Input
+                value={pin}
+                type="password"
+                autoComplete="off"
+                onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                className="mt-2 h-16 text-center text-3xl font-black"
+              />
+            </label>
+            {message ? (
+              <p role="alert" className="station-alert">
+                {message}
+              </p>
+            ) : null}
           </div>
-          <Input
-            value={badge}
-            onChange={(event) => setBadge(event.target.value)}
-            placeholder="Badge-Token"
-            className="h-16 text-lg text-slate-900"
-          />
-          <Input
-            value={pin}
-            onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
-            inputMode="numeric"
-            placeholder="PIN (4–6 Ziffern)"
-            className="h-16 text-center font-mono text-2xl tracking-[0.4em] text-slate-900"
-          />
-          {message ? <p className="text-rose-300">{message}</p> : null}
-          <Button
-            size="lg"
-            className="h-16 w-full text-xl"
-            disabled={pending || (!badge.trim() && pin.trim().length < 4)}
-            loading={pending}
-            onClick={() => void handleIdentify()}
-          >
-            Weiter
-          </Button>
-        </section>
+          <div className="station-pad">
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
+              <button key={digit} type="button" onClick={() => setPin((value) => (value + digit).slice(0, 6))}>
+                {digit}
+              </button>
+            ))}
+            <button type="button" aria-label="Letzte Ziffer löschen" onClick={() => setPin((value) => value.slice(0, -1))}>
+              <Delete className="size-8" />
+            </button>
+            <button type="button" onClick={() => setPin((value) => (value + "0").slice(0, 6))}>
+              0
+            </button>
+            <button type="submit" className="station-go" disabled={!canIdentify}>
+              Weiter
+            </button>
+          </div>
+        </form>
       ) : null}
 
       {screen === "actions" && employee ? (
-        <section className="mt-10 space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-sm uppercase tracking-[0.18em] text-slate-400">Angemeldet als</p>
-            <h2 className="mt-2 text-3xl font-bold">{employee.display_name}</h2>
+        <section className="station-body">
+          <h2>Hallo {employee.display_name}</h2>
+          <div className="station-actions">
+            <button type="button" disabled={pending} onClick={() => void runAction("kommen")}>
+              Kommen
+            </button>
+            <button type="button" disabled={pending} onClick={() => void runAction("pause")}>
+              Pause
+            </button>
+            <button type="button" disabled={pending} onClick={() => void runAction("gehen")}>
+              Gehen
+            </button>
+            <button type="button" className="station-go" disabled={pending} onClick={() => setScreen("order")}>
+              <ToolIcon name="clipboard-list" className="size-9" />
+              Auftrag starten
+            </button>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <ActionButton label="Kommen" onClick={() => void runAction("kommen")} disabled={pending} />
-            <ActionButton label="Pause" onClick={() => void runAction("pause")} disabled={pending} />
-            <ActionButton label="Gehen" onClick={() => void runAction("gehen")} disabled={pending} />
-            <ActionButton
-              label="Auftrag starten"
-              onClick={() => setScreen("order")}
-              disabled={pending}
-            />
-          </div>
-
-          {message ? <p className="text-amber-200">{message}</p> : null}
-
-          <Button
-            variant="outline"
-            className="border-white/20 bg-transparent text-white hover:bg-white/10"
-            onClick={() => resetToIdentify()}
-          >
+          {message ? (
+            <p role="alert" className="station-alert">
+              {message}
+            </p>
+          ) : null}
+          <button type="button" className="station-quiet mt-8" onClick={() => resetToIdentify()}>
             Anderen Mitarbeiter wählen
-          </Button>
+          </button>
         </section>
       ) : null}
 
       {screen === "order" && employee ? (
-        <section className="mt-10 space-y-6">
-          <h2 className="text-3xl font-bold">Auftragsnummer scannen</h2>
+        <form
+          className="station-body"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (orderNumber.trim()) void runAction("work_start", orderNumber.trim());
+          }}
+        >
+          <h2>Auftragsnummer scannen</h2>
           <Input
             value={orderNumber}
             onChange={(event) => setOrderNumber(event.target.value)}
-            placeholder="z. B. A-2026-00006"
-            className="h-16 text-lg text-slate-900"
+            autoFocus
+            aria-label="Auftragsnummer"
+            placeholder="A-2026-00006"
+            className="mt-8 h-16 text-xl"
           />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Button
-              size="lg"
-              className="h-16 text-xl"
-              disabled={pending || !orderNumber.trim()}
-              loading={pending}
-              onClick={() => void runAction("work_start", orderNumber.trim())}
-            >
-              Auftrag starten
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-16 border-white/20 bg-transparent text-xl text-white hover:bg-white/10"
-              onClick={() => setScreen("actions")}
-            >
+          {message ? (
+            <p role="alert" className="station-alert">
+              {message}
+            </p>
+          ) : null}
+          <div className="station-actions">
+            <button type="button" onClick={() => setScreen("actions")}>
               Zurück
-            </Button>
+            </button>
+            <button type="submit" className="station-go" disabled={pending || !orderNumber.trim()}>
+              Auftrag starten
+            </button>
           </div>
-        </section>
+        </form>
       ) : null}
 
       {screen === "success" ? (
-        <section className="mt-16 flex flex-col items-center text-center">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-emerald-500/20 text-4xl">
-            ✓
-          </div>
-          <h2 className="mt-6 text-3xl font-bold">Gespeichert</h2>
-          <p className="mt-2 text-slate-300">Zurück zum Start in 5 Sekunden…</p>
+        <section className="station-body text-center" role="status">
+          <span className="station-done">
+            <Check className="size-16" strokeWidth={4} aria-hidden />
+          </span>
+          <h2 className="mt-8">Gespeichert</h2>
+          <p className="mt-3 text-lg">In 5 Sekunden ist die Station wieder frei.</p>
         </section>
       ) : null}
     </main>
-  );
-}
-
-function ActionButton({
-  label,
-  onClick,
-  disabled,
-}: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="min-h-[120px] rounded-3xl border border-white/10 bg-brand-500 text-2xl font-bold text-white transition hover:bg-brand-400 disabled:opacity-60"
-    >
-      {label}
-    </button>
   );
 }

@@ -12,9 +12,13 @@ export function TableContainer({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
+    // Scrolls on its own, so the keyboard has to be able to reach it.
     <div
+      tabIndex={0}
+      role="group"
+      aria-label="Tabelle"
       className={cn(
-        "max-h-[min(70vh,720px)] overflow-auto",
+        "max-h-[min(70vh,720px)] overflow-auto focus-visible:-outline-offset-2",
         "[&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5",
         "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200",
         "[&::-webkit-scrollbar-track]:bg-transparent",
@@ -39,21 +43,21 @@ export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>)
 export function TableHead({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn("sticky top-0 z-20 border-b border-slate-200 bg-slate-50", className)}
+      className={cn("sticky top-0 z-20 bg-white", className)}
       {...props}
     />
   );
 }
 
 export function TableBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className={cn("divide-y divide-slate-100", className)} {...props} />;
+  return <tbody className={cn("divide-y divide-slate-200", className)} {...props} />;
 }
 
 export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
       className={cn(
-        "odd:bg-white even:bg-slate-100/90 transition-colors duration-100 hover:bg-slate-200/60",
+        "bg-white transition-colors duration-100 hover:bg-brand-50",
         className,
       )}
       {...props}
@@ -106,7 +110,7 @@ export function TableHeaderCell({
   return (
     <th
       className={cn(
-        "sticky top-0 z-20 whitespace-nowrap bg-slate-50 px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400",
+        "sticky top-0 z-20 whitespace-nowrap bg-white px-4 py-3 text-left text-[13px] font-bold text-slate-900 shadow-[inset_0_-2px_0_#1c2120] first:pl-5",
         sortable && "cursor-pointer select-none hover:text-slate-700",
         className,
       )}
@@ -126,7 +130,7 @@ export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCel
   return (
     <td
       className={cn(
-        "whitespace-nowrap px-4 py-5 text-[13px] text-slate-700",
+        "whitespace-nowrap px-4 py-3.5 text-[15px] text-slate-700 first:pl-5",
         className,
       )}
       {...props}
@@ -135,7 +139,7 @@ export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCel
 }
 
 export function TableCheckboxCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn("w-12 px-4 py-5", className)} {...props} />;
+  return <td className={cn("w-12 px-4 py-3.5 pl-5", className)} {...props} />;
 }
 
 /** Primary + secondary stacked cell (e.g. name + email). */
@@ -154,11 +158,11 @@ export function TableIdentityCell({
     <span className={cn("flex min-w-0 items-center gap-3", className)}>
       {leading}
       <span className="min-w-0">
-        <span className="block truncate text-[13px] font-semibold text-slate-900">
+        <span className="block truncate text-[15px] font-semibold text-slate-900">
           {primary}
         </span>
         {secondary ? (
-          <span className="mt-0.5 block truncate text-xs text-slate-500">
+          <span className="mt-0.5 block truncate text-[13px] text-slate-500">
             {secondary}
           </span>
         ) : null}
@@ -238,19 +242,19 @@ export function DataTable({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-slate-200 bg-white",
+        "overflow-hidden rounded-xl bg-white",
         className,
       )}
       {...props}
     >
       {title || description || toolbar ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
           <div>
             {title ? (
-              <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900">{title}</h2>
             ) : null}
             {description ? (
-              <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+              <p className="mt-0.5 text-sm text-slate-500">{description}</p>
             ) : null}
           </div>
           {toolbar ? <div className="flex items-center gap-2">{toolbar}</div> : null}
@@ -258,11 +262,11 @@ export function DataTable({
       ) : null}
 
       {tabs ? (
-        <div className="border-b border-slate-100 px-4">{tabs}</div>
+        <div className="px-5 pt-2">{tabs}</div>
       ) : null}
 
       {filters ? (
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 px-5 py-4">
           {filters}
         </div>
       ) : null}
@@ -270,7 +274,7 @@ export function DataTable({
       {children}
 
       {footer ? (
-        <div className="border-t border-slate-100 px-4 py-3">{footer}</div>
+        <div className="border-t border-slate-200 px-5 py-3">{footer}</div>
       ) : null}
     </div>
   );

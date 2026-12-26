@@ -2,6 +2,7 @@
 
 import { PortalShell } from "@/components/portal/portal-shell";
 import { formatEuro } from "@/lib/portal/api";
+import { portalDate, subscriptionStatus } from "@/lib/portal/status";
 import {
   useCancelPortalSubscription,
   usePortalSession,
@@ -19,24 +20,24 @@ export default function PortalSubscriptionsPage() {
 
   return (
     <PortalShell branding={session.branding}>
-      <div className="mx-auto max-w-3xl space-y-4 px-4 py-8">
-        <h1 className="text-xl font-semibold text-slate-900">Meine Abos</h1>
+      <div className="portal-main space-y-4">
+        <h1 className="mb-6">Meine Abos</h1>
         {isLoading ? (
           <p className="text-sm text-slate-500">Abos werden geladen…</p>
         ) : subscriptions && subscriptions.length > 0 ? (
           subscriptions.map((subscription) => (
-              <article key={subscription.id} className="rounded-xl border border-slate-200 bg-white p-4">
+              <article key={subscription.id} className="rounded-xl bg-white p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-semibold text-slate-900">
                       {subscription.product_snapshot.name ?? "Abo"}
                     </p>
                     <p className="text-sm text-slate-600">
-                      {subscription.vehicle?.plate ?? "—"} · {formatEuro(subscription.product_snapshot.price_cents ?? 0)}
+                      {subscription.vehicle?.plate ? `${subscription.vehicle.plate}, ` : ""}{formatEuro(subscription.product_snapshot.price_cents ?? 0)}
                     </p>
-                    <p className="mt-1 text-sm text-slate-500">Status: {subscription.status}</p>
+                    <p className="mt-1 text-sm text-slate-500">Status: {subscriptionStatus(subscription.status)}</p>
                     {subscription.cancel_at ? (
-                      <p className="mt-1 text-sm text-amber-700">Endet am {subscription.cancel_at}</p>
+                      <p className="mt-1 text-sm text-amber-700">Endet am {portalDate(subscription.cancel_at)}</p>
                     ) : null}
                   </div>
                 </div>

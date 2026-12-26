@@ -1,0 +1,104 @@
+/* Parts on the shelf, tyre racks, service contracts. */
+@layer components {
+  .shelf-board { columns: 2 420px; column-gap: 20px; }
+  .shelf-board section { break-inside: avoid; margin-bottom: 20px; border-radius: 6px; background: #fff; overflow: hidden; }
+  .shelf-board h2 { padding: 11px 20px; background: #262c2f; color: #fff; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; }
+  .shelf-board li { padding: 13px 20px 14px; }
+  .shelf-board li + li { border-top: 1px solid #dbe0de; }
+  .shelf-board li[data-low] { background: #fff2ea; }
+  .shelf-board p { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .shelf-board b { font-weight: 700; }
+  .shelf-board strong { font-weight: 900; font-size: 1.1875rem; letter-spacing: -0.02em; white-space: nowrap; font-feature-settings: "tnum"; }
+  .shelf-gauge { position: relative; display: block; height: 12px; margin: 7px 0 6px; border-radius: 2px; background: #dbe0de; }
+  .shelf-gauge i { display: block; height: 100%; border-radius: 2px; background: #262c2f; }
+  .shelf-board li[data-low] .shelf-gauge i { background: var(--orange); }
+  .shelf-gauge u { position: absolute; top: -4px; width: 3px; height: 20px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1.500px #1c2120; }
+  .shelf-board .shelf-line { font-size: 0.8125rem; font-weight: 600; color: #434c49; }
+
+  .racks { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px 18px; }
+  .racks h2 { margin-bottom: 8px; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; }
+  .racks ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: solid #2b5f86; border-width: 0 8px; background: #d3dad7; padding-top: 8px; }
+  .racks li { display: flex; align-items: flex-end; min-height: 88px; border-bottom: 8px solid var(--orange); }
+  .racks li:nth-child(4n + 2), .racks li:nth-child(4n + 3), .racks li:nth-child(4n) { box-shadow: inset 1px 0 rgb(18 22 21 / 0.14); }
+  .racks button { display: block; width: 100%; padding: 8px 3px 6px; text-align: center; font-size: 0.75rem; letter-spacing: -0.02em; font-weight: 700; font-feature-settings: "tnum"; transition: background-color 0.15s; }
+  .racks button svg { width: 100%; max-width: 74px; margin-inline: auto; transition: translate 0.2s; }
+  .racks button > span { display: block; margin-top: 5px; line-height: 1.2; white-space: nowrap; }
+  .racks small { display: none; }
+  .racks button:hover svg, .racks button[aria-pressed="true"] svg { translate: 0 -3px; }
+  .racks button:hover { background: rgb(255 255 255 / 0.6); }
+  .racks button[aria-pressed="true"] { background: #fff; }
+  .racks button:focus-visible { outline-offset: -3px; }
+  .rack-empty { width: 100%; padding-bottom: 6px; text-align: center; font-size: 0.8125rem; font-weight: 600; color: #434c49; }
+  .rack-empty small { display: inline; font-size: inherit; }
+  .tyre-card { position: sticky; top: 24px; padding: 22px 24px 24px; border-radius: 6px; background: #fff; }
+  .tyre-depths { display: grid; gap: 12px; margin-top: 18px; }
+  .tyre-depths li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 0.9375rem; }
+  .tyre-depths b { font-weight: 800; font-feature-settings: "tnum"; }
+  .tyre-depths i { grid-column: 1 / -1; height: 10px; border-radius: 2px; background: #dbe0de; overflow: hidden; }
+  .tyre-depths u { display: block; height: 100%; }
+
+  .abo { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; padding: 18px 20px; border-radius: 6px; background: #fff; text-align: left; transition: background-color 0.15s; }
+  .abo:hover { background: #fff2ea; }
+  .abo b { font-size: 1.1875rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .abo-foot { display: flex; align-items: baseline; gap: 7px; margin-top: auto; padding-top: 16px; }
+  .abo-foot strong { font-size: 1.625rem; font-weight: 900; letter-spacing: -0.03em; }
+  .abo-foot em { margin-left: auto; font-style: normal; font-weight: 700; }
+  .abo[aria-pressed="true"] { background: #262c2f; color: #fff; }
+}
+
+/* Vehicle intake */
+@layer components {
+  .intake-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .intake-steps li { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; background: #fff; font-size: 0.875rem; font-weight: 600; color: #434c49; }
+  .intake-steps li[data-done] { background: #262c2f; color: #fff; }
+  .intake-steps li[aria-current] { background: var(--orange); color: var(--ink); }
+  .intake-steps b { font-weight: 900; font-feature-settings: "tnum"; }
+  .intake-cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+  .intake-cars button { width: 100%; padding: 14px 12px 12px; border-radius: 5px; background: #f1f4f3; text-align: center; font-size: 0.875rem; font-weight: 500; transition: background-color 0.15s; }
+  .intake-cars button svg { width: 124px; height: auto; margin: 0 auto 8px; transition: translate 0.2s; }
+  .intake-cars button:hover svg { translate: 0 -4px; }
+  .intake-cars button:hover { background: #ffe9dc; }
+  .intake-cars button[aria-pressed="true"] { background: #262c2f; color: #fff; }
+  .intake-cars b { display: block; font-size: 1rem; font-weight: 800; font-feature-settings: "tnum"; }
+  @media (width < 900px) {
+    .intake-steps { display: flex; }
+    .intake-steps li { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 4px; }
+    .intake-steps li:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .intake-steps li[aria-current] { flex: none; padding-inline: 14px; }
+    .intake-cars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
+/* The customer's cars on the painted fields of the yard */
+@layer components {
+  .garage { min-height: 100%; padding: 22px clamp(14px, 2vw, 26px); border-radius: 6px; background: #3a4144; color: #fff; }
+  .garage ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); row-gap: 20px; }
+  .garage a { display: flex; flex-direction: column; align-items: center; height: 100%; padding: 10px 12px 8px; border-inline: 2px solid #f4f6f5; text-align: center; transition: background-color 0.15s; }
+  .garage a:hover { background: #2b3235; }
+  .garage a:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+  .garage svg { width: min(100%, 190px); height: auto; }
+  .garage b { margin-top: 12px; font-size: 1.125rem; font-weight: 800; font-feature-settings: "tnum"; }
+  .garage span { font-size: 0.9375rem; color: #d6dcd9; }
+  .garage p { padding: 40px 0; text-align: center; font-weight: 600; }
+  @media (width < 640px) { .garage ul { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+}
+
+/* Settings hang on the tool board like the pages in the menu */
+@layer components {
+  .settings-wall { padding: 18px; border-radius: 6px; }
+  .settings-wall ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  .settings-wall li { display: flex; }
+  .settings-wall a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 36px 14px 18px; border-radius: 4px; background: #fff; text-align: center; transform-origin: 50% 8px; transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.15s; }
+  .settings-wall a::before { content: ""; position: absolute; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #8a9397; box-shadow: inset 0 0 0 2.5px #434c50; }
+  .settings-wall a:hover { transform: rotate(-1.5deg); background: var(--orange); }
+  .settings-wall b { margin-top: 14px; font-size: 1.0625rem; font-weight: 800; line-height: 1.2; }
+  .settings-wall a > span { margin-top: 6px; font-size: 0.875rem; line-height: 1.4; color: #434c49; }
+  .settings-wall a:hover > span, .settings-wall a:hover .toolwall-tool { color: var(--ink); }
+  @media (width < 1200px) { .settings-wall ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (width < 640px) {
+    .settings-wall { padding: 12px; }
+    .settings-wall ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .settings-wall a { padding-inline: 10px; }
+    .settings-wall b { font-size: 1rem; hyphens: auto; }
+  }
+}

@@ -5,7 +5,11 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./viz.css": "./src/viz/viz.css",
+    "./workshop.css": "./src/workshop/workshop.css",
+    "./shell.css": "./src/workshop/shell.css",
+    "./gate.css": "./src/workshop/gate.css"
   },
   "scripts": {
     "build": "tsc --noEmit",

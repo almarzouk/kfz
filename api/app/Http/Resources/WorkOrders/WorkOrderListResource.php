@@ -30,6 +30,7 @@ class WorkOrderListResource extends JsonResource
             ),
             'vehicle_plate' => $this->whenLoaded('vehicle', fn () => $this->vehicle?->plate),
             'vehicle_model' => $this->whenLoaded('vehicle', fn () => trim(($this->vehicle->brand ?? '').' '.($this->vehicle->model ?? ''))),
+            'vehicle_color' => $this->whenLoaded('vehicle', fn () => $this->vehicle?->color),
             'gross_cents' => is_array($this->totals) ? ($this->totals['gross_cents'] ?? null) : null,
             'allowed_next_statuses' => $status?->allowedNextStatuses() ?? [],
             'has_pending_approval' => $this->when(

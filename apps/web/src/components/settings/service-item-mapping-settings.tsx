@@ -52,7 +52,7 @@ export function ServiceItemMappingSettings() {
 
         <div className="space-y-3">
           {rows.map((row, index) => (
-            <div key={`${index}-${row.pattern}`} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <div key={`${index}-${row.pattern}`} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
               <Input
                 placeholder="Positionstitel enthält…"
                 value={row.pattern}

@@ -76,6 +76,7 @@ Route::get('/health', HealthController::class);
 Route::middleware(['auth:sanctum', SetTenantContext::class, EnsureTenantNotSuspended::class])->group(function (): void {
     Route::get('/me', MeController::class);
     Route::get('/dashboard', [DashboardController::class, 'show']);
+    Route::get('/dashboard/series', [DashboardController::class, 'series']);
     Route::get('/onboarding', [OnboardingController::class, 'show']);
     Route::patch('/onboarding', [OnboardingController::class, 'update']);
 

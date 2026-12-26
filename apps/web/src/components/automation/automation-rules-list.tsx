@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@werkstattos/ui";
 import { Can } from "@/components/auth/Can";
@@ -19,16 +19,16 @@ function RuleRow({ rule }: { rule: AutomationRule }) {
           ) : (
             <Badge variant="outline">Entwurf</Badge>
           )}
-          <span className="text-xs text-slate-500">v{rule.version}</span>
+          <span className="text-[13px] text-slate-500">v{rule.version}</span>
         </div>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-[13px] text-slate-500">
           {rule.stats.executions_planned} geplant · {rule.stats.executions_sent} gesendet
         </p>
       </div>
       <Can permission="automation.manage">
         <Link
           href={`/automationen/regeln/${rule.id}`}
-          className="inline-flex h-9 items-center rounded-xl border border-slate-200/80 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-9 items-center rounded-xl border border-slate-400 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           Bearbeiten
         </Link>
@@ -64,7 +64,7 @@ export function AutomationRulesList() {
         <Can permission="automation.manage">
           <Link
             href="/automationen/regeln/neu"
-            className="inline-flex h-11 items-center rounded-xl border border-brand-500 bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600"
+            className="inline-flex h-11 items-center rounded-xl border border-brand-500 bg-brand-500 px-4 text-sm font-medium text-slate-900 hover:bg-brand-400"
           >
             Neue Regel
           </Link>

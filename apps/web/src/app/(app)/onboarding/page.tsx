@@ -73,7 +73,7 @@ export default function OnboardingPage() {
 
   if (isLoading || !onboarding) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f5f8]">
+      <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
       </div>
     );
@@ -81,7 +81,7 @@ export default function OnboardingPage() {
 
   if (onboarding.completed || me?.onboarding.completed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f5f8]">
+      <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
       </div>
     );
@@ -90,7 +90,7 @@ export default function OnboardingPage() {
   const progress = onboarding.progress_percent;
 
   return (
-    <div className="min-h-screen bg-[#f3f5f8] px-6 py-10">
+    <div className="min-h-screen bg-surface-canvas px-6 py-10">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="text-center">
           <Badge variant="secondary" className="mb-3">
@@ -119,10 +119,10 @@ export default function OnboardingPage() {
               onClick={() => setActiveStep(step)}
               className={
                 completedMap.get(step)
-                  ? "rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-800"
+                  ? "rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-[13px] font-medium text-brand-800"
                   : activeStep === step
-                    ? "rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white"
-                    : "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    ? "rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-medium text-slate-900"
+                    : "rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-600 hover:bg-slate-50"
               }
             >
               {t(`steps.${step}`)}
@@ -138,7 +138,7 @@ export default function OnboardingPage() {
           <CardContent className="space-y-4">
             {activeStep === "workshop_data" ? (
               <form
-                className="grid gap-4 sm:grid-cols-2"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                 onSubmit={workshopForm.handleSubmit((values) =>
                   update.mutate(
                     {
@@ -266,7 +266,7 @@ export default function OnboardingPage() {
                 <label className="block space-y-2 text-sm">
                   <span className="font-medium">{t("fields.inviteEmails")}</span>
                   <textarea
-                    className="min-h-28 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-900/10"
+                    className="min-h-28 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-900/10"
                     placeholder="mechanic@werkstatt.de&#10;buero@werkstatt.de"
                     value={inviteEmails}
                     onChange={(event) => setInviteEmails(event.target.value)}

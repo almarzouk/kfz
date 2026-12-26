@@ -10,10 +10,10 @@
     "cancel": "Abbrechen"
   },
   "Nav": {
-    "menu": "Menü",
+    "menu": "Büro",
     "workshop": "Werkstatt",
-    "explore": "Verwaltung",
-    "dashboard": "Dashboard",
+    "explore": "Betrieb",
+    "dashboard": "Halle",
     "orders": "Aufträge",
     "appointments": "Termine",
     "plantafel": "Plantafel",
@@ -38,15 +38,13 @@
     "back": "Zur Startseite"
   },
   "Dashboard": {
-    "greeting": "Guten Morgen",
-    "subtitle": "Alles Wichtige für heute — auf einen Blick.",
     "revenueMtd": "Umsatz (Monat)",
     "openApprovals": "Offene Freigaben",
     "overdueInvoices": "Überfällige Rechnungen",
     "todayAppointments": "Heutige Termine"
   },
   "Auth": {
-    "loginTitle": "Willkommen zurück",
+    "loginTitle": "Anmelden",
     "loginSubtitle": "Melden Sie sich an, um fortzufahren.",
     "email": "E-Mail",
     "password": "Passwort",
@@ -72,7 +70,7 @@
     "inviteInvalidSubtitle": "Der Link ist abgelaufen oder wurde bereits verwendet.",
     "acceptInvite": "Konto erstellen",
     "registerTitle": "Werkstatt registrieren",
-    "registerSubtitle": "Starten Sie Ihre 14-tägige Testphase — ohne Zahlungsdaten.",
+    "registerSubtitle": "Starten Sie Ihre 14-tägige Testphase ohne Zahlungsdaten.",
     "registerCta": "Kostenlos starten",
     "registering": "Wird erstellt…",
     "companyName": "Werkstattname",
@@ -85,8 +83,8 @@
     "saveAndContinue": "Speichern & weiter",
     "skipStep": "Später",
     "useDefaults": "Standardzeiten übernehmen",
-    "finish": "Fertig — zum Dashboard",
-    "openingHoursDefault": "Mo–Fr 08:00–17:00, Sa 09:00–13:00 — können Sie später anpassen.",
+    "finish": "Fertig, zur Halle",
+    "openingHoursDefault": "Mo bis Fr 08:00–17:00, Sa 09:00–13:00. Später jederzeit änderbar.",
     "steps": {
       "workshop_data": "Werkstatt-Daten",
       "logo": "Logo",
@@ -96,7 +94,7 @@
     },
     "stepsHint": {
       "workshop_data": "Grunddaten für Rechnungen und Kundenkommunikation.",
-      "logo": "Optional — erscheint auf Dokumenten und im Kundenportal.",
+      "logo": "Freiwillig. Erscheint auf Dokumenten und im Kundenportal.",
       "opening_hours": "Für Terminplanung und Automationen.",
       "tax_number": "Pflichtangaben für Rechnungen (DE).",
       "invite_team": "Laden Sie Mechaniker und Büro ein."

@@ -38,7 +38,7 @@ export function AppAuthGuard({ children }: { children: ReactNode }) {
 
   if (isLoading || (isFetching && !bootstrap && !error)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f5f8]">
+      <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
       </div>
     );
@@ -54,14 +54,14 @@ export function AppAuthGuard({ children }: { children: ReactNode }) {
 
   if (error instanceof ApiClientError && error.status >= 500) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f5f8] p-6">
+      <div className="flex min-h-screen items-center justify-center bg-surface-canvas p-6">
         <div className="app-card max-w-md p-8 text-center">
-          <h1 className="text-lg font-semibold text-slate-900">
+          <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
             Backend nicht erreichbar
           </h1>
           <p className="mt-2 text-sm text-slate-600">
             Die API antwortet nicht. Starten Sie den Dev-Stack mit{" "}
-            <code className="rounded-lg bg-slate-100 px-1.5 py-0.5 text-xs">
+            <code className="rounded-lg bg-slate-100 px-1.5 py-0.5 text-[13px]">
               make dev
             </code>
             .

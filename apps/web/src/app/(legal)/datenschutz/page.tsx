@@ -3,7 +3,7 @@ import { branding } from "@/lib/branding";
 export default function DatenschutzPage() {
   return (
     <article className="space-y-4 text-sm leading-relaxed text-slate-700">
-      <h1 className="text-2xl font-semibold text-slate-900">Datenschutz</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Datenschutz</h1>
       <p>
         {branding.productName} verarbeitet personenbezogene Daten von
         Werkstattmitarbeitenden und Endkunden (Name, Kontaktdaten,

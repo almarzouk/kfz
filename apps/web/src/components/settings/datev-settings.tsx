@@ -65,7 +65,7 @@ export function DatevSettingsForm() {
   return (
     <Can permission="settings.manage" fallback={<p className="text-sm text-slate-600">Keine Berechtigung.</p>}>
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-medium text-slate-700">Beraternummer</span>
             <Input
@@ -95,7 +95,7 @@ export function DatevSettingsForm() {
           <p className="mt-1 text-sm text-slate-600">
             Diese Kontonummern werden im DATEV-Buchungsstapel (EXTF) für Rechnungen und Zahlungen verwendet.
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {ACCOUNT_FIELDS.map((field) => (
               <label key={field.key} className="space-y-1 text-sm">
                 <span className="font-medium text-slate-700">{field.label}</span>
@@ -105,7 +105,7 @@ export function DatevSettingsForm() {
                   value={form.accounts[field.key]}
                   onChange={(event) => updateAccount(field.key, event.target.value)}
                 />
-                {field.hint ? <span className="text-xs text-slate-500">{field.hint}</span> : null}
+                {field.hint ? <span className="text-[13px] text-slate-500">{field.hint}</span> : null}
               </label>
             ))}
           </div>
@@ -126,7 +126,7 @@ export function DatevSettingsForm() {
             href="/berichte/datev"
             className="text-sm font-medium text-brand-700 hover:underline"
           >
-            Zum DATEV-Export →
+            Zum DATEV-Export
           </Link>
         </div>
       </div>

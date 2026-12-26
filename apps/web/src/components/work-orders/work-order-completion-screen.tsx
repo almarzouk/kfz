@@ -54,7 +54,7 @@ export function WorkOrderCompletionScreen({
 
   if (!order || !preview) {
     return (
-      <p className="px-6 py-8 text-sm text-red-600">Auftrag nicht gefunden.</p>
+      <h1 className="text-xl font-extrabold text-red-700">Auftrag nicht gefunden.</h1>
     );
   }
 
@@ -69,7 +69,7 @@ export function WorkOrderCompletionScreen({
           href={`/auftraege/${order.id}`}
           className="mt-3 inline-block text-sm text-brand-700 hover:underline"
         >
-          ← Zurück zum Auftrag
+          Zurück zum Auftrag
         </Link>
       </div>
     );
@@ -95,14 +95,14 @@ export function WorkOrderCompletionScreen({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 bg-white px-6 py-4">
+      <div className="pb-5">
         <Link
           href={`/auftraege/${order.id}`}
           className="text-sm text-brand-700 hover:underline"
         >
-          ← Auftrag {order.number}
+          Auftrag {order.number}
         </Link>
-        <h1 className="mt-2 text-xl font-semibold text-slate-900">
+        <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">
           Auftrag abschließen
         </h1>
         <p className="text-sm text-slate-600">
@@ -119,7 +119,7 @@ export function WorkOrderCompletionScreen({
           </div>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-xl bg-white p-4">
           <h2 className="font-semibold text-slate-900">
             Erkannte Servicearten
           </h2>
@@ -146,11 +146,11 @@ export function WorkOrderCompletionScreen({
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-xl bg-white p-4">
           <h2 className="font-semibold text-slate-900">
             Servicearten bestätigen
           </h2>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {preview.allowed_service_types.map((type) => {
               const checked = selectedTypes.includes(type.value);
 
@@ -176,9 +176,9 @@ export function WorkOrderCompletionScreen({
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-xl bg-white p-4">
           <h2 className="font-semibold text-slate-900">Abschlussdaten</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="performed_at">Durchgeführt am</Label>
               <Input

@@ -4,10 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Alert,
   Button,
   Input,
+  LicensePlate,
+  ParkedCar,
   SignaturePad,
   VehicleDamageMap,
+  carFrom,
   type DamageMarker,
 } from "@werkstattos/ui";
 import { compressImageFile } from "@/lib/work-orders/compress-image";
@@ -350,9 +354,9 @@ export function AnnahmeWizard() {
         <div className="rounded-full bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-700">
           Annahme abgeschlossen
         </div>
-        <h1 className="text-2xl font-semibold text-slate-900">Protokoll erstellt</h1>
+        <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">Protokoll erstellt</h1>
         <p className="text-sm text-slate-600">
-          {completionResult.vehiclePlate} · PDF wurde gespeichert und per E-Mail versendet (falls hinterlegt).
+          {completionResult.vehiclePlate}: PDF wurde gespeichert und per E-Mail versendet (falls hinterlegt).
         </p>
         {pdfError ? (
           <p className="text-sm text-rose-600">{pdfError}</p>
@@ -364,7 +368,7 @@ export function AnnahmeWizard() {
           {completionResult.workOrderId ? (
             <Link
               href={`/auftraege/${completionResult.workOrderId}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-400 bg-white px-4 text-sm font-medium text-slate-700"
             >
               Zum Auftrag
             </Link>
@@ -386,38 +390,35 @@ export function AnnahmeWizard() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-4 pb-28 md:py-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Dialogannahme</p>
-        <h1 className="text-2xl font-semibold text-slate-900">Fahrzeug annehmen</h1>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] lg:text-[2.125rem]">Fahrzeug annehmen</h1>
         {draft.vehiclePlate ? (
-          <p className="mt-1 text-sm text-slate-600">
-            {draft.vehiclePlate}
-            {draft.customerName ? ` · ${draft.customerName}` : ""}
+          <p className="flex items-center gap-3 font-semibold">
+            <LicensePlate>{draft.vehiclePlate}</LicensePlate>
+            {draft.customerName}
           </p>
         ) : null}
       </div>
 
-      <div className="flex gap-1 overflow-x-auto pb-1">
-        {activeSteps.map((step) => (
-          <span
+      <ol className="intake-steps" aria-label="Schritte der Annahme">
+        {activeSteps.map((step, index) => (
+          <li
             key={step}
-            className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium ${
-              draft.step === step ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600"
-            }`}
+            aria-current={draft.step === step ? "step" : undefined}
+            data-done={index < ANNAHME_STEPS.indexOf(draft.step) || undefined}
           >
-            {STEP_LABELS[step]}
-          </span>
+            <b>{index + 1}</b>
+            <span>{STEP_LABELS[step]}</span>
+          </li>
         ))}
-      </div>
+      </ol>
 
       {error ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {error}
-        </div>
+        <Alert variant="destructive">{error}</Alert>
       ) : null}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 md:p-6">
+      <div className="rounded-xl bg-white p-4 md:p-6">
         {draft.step === "identify" ? (
           <div className="space-y-4">
             <label className="block text-sm font-medium text-slate-700">
@@ -429,23 +430,22 @@ export function AnnahmeWizard() {
                 onChange={(event) => setPlateSearch(event.target.value)}
               />
             </label>
-            <div className="space-y-2">
+            <ul className="intake-cars">
               {(vehicleSearch?.data ?? []).map((vehicle) => (
-                <button
-                  key={vehicle.id}
-                  type="button"
-                  onClick={() => selectVehicle(vehicle)}
-                  className={`flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${
-                    draft.vehicleId === vehicle.id
-                      ? "border-brand-400 bg-brand-50"
-                      : "border-slate-200 hover:bg-slate-50"
-                  }`}
-                >
-                  <span className="font-medium text-slate-900">{vehicle.plate}</span>
-                  <span className="text-slate-500">{vehicle.customer_display_name ?? "—"}</span>
-                </button>
+                <li key={vehicle.id}>
+                  <button type="button" aria-pressed={draft.vehicleId === vehicle.id} onClick={() => selectVehicle(vehicle)}>
+                    <ParkedCar
+                      car={carFrom([vehicle.brand, vehicle.model].filter(Boolean).join(" "), vehicle.color, vehicle.plate)}
+                      plate={vehicle.plate}
+                    />
+                    <span>
+                      <b>{vehicle.plate}</b>
+                      {vehicle.customer_display_name ?? "Ohne Kunde"}
+                    </span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ) : null}
 
@@ -530,7 +530,7 @@ export function AnnahmeWizard() {
         ) : null}
 
         {draft.step === "photos" ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {PHOTO_SLOTS.map((slot) => {
               const photo = draft.photos.find((item) => item.slotId === slot.id);
 
@@ -548,7 +548,7 @@ export function AnnahmeWizard() {
                       className="mt-2 h-20 w-full rounded-lg object-cover"
                     />
                   ) : (
-                    <span className="mt-2 text-xs text-slate-500">Foto aufnehmen</span>
+                    <span className="mt-2 text-[13px] text-slate-500">Foto aufnehmen</span>
                   )}
                   <input
                     type="file"
@@ -577,7 +577,7 @@ export function AnnahmeWizard() {
         ) : null}
 
         {draft.step === "checklist" ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {CHECKLIST_FIELDS.map((field) => (
               <label key={field.id} className="block text-sm font-medium text-slate-700">
                 {field.label}
@@ -624,8 +624,8 @@ export function AnnahmeWizard() {
         ) : null}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:static md:border-0 md:bg-transparent md:px-0 md:py-0">
-        <div className="mx-auto flex max-w-3xl gap-2">
+      <div className="sticky bottom-[72px] z-10 -mx-4 bg-[var(--concrete)] px-4 py-3 lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+        <div className="flex gap-2">
           <Button
             type="button"
             variant="secondary"

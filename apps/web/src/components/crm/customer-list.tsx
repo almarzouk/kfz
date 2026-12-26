@@ -63,12 +63,12 @@ function CustomerRow({
           <TableIdentityCell
             leading={<Avatar name={customer.display_name} size="sm" />}
             primary={customer.display_name}
-            secondary={customer.email ?? customer.phone ?? customer.mobile ?? "—"}
+            secondary={customer.email ?? customer.phone ?? customer.mobile ?? "–"}
           />
         </Link>
       </TableCell>
       <TableCell className="text-slate-600">
-        {customer.phone ?? customer.mobile ?? "—"}
+        {customer.phone ?? customer.mobile ?? "–"}
       </TableCell>
       <TableCell>
         <TableTags
@@ -225,7 +225,7 @@ export function CustomerList() {
       </DataTable>
 
       {isFetching && !isLoading ? (
-        <p className="text-xs text-slate-400">Wird aktualisiert…</p>
+        <p className="text-[13px] text-slate-400">Wird aktualisiert…</p>
       ) : null}
 
       <CustomerQuickCreateDialog open={createOpen} onOpenChange={setCreateOpen} />

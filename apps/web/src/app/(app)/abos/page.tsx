@@ -1,14 +1,33 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Badge,
+  DataTable,
+  EmptyState,
+  LicensePlate,
+  PageHeader,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  useUrlState,
+} from "@werkstattos/ui";
 import { FeatureGate } from "@/components/auth/FeatureGate";
 import { UpsellCard } from "@/components/auth/UpsellCard";
 import { apiFetchEnvelope } from "@/lib/api";
+import { formatDeDate } from "@/lib/format-date";
 import { formatEuro } from "@/lib/portal/api";
 
 type SubscriptionProduct = {
   id: string;
   name: string;
+  description?: string | null;
   price_cents: number;
   interval: string;
   active: boolean;
@@ -20,79 +39,109 @@ type CustomerSubscription = {
   started_at: string | null;
   current_period_end: string | null;
   cancel_at: string | null;
-  product_snapshot: { name?: string; price_cents?: number };
-  vehicle?: { plate: string | null } | null;
+  product_snapshot: { product_id?: string; name?: string; price_cents?: number; interval?: string };
+  vehicle?: { id: string; plate: string | null } | null;
 };
 
+const STATUS: Record<string, string> = { active: "läuft", cancelled: "gekündigt", paused: "pausiert", past_due: "Zahlung offen" };
+const every = (interval?: string) => (interval === "yearly" ? "im Jahr" : "im Monat");
+
 export default function SubscriptionsPage() {
-  const { data: products } = useQuery({
-    queryKey: ["subscription-products"],
-    queryFn: async () => {
-      const envelope = await apiFetchEnvelope<{ data: SubscriptionProduct[] }>("/subscription-products");
-
-      return envelope.data as unknown as SubscriptionProduct[];
-    },
-  });
-
-  const { data: subscriptions, isLoading } = useQuery({
-    queryKey: ["customer-subscriptions"],
-    queryFn: async () => {
-      const envelope = await apiFetchEnvelope<{ data: CustomerSubscription[] }>("/customer-subscriptions");
-
-      return envelope.data as unknown as CustomerSubscription[];
-    },
-  });
-
   return (
     <FeatureGate feature="subscriptions_module" fallback={<UpsellCard feature="subscriptions_module" />}>
-      <div className="space-y-6 p-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Werkstatt-Abos</h1>
-          <p className="text-sm text-slate-600">Produkte und laufende Kundenverträge</p>
-        </div>
-
-        {products && products.length > 0 ? (
-          <section className="space-y-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Produkte</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {products.map((product) => (
-                <article key={product.id} className="rounded-xl border border-slate-200 bg-white p-4">
-                  <p className="font-medium text-slate-900">{product.name}</p>
-                  <p className="text-sm text-slate-600">
-                    {formatEuro(product.price_cents)} / {product.interval === "yearly" ? "Jahr" : "Monat"}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Aktive Verträge</h2>
-          {isLoading ? <p className="text-sm text-slate-500">Abos werden geladen…</p> : null}
-          {subscriptions?.map((subscription) => (
-            <article key={subscription.id} className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-medium text-slate-900">
-                    {subscription.product_snapshot.name ?? "Abo"} · {subscription.vehicle?.plate ?? "—"}
-                  </p>
-                  <p className="text-sm text-slate-600">
-                    {formatEuro(subscription.product_snapshot.price_cents ?? 0)} · seit{" "}
-                    {subscription.started_at ?? "—"}
-                  </p>
-                  {subscription.cancel_at ? (
-                    <p className="mt-1 text-xs text-amber-700">Endet am {subscription.cancel_at}</p>
-                  ) : null}
-                </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                  {subscription.status}
-                </span>
-              </div>
-            </article>
-          ))}
-        </section>
-      </div>
+      <Subscriptions />
     </FeatureGate>
+  );
+}
+
+function Subscriptions() {
+  const [picked, setPicked] = useUrlState<string>("produkt", "");
+  const { data: products = [] } = useQuery({
+    queryKey: ["subscription-products"],
+    queryFn: async () => (await apiFetchEnvelope<SubscriptionProduct[]>("/subscription-products")).data,
+  });
+  const { data: contracts = [], isLoading } = useQuery({
+    queryKey: ["customer-subscriptions"],
+    queryFn: async () => (await apiFetchEnvelope<CustomerSubscription[]>("/customer-subscriptions")).data,
+  });
+
+  const of = (product: SubscriptionProduct) => contracts.filter((contract) => contract.product_snapshot.product_id === product.id);
+  const shown = picked ? contracts.filter((contract) => contract.product_snapshot.product_id === picked) : contracts;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Werkstatt-Abos" description="Ein Klick auf ein Abo zeigt nur dessen Verträge." />
+
+      {products.length > 0 ? (
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {products.map((product) => {
+            const count = of(product).length;
+
+            return (
+              <li key={product.id}>
+                <button type="button" className="abo" aria-pressed={picked === product.id} onClick={() => setPicked(picked === product.id ? "" : product.id)}>
+                  <b>{product.name}</b>
+                  {product.description ? <span>{product.description}</span> : null}
+                  <span className="abo-foot">
+                    <strong>{formatEuro(product.price_cents)}</strong>
+                    <span>{every(product.interval)}</span>
+                    <em>{count === 1 ? "1 Vertrag" : `${count} Verträge`}</em>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+
+      {isLoading ? (
+        <Skeleton className="h-80 w-full rounded-xl" />
+      ) : shown.length === 0 ? (
+        <EmptyState title="Noch keine Verträge" description="Sobald ein Kunde ein Abo abschließt, steht der Vertrag hier." />
+      ) : (
+        <DataTable>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>Fahrzeug</TableHeaderCell>
+                  <TableHeaderCell>Abo</TableHeaderCell>
+                  <TableHeaderCell>Seit</TableHeaderCell>
+                  <TableHeaderCell>Bezahlt bis</TableHeaderCell>
+                  <TableHeaderCell>Stand</TableHeaderCell>
+                  <TableHeaderCell className="text-right">Preis</TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {shown.map((contract) => (
+                  <TableRow key={contract.id}>
+                    <TableCell>
+                      {contract.vehicle ? (
+                        <Link href={`/fahrzeuge/${contract.vehicle.id}`}>
+                          <LicensePlate size="sm">{contract.vehicle.plate}</LicensePlate>
+                        </Link>
+                      ) : (
+                        "Ohne Fahrzeug"
+                      )}
+                    </TableCell>
+                    <TableCell className="font-semibold">{contract.product_snapshot.name ?? "Abo"}</TableCell>
+                    <TableCell>{formatDeDate(contract.started_at)}</TableCell>
+                    <TableCell>{formatDeDate(contract.current_period_end)}</TableCell>
+                    <TableCell>
+                      <Badge variant={contract.cancel_at ? "warning" : contract.status === "active" ? "paid" : "secondary"}>
+                        {contract.cancel_at ? `endet am ${formatDeDate(contract.cancel_at)}` : (STATUS[contract.status] ?? contract.status)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right font-semibold tabular-nums">
+                      {formatEuro(contract.product_snapshot.price_cents ?? 0)} {every(contract.product_snapshot.interval)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </DataTable>
+      )}
+    </div>
   );
 }

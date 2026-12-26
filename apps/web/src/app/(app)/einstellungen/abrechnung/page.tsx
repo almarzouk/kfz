@@ -97,7 +97,7 @@ function StripeBillingSettings() {
     <Can permission="billing_saas.manage" fallback={<p className="text-sm text-slate-600">Keine Berechtigung.</p>}>
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Abrechnung</h1>
+          <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">Abrechnung</h1>
           <p className="mt-1 text-sm text-slate-600">
             Plan, Nutzung und Zahlungsmittel für {branding.productName} verwalten.
           </p>
@@ -105,7 +105,7 @@ function StripeBillingSettings() {
 
         {checkoutState === "success" ? (
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-            Checkout abgeschlossen — Ihr Plan wird in Kürze aktualisiert.
+            Checkout abgeschlossen. Ihr Plan wird in Kürze aktualisiert.
           </div>
         ) : null}
 
@@ -119,7 +119,7 @@ function StripeBillingSettings() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-sm text-slate-500">Aktueller Plan</p>
-              <p className="text-lg font-semibold text-slate-900">{data.plan?.name ?? "—"}</p>
+              <p className="text-lg font-extrabold tracking-tight text-slate-900">{data.plan?.name ?? "–"}</p>
               <p className="mt-1 text-sm text-slate-600">
                 Status: {billingStatusLabels[data.billing_status] ?? data.billing_status}
                 {data.billing_cycle ? ` · ${data.billing_cycle === "yearly" ? "Jährlich" : "Monatlich"}` : ""}
@@ -139,11 +139,11 @@ function StripeBillingSettings() {
 
           {data.automation_paused ? (
             <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-              Automatisierungen sind pausiert — Sendelimit erreicht.
+              Automatisierungen sind pausiert, das Sendelimit ist erreicht.
             </div>
           ) : null}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <UsageBar
               label="Benutzer"
               usage={data.usage.users.usage}
@@ -159,18 +159,18 @@ function StripeBillingSettings() {
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-3">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {data.plans.map((plan) => (
             <div
               key={plan.key}
               className={`app-card flex flex-col p-5 ${plan.is_current ? "ring-2 ring-brand-500" : ""}`}
             >
-              <h2 className="text-lg font-semibold text-slate-900">{plan.name}</h2>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900">{plan.name}</h2>
+              <p className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
                 {formatEuro(plan.price_monthly_cents)}
                 <span className="text-sm font-normal text-slate-500"> / Monat</span>
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[13px] text-slate-500">
                 Jährlich {formatEuro(plan.price_yearly_cents)} (2 Monate gratis)
               </p>
               <ul className="mt-4 flex-1 space-y-1 text-sm text-slate-600">

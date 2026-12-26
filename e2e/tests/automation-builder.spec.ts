@@ -22,8 +22,8 @@ test.describe("Automation builder", () => {
 
     await page.getByRole("button", { name: "Vorschau & Aktivieren" }).click();
     await expect(page.getByRole("heading", { name: "Vorschau vor Aktivierung" })).toBeVisible();
-    await page.getByRole("button", { name: "Aktivieren" }).click();
+    await page.getByRole("button", { name: "Aktivieren", exact: true }).click();
 
-    await expect(page.getByText("Aktiv")).toBeVisible();
+    await expect(page.getByText("Aktiv", { exact: true })).toBeVisible();
   });
 });

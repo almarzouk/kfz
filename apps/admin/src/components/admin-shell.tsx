@@ -2,150 +2,141 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import {
-  Activity,
-  Building2,
-  CreditCard,
-  Eye,
-  LayoutDashboard,
-  Lock,
-  LogOut,
-  Menu,
-  MessageSquare,
-  ScrollText,
-  ShieldCheck,
-  Users,
-  X,
-  type LucideIcon,
-} from "lucide-react";
-import { Avatar, cn } from "@werkstattos/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Eye, Lock, X } from "lucide-react";
+import { HallMark, ToolIcon } from "@werkstattos/ui";
 import { onDemoModeBlocked } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { productName } from "@/lib/branding";
 
-type NavItem = { href: string; label: string; icon: LucideIcon };
+const PAGES = [
+  { href: "/", label: "Übersicht", icon: "layout-dashboard" },
+  { href: "/werkstaetten", label: "Werkstätten", icon: "building" },
+  { href: "/benutzer", label: "Benutzer", icon: "users" },
+  { href: "/tarife", label: "Tarife & Abos", icon: "wallet" },
+  { href: "/system", label: "Systemstatus", icon: "pulse" },
+  { href: "/audit-log", label: "Audit-Log", icon: "file-text" },
+  { href: "/sms-outbox", label: "SMS-Outbox (Demo)", icon: "message" },
+] as const;
 
-const navSections: { label: string; items: NavItem[] }[] = [
-  {
-    label: "Plattform",
-    items: [
-      { href: "/", label: "Übersicht", icon: LayoutDashboard },
-      { href: "/werkstaetten", label: "Werkstätten", icon: Building2 },
-      { href: "/benutzer", label: "Benutzer", icon: Users },
-      { href: "/tarife", label: "Tarife & Abos", icon: CreditCard },
-    ],
-  },
-  {
-    label: "Betrieb",
-    items: [
-      { href: "/audit-log", label: "Audit-Log", icon: ScrollText },
-      { href: "/system", label: "Systemstatus", icon: Activity },
-      { href: "/sms-outbox", label: "SMS-Outbox (Demo)", icon: MessageSquare },
-    ],
-  },
-];
+const PHONE_PAGES = PAGES.slice(0, 4);
 
 function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const router = useRouter();
+function Account() {
   const { admin, logout } = useAuth();
-  const [loggingOut, setLoggingOut] = useState(false);
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const name = admin?.name ?? "";
+  const initials = name
+    .split(/[\s-]+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
 
-  async function handleLogout() {
-    setLoggingOut(true);
-    await logout().catch(() => undefined);
-    router.replace("/login");
-  }
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: MouseEvent) => !box.current?.contains(event.target as Node) && setOpen(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      box.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", escape);
+
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
 
   return (
-    <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-slate-200 bg-white">
-      <div className="flex items-center gap-3 px-4 py-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-500 text-white">
-          <ShieldCheck className="h-5 w-5" strokeWidth={2} aria-hidden />
+    <div ref={box} className="beam-account">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span aria-hidden>{initials || "?"}</span>
+        <span className="sr-only">Konto {name}</span>
+      </button>
+      {open ? (
+        <div className="beam-menu">
+          <p>
+            <b>{name}</b>
+            <span>{admin?.email}</span>
+          </p>
+          <button
+            type="button"
+            disabled={leaving}
+            onClick={async () => {
+              setLeaving(true);
+              await logout().catch(() => undefined);
+              router.replace("/login");
+            }}
+          >
+            <ToolIcon name="log-out" className="size-[18px]" />
+            Abmelden
+          </button>
         </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-slate-900">{productName}</p>
-          <p className="truncate text-xs text-slate-500">Plattform-Admin</p>
-        </div>
-      </div>
+      ) : null}
+    </div>
+  );
+}
 
-      <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-3" aria-label="Hauptnavigation">
-        {navSections.map((section) => (
-          <div key={section.label}>
-            <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              {section.label}
-            </p>
-            <ul className="space-y-0.5">
-              {section.items.map((item) => {
-                const active = isActive(pathname, item.href);
-                const Icon = item.icon;
+/** All pages as tools on the wall, for phones. */
+function PageWall({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
 
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={onNavigate}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
-                        active
-                          ? "bg-brand-500 text-white"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-                      )}
-                    >
-                      <Icon
-                        className={cn("h-[18px] w-[18px]", active ? "text-white" : "text-slate-400")}
-                        strokeWidth={1.75}
-                        aria-hidden
-                      />
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (open && !element.open) element.showModal();
+    if (!open && element.open) element.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="toolwall"
+      aria-label="Alle Seiten"
+      onClose={onClose}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      {open ? (
+        <div className="toolwall-body pegboard">
+          <div className="toolwall-search steel on-steel">
+            <p className="flex-1 text-xl font-extrabold">Plattform</p>
+            <button type="button" onClick={onClose} aria-label="Navigation schließen">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <nav className="toolwall-scroll toolwall-shelf" aria-label="Alle Seiten">
+            <ul>
+              {PAGES.map((page) => (
+                <li key={page.href}>
+                  <Link href={page.href} onClick={onClose} aria-current={isActive(pathname, page.href) ? "page" : undefined}>
+                    <ToolIcon name={page.icon} className="toolwall-tool" />
+                    {page.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
-        ))}
-      </nav>
-
-      <div className="shrink-0 border-t border-slate-100 p-3">
-        <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
-          <Avatar name={admin?.name ?? ""} size="sm" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-900">{admin?.name}</p>
-            <p className="truncate text-xs text-slate-500">{admin?.email}</p>
-          </div>
+          </nav>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60"
-        >
-          <LogOut className="h-[18px] w-[18px] text-slate-400" strokeWidth={1.75} aria-hidden />
-          Abmelden
-        </button>
-      </div>
-    </aside>
+      ) : null}
+    </dialog>
   );
 }
 
 function DemoBanner() {
   return (
-    <div
-      role="status"
-      className="flex items-center gap-2 border-b border-sky-200 bg-sky-50 px-6 py-2 text-sm text-sky-900 lg:px-8"
-    >
+    <div role="status" className="flex items-center gap-2 bg-sky-700 px-[clamp(16px,2.4vw,36px)] py-1.5 text-sm text-white">
       <Eye className="h-4 w-4 shrink-0" aria-hidden />
-      <span className="font-medium">Demo-Modus – Änderungen sind deaktiviert</span>
-      <span className="hidden text-sky-700 sm:inline">
-        Sie können alles ansehen; Aktionen werden vom Server abgelehnt.
-      </span>
+      <span className="font-medium">Demo-Modus, Änderungen sind gesperrt</span>
+      <span className="hidden text-sky-50 sm:inline">Sie können alles ansehen.</span>
     </div>
   );
 }
@@ -178,17 +169,17 @@ function DemoModeNotice() {
     <div
       role="alert"
       aria-live="assertive"
-      className="animate-slide-up fixed bottom-6 right-6 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-sky-200 bg-white px-4 py-3 text-sm text-slate-800"
+      className="shadow-dropdown fixed bottom-20 right-4 z-50 flex max-w-sm items-start gap-3 rounded-xl bg-white px-4 py-3 text-sm text-slate-800 md:bottom-6 md:right-6"
     >
-      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />
+      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden />
       <div>
-        <p className="font-medium">{message}</p>
-        <p className="mt-0.5 text-slate-500">Im Demo-Zugang können Daten nur angesehen werden.</p>
+        <p className="font-bold">{message}</p>
+        <p className="mt-0.5 text-slate-600">Im Demo-Zugang können Daten nur angesehen werden.</p>
       </div>
       <button
         type="button"
         onClick={() => setMessage(null)}
-        className="ml-2 text-slate-400 hover:text-slate-600"
+        className="ml-2 text-slate-600 hover:text-slate-900"
         aria-label="Hinweis schließen"
       >
         <X className="h-4 w-4" aria-hidden />
@@ -200,50 +191,59 @@ function DemoModeNotice() {
 export function AdminShell({ children }: { children: ReactNode }) {
   const { admin } = useAuth();
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- close the drawer after navigation
-    setMobileOpen(false);
-  }, [pathname]);
+  const [wall, setWall] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-surface-canvas">
-      <div className="hidden lg:flex">
-        <Sidebar />
-      </div>
-
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-slate-900/30"
-            aria-label="Navigation schließen"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative animate-fade-in">
-            <Sidebar onNavigate={() => setMobileOpen(false)} />
+    <div className="shell-body min-h-screen">
+      <header className="beam on-steel">
+        <a href="#inhalt" className="beam-skip">
+          Zum Inhalt springen
+        </a>
+        <div className="beam-top steel">
+          <Link href="/" className="beam-brand">
+            <HallMark className="beam-mark" />
+            <span>
+              <b>{productName}</b>
+              <small>Plattform-Admin</small>
+            </span>
+          </Link>
+          <div className="beam-tools">
+            <Account />
           </div>
         </div>
-      ) : null}
+        <nav aria-label="Hauptnavigation" className="beam-pages">
+          <ul>
+            {PAGES.map((page) => (
+              <li key={page.href}>
+                <Link href={page.href} aria-current={isActive(pathname, page.href) ? "page" : undefined}>
+                  <ToolIcon name={page.icon} className="size-[17px]" />
+                  {page.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-            aria-label="Navigation öffnen"
-          >
-            <Menu className="h-5 w-5" aria-hidden />
-          </button>
-          <span className="text-sm font-semibold text-slate-900">{productName} · Admin</span>
-        </header>
-        {admin?.is_demo ? <DemoBanner /> : null}
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
-        </main>
-      </div>
+      {admin?.is_demo ? <DemoBanner /> : null}
+
+      <main id="inhalt" tabIndex={-1} className={pathname === "/" ? "outline-none" : "shell-main mx-auto max-w-[1480px] outline-none"}>
+        {children}
+      </main>
+
+      <nav aria-label="Schnellzugriff" className="phonebar on-steel">
+        {PHONE_PAGES.map((page) => (
+          <Link key={page.href} href={page.href} aria-current={isActive(pathname, page.href) ? "page" : undefined}>
+            <ToolIcon name={page.icon} className="size-[22px]" />
+            {page.label.replace(" & Abos", "")}
+          </Link>
+        ))}
+        <button type="button" onClick={() => setWall(true)} aria-label="Mehr, Navigation öffnen">
+          <ToolIcon name="grid" className="size-[22px]" />
+          Mehr
+        </button>
+      </nav>
+      <PageWall open={wall} onClose={() => setWall(false)} pathname={pathname} />
       <DemoModeNotice />
     </div>
   );

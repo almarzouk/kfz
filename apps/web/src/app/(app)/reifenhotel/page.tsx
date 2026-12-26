@@ -1,91 +1,89 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { EmptyState, LicensePlate, PageHeader, SearchInput, Skeleton, useUrlState } from "@werkstattos/ui";
 import { FeatureGate } from "@/components/auth/FeatureGate";
 import { UpsellCard } from "@/components/auth/UpsellCard";
+import { TyreRack, seasonLabel, thinnest, type TyreSet } from "@/components/store/tyre-rack";
 import { apiFetchEnvelope } from "@/lib/api";
+import { formatDeDate } from "@/lib/format-date";
 
-type TireStorageRow = {
-  id: string;
-  season: string;
-  location_code: string | null;
-  label_token: string;
-  stored_at: string | null;
-  retrieved_at: string | null;
-  status: string;
-  vehicle?: { plate: string | null };
-  customer?: { name: string };
-};
-
-type CapacityRow = {
-  location_code: string;
-  count: number;
-};
+const WHEELS: Record<string, string> = { VL: "vorne links", VR: "vorne rechts", HL: "hinten links", HR: "hinten rechts" };
+const depthText = (value: number) => `${value.toLocaleString("de-DE", { minimumFractionDigits: 1 })} mm`;
 
 export default function TireHotelPage() {
-  const { data: storages, isLoading } = useQuery({
-    queryKey: ["tire-storages"],
-    queryFn: async () => {
-      const envelope = await apiFetchEnvelope<{ data: TireStorageRow[] }>(
-        "/tire-storages?stored_only=1",
-      );
-
-      return envelope.data as unknown as TireStorageRow[];
-    },
-  });
-
-  const { data: capacity } = useQuery({
-    queryKey: ["tire-storages-capacity"],
-    queryFn: async () => {
-      const envelope = await apiFetchEnvelope<{ data: CapacityRow[] }>("/tire-storages/capacity");
-
-      return envelope.data as unknown as CapacityRow[];
-    },
-  });
-
   return (
     <FeatureGate feature="tire_hotel" fallback={<UpsellCard feature="tire_hotel" />}>
-      <div className="space-y-6 p-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Reifenhotel</h1>
-          <p className="text-sm text-slate-600">Eingelagerte Reifensätze und Lagerkapazität</p>
-        </div>
-
-        {capacity && capacity.length > 0 ? (
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {capacity.map((row) => (
-              <article key={row.location_code} className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500">{row.location_code}</p>
-                <p className="mt-1 text-2xl font-semibold text-slate-900">{row.count}</p>
-                <p className="text-xs text-slate-500">Sätze eingelagert</p>
-              </article>
-            ))}
-          </section>
-        ) : null}
-
-        {isLoading ? <p className="text-sm text-slate-500">Einlagerungen werden geladen…</p> : null}
-
-        <div className="space-y-3">
-          {storages?.map((storage) => (
-            <article key={storage.id} className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-medium text-slate-900">
-                    {storage.vehicle?.plate ?? "—"} · {storage.season}
-                  </p>
-                  <p className="text-sm text-slate-600">{storage.customer?.name ?? "—"}</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {storage.location_code ?? "—"} · Label: {storage.label_token}
-                  </p>
-                </div>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                  {storage.status}
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+      <TireHotel />
     </FeatureGate>
+  );
+}
+
+function TireHotel() {
+  const [picked, setPicked] = useUrlState<string>("satz", "");
+  const [search, setSearch] = useUrlState<string>("q", "");
+  const { data: sets = [], isLoading, isError } = useQuery({
+    queryKey: ["tire-storages"],
+    queryFn: async () => (await apiFetchEnvelope<TyreSet[]>("/tire-storages?stored_only=1")).data,
+  });
+
+  const plain = (value: string) => value.toLowerCase().replace(/[^a-z0-9äöüß]/g, "");
+  const shown = search ? sets.filter((set) => plain(`${set.vehicle?.plate ?? ""}${set.customer?.name ?? ""}`).includes(plain(search))) : sets;
+  const set = shown.find((entry) => entry.id === picked) ?? shown[0];
+  const worn = sets.filter((entry) => (thinnest(entry) ?? 9) < 3).length;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Reifenhotel"
+        description={
+          sets.length
+            ? `${sets.length} Sätze eingelagert${worn ? `, ${worn} davon haben weniger als 3 mm Profil` : ""}.`
+            : "Eingelagerte Radsätze Ihrer Kunden."
+        }
+        actions={
+          <SearchInput className="w-72" placeholder="Kennzeichen oder Kunde" aria-label="Radsätze durchsuchen" value={search} onChange={(event) => setSearch(event.target.value)} />
+        }
+      />
+
+      {isLoading ? <Skeleton className="h-96 w-full rounded-xl" /> : null}
+      {isError ? <p className="font-semibold text-red-700">Einlagerungen konnten nicht geladen werden.</p> : null}
+      {!isLoading && !isError && sets.length === 0 ? (
+        <EmptyState title="Die Regale sind leer" description="Eingelagerte Radsätze erscheinen hier mit Platz und Profiltiefe." />
+      ) : null}
+      {sets.length > 0 && shown.length === 0 ? <p className="font-semibold">Kein Radsatz passt zu „{search}“.</p> : null}
+
+      {set ? (
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <TyreRack sets={shown} picked={set.id} onPick={setPicked} />
+          <aside className="tyre-card" aria-live="polite">
+            <h2>
+              <LicensePlate>{set.vehicle?.plate}</LicensePlate>
+            </h2>
+            <p className="mt-3 text-lg font-extrabold tracking-tight">{seasonLabel(set.season)}</p>
+            <p className="font-medium text-slate-700">
+              {set.customer?.name ? `${set.customer.name}, ` : ""}Platz {set.location_code ?? "offen"}, seit {formatDeDate(set.stored_at)}
+            </p>
+            <ul className="tyre-depths">
+              {(set.wheels ?? []).map((wheel) => (
+                <li key={wheel.position}>
+                  <span>{WHEELS[wheel.position.toUpperCase()] ?? wheel.position}</span>
+                  <b>{wheel.tread_mm == null ? "nicht gemessen" : depthText(Number(wheel.tread_mm))}</b>
+                  <i aria-hidden>
+                    <u style={{ width: `${Math.min(100, (Number(wheel.tread_mm ?? 0) / 8) * 100)}%`, background: Number(wheel.tread_mm ?? 8) < 3 ? "#c0281d" : "#262c2f" }} />
+                  </i>
+                </li>
+              ))}
+            </ul>
+            {set.vehicle ? (
+              <Link href={`/fahrzeuge/${set.vehicle.id}`} className="mt-5 inline-flex h-11 items-center rounded-lg bg-slate-800 px-4 font-bold text-white hover:bg-slate-700">
+                Fahrzeug öffnen
+              </Link>
+            ) : null}
+          </aside>
+        </div>
+      ) : null}
+    </div>
   );
 }

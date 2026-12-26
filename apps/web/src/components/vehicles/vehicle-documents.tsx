@@ -23,7 +23,7 @@ function formatSize(bytes: number): string {
 }
 
 function formatWhen(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "–";
 
   return new Intl.DateTimeFormat("de-DE", {
     dateStyle: "medium",
@@ -76,20 +76,22 @@ export function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="rounded-xl bg-white p-4">
       <h2 className="font-semibold text-slate-900">Dokumente</h2>
       <p className="mt-1 text-sm text-slate-600">
-        PDF oder Bilder — Download nur über signierte Links.
+        PDF oder Bild. Der Link zum Herunterladen gilt nur kurz.
       </p>
 
-      <div className="mt-4 space-y-3 rounded-lg border border-dashed border-slate-200 p-3">
+      <div className="mt-4 space-y-3 rounded-lg bg-slate-50 p-4">
         <Input
+          aria-label="Titel des Dokuments"
           placeholder="Titel (z. B. Fahrzeugschein)"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
         <select
-          className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+          aria-label="Art des Dokuments"
+          className="h-11 w-full rounded-lg border border-slate-500 bg-white px-3 text-base"
           value={category}
           onChange={(event) =>
             setCategory(event.target.value as (typeof categoryOptions)[number]["value"])
@@ -104,6 +106,7 @@ export function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
         <Input
           ref={fileInputRef}
           type="file"
+          aria-label="Datei auswählen"
           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
           onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
         />
@@ -128,7 +131,7 @@ export function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
             <li key={document.id} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="truncate font-medium text-slate-900">{document.title}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-[13px] text-slate-500">
                   {document.original_filename} · {formatSize(document.size_bytes)} ·{" "}
                   {formatWhen(document.created_at)}
                 </p>

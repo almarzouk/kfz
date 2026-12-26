@@ -14,8 +14,10 @@ const sizes = {
   lg: "h-12 w-12 text-base",
 };
 
+/** "Herr Klaus Többen" is KT, not HK. */
 function initials(name: string): string {
   return name
+    .replace(/^(Herr|Frau)\s+/, "")
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -35,7 +37,7 @@ export function Avatar({
     return (
       <div
         className={cn(
-          "shrink-0 overflow-hidden rounded-full ring-2 ring-white",
+          "shrink-0 overflow-hidden rounded-md",
           sizes[size],
           className,
         )}
@@ -50,16 +52,12 @@ export function Avatar({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-white",
-        !color && "bg-brand-50 text-brand-700",
+        "flex shrink-0 items-center justify-center rounded-md font-bold",
+        !color && "bg-slate-200 text-slate-800",
         sizes[size],
         className,
       )}
-      style={
-        color
-          ? { backgroundColor: `${color}22`, color }
-          : undefined
-      }
+      style={color ? { backgroundColor: `${color}2b`, color: "#1c2120" } : undefined}
       {...props}
     >
       {initials(name) || "?"}

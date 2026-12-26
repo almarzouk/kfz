@@ -20,8 +20,8 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           className="peer sr-only"
           {...props}
         />
-        <span className="absolute inset-0 rounded-full bg-slate-200 transition-colors duration-200 peer-checked:bg-brand-500 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-500/15" />
-        <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full border border-slate-200 bg-white transition-transform duration-200 peer-checked:translate-x-5" />
+        <span className="absolute inset-0 rounded-md bg-slate-400 transition-colors duration-200 peer-checked:bg-brand-500 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-slate-900" />
+        <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-sm bg-white transition-transform duration-200 peer-checked:translate-x-5" />
       </span>
       {label ? <span className="text-sm font-medium text-slate-700">{label}</span> : null}
     </label>

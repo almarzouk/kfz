@@ -60,6 +60,7 @@ final class PublicQuoteApprovalController extends Controller
                 'vehicle' => $workOrder->vehicle ? [
                     'plate' => $workOrder->vehicle->plate,
                     'model' => trim(($workOrder->vehicle->brand ?? '').' '.($workOrder->vehicle->model ?? '')),
+                    'color' => $workOrder->vehicle->color,
                 ] : null,
                 'items' => $workOrder->items
                     ->filter(fn (WorkOrderItem $item): bool => $item->approval_status === WorkOrderItem::APPROVAL_PENDING)

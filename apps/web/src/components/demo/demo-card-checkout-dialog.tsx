@@ -127,7 +127,7 @@ export function DemoCardCheckoutDialog({ plan, cycle, onClose }: DemoCardCheckou
         >
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <p>
-            <span className="font-semibold">Demo – keine echte Zahlung.</span> Kartendaten werden weder
+            <span className="font-semibold">Demo, keine echte Zahlung.</span> Kartendaten werden weder
             übertragen noch gespeichert.
           </p>
         </div>
@@ -195,7 +195,7 @@ export function DemoCardCheckoutDialog({ plan, cycle, onClose }: DemoCardCheckou
           </DemoField>
         </div>
 
-        <p className="text-xs text-slate-500">
+        <p className="text-[13px] text-slate-500">
           Zum Ausprobieren: Testkarte 4242 4242 4242 4242, ein beliebiges Datum in der Zukunft und eine
           beliebige 3-stellige Prüfnummer.
         </p>
@@ -225,7 +225,7 @@ function DemoField({
         {label}
       </label>
       {children}
-      <p className={cn("text-xs text-rose-600", !error && "hidden")} role={error ? "alert" : undefined}>
+      <p className={cn("text-[13px] text-rose-600", !error && "hidden")} role={error ? "alert" : undefined}>
         {error}
       </p>
     </div>

@@ -5,6 +5,7 @@ import {
   createInvoiceFromWorkOrder,
   createVehicle,
   createWorkOrder,
+  fetchWorkOrderStatus,
   E2E_EMAIL,
   E2E_PASSWORD,
   issueApprovalLink,
@@ -51,7 +52,8 @@ test.describe("Golden path", () => {
     await page.getByRole("button", { name: "Ausgewählte Positionen freigeben" }).click();
     await expect(page.getByText("Vielen Dank!")).toBeVisible();
 
-    await transitionWorkOrder(request, workOrderId, "freigabe_erhalten");
+    // The customer's answer moves the order on its own.
+    expect(await fetchWorkOrderStatus(request, workOrderId)).toBe("freigabe_erhalten");
     await transitionWorkOrder(request, workOrderId, "in_arbeit");
     await transitionWorkOrder(request, workOrderId, "qualitaetskontrolle");
     await transitionWorkOrder(request, workOrderId, "fertig_zur_abholung");
@@ -65,6 +67,7 @@ test.describe("Golden path", () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/zahlungen");
-    await expect(page.getByText("Zahlungen")).toBeVisible();
+    // The navigation carries the same word, so ask for the page title.
+    await expect(page.getByRole("heading", { name: "Zahlungen", exact: true })).toBeVisible();
   });
 });

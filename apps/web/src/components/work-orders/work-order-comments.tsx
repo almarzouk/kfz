@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Badge, Button, Input } from "@werkstattos/ui";
+import { Button } from "@werkstattos/ui";
 import {
   useCreateWorkOrderComment,
   useWorkOrderComments,
@@ -9,7 +9,7 @@ import {
 import type { WorkOrderComment } from "@/lib/work-orders/types";
 
 function formatWhen(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "–";
 
   return new Intl.DateTimeFormat("de-DE", {
     dateStyle: "medium",
@@ -39,7 +39,7 @@ export function WorkOrderComments({ workOrderId, initialComments }: WorkOrderCom
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4">
+    <section className="rounded-xl bg-white p-4">
       <h2 className="font-semibold text-slate-900">Interne Kommentare</h2>
       <p className="mt-1 text-sm text-slate-600">Nur für das Werkstatt-Team sichtbar.</p>
 
@@ -63,7 +63,7 @@ export function WorkOrderComments({ workOrderId, initialComments }: WorkOrderCom
           {comments.map((comment) => (
             <li key={comment.id} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
               <p className="whitespace-pre-wrap text-slate-900">{comment.body}</p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[13px] text-slate-500">
                 {comment.author_name ?? "Team"} · {formatWhen(comment.created_at)}
               </p>
             </li>

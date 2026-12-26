@@ -34,7 +34,7 @@ function StatusPill({ status }: { status: ProbeStatus }) {
   const Icon = meta.icon;
 
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium", meta.className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium", meta.className)}>
       <Icon className="h-3.5 w-3.5" aria-hidden />
       {meta.label}
     </span>
@@ -76,7 +76,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Message({ text }: { text?: string }) {
-  return text ? <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{text}</p> : null;
+  return text ? <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700">{text}</p> : null;
 }
 
 export default function SystemPage() {
@@ -131,12 +131,12 @@ export default function SystemPage() {
                   ? `${warnings} ${warnings === 1 ? "Warnung" : "Warnungen"}`
                   : "Alle Dienste laufen normal"}
             </span>
-            <span className="ml-auto hidden text-xs opacity-80 sm:inline">
+            <span className="ml-auto hidden text-[13px] opacity-80 sm:inline">
               {data.app.environment} · PHP {data.app.php_version} · Laravel {data.app.laravel_version}
             </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <ProbeCard title="Datenbank" icon={<Database className="h-[18px] w-[18px]" aria-hidden />} status={data.database.status}>
               <Row label="Verbindung">{data.database.status === "ok" ? "erreichbar" : "nicht erreichbar"}</Row>
               <Row label="Treiber">{data.database.driver ?? "–"}</Row>
@@ -197,7 +197,7 @@ export default function SystemPage() {
                 </>
               ) : (
                 <p className="text-sm text-slate-500">
-                  Nicht verfügbar: Backups laufen auf dem Host. Über <code className="text-xs">KFZ_BACKUP_STATUS_FILE</code>{" "}
+                  Nicht verfügbar: Backups laufen auf dem Host. Über <code className="text-[13px]">KFZ_BACKUP_STATUS_FILE</code>{" "}
                   kann eine Statusdatei eingebunden werden.
                 </p>
               )}

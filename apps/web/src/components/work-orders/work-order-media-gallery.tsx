@@ -91,14 +91,15 @@ export function WorkOrderMediaGallery({
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="font-semibold text-slate-900">Befunde & Medien</h2>
+    <section className="rounded-xl bg-white p-4">
+      <h2 className="font-semibold text-slate-900">Fotos und Videos</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Fotos werden vor dem Upload komprimiert. Mehrfachauswahl für Batch-Upload.
+        Mehrere Bilder auf einmal sind möglich, sie werden vor dem Senden verkleinert.
       </p>
 
-      <div className="mt-4 space-y-3 rounded-lg border border-dashed border-slate-200 p-3">
+      <div className="mt-4 space-y-3 rounded-lg bg-slate-50 p-4">
         <Input
+          aria-label="Bildunterschrift"
           placeholder="Bildunterschrift (optional)"
           value={caption}
           onChange={(event) => setCaption(event.target.value)}
@@ -114,6 +115,7 @@ export function WorkOrderMediaGallery({
         <Input
           ref={fileInputRef}
           type="file"
+          aria-label="Fotos oder Videos auswählen"
           accept="image/*,video/mp4,video/quicktime,video/webm"
           multiple
           capture="environment"
@@ -126,7 +128,7 @@ export function WorkOrderMediaGallery({
       {media.length === 0 ? (
         <p className="mt-4 text-sm text-slate-500">Noch keine Medien hochgeladen.</p>
       ) : (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {media.map((item) => (
             <article
               key={item.id}
@@ -137,7 +139,7 @@ export function WorkOrderMediaGallery({
                   <p className="truncate font-medium text-slate-900">
                     {item.caption || item.original_filename}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[13px] text-slate-500">
                     {kindLabels[item.kind]} · {formatSize(item.size_bytes)}
                   </p>
                 </div>

@@ -42,7 +42,7 @@ export function WorkOrderTimer({ workOrderId, workOrderNumber }: WorkOrderTimerP
 
   return (
     <Can permission="time.track">
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <section className="rounded-xl bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-slate-900">Zeiterfassung</h2>
@@ -53,7 +53,7 @@ export function WorkOrderTimer({ workOrderId, workOrderNumber }: WorkOrderTimerP
             </p>
           </div>
           {isRunningHere ? (
-            <span className="font-mono text-lg font-semibold tabular-nums text-brand-700">
+            <span className="tabular-nums text-lg font-semibold tabular-nums text-brand-700">
               {formatDurationSeconds(elapsed)}
             </span>
           ) : null}

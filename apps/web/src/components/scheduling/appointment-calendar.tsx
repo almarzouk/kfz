@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Input } from "@werkstattos/ui";
+import { Button, Input, useUrlState } from "@werkstattos/ui";
 import { AbsenceCalendarOverlay } from "@/components/scheduling/absence-calendar-overlay";
 import { AppointmentDetailPanel } from "@/components/scheduling/appointment-detail-panel";
 import {
@@ -13,6 +13,7 @@ import { ResourceTimeGrid } from "@/components/scheduling/resource-time-grid";
 import { WeekTimeGrid } from "@/components/scheduling/week-time-grid";
 import {
   addDays,
+  appointmentTone,
   formatDateInput,
   formatTimeInput,
   startOfWeek,
@@ -25,10 +26,19 @@ import {
   useMarkAppointmentNoShow,
   useWorkshopResources,
 } from "@/lib/scheduling/hooks";
+import { dayLabel, localTime } from "@/lib/hall/time";
 import { useAvailabilities } from "@/lib/team/hooks";
-import type { Appointment } from "@/lib/scheduling/types";
+import type { Appointment, AppointmentStatus } from "@/lib/scheduling/types";
 
 type ViewMode = "day" | "week";
+
+const LEGEND: [AppointmentStatus, string][] = [
+  ["angefragt", "Angefragt"],
+  ["geplant", "Geplant"],
+  ["bestaetigt", "Bestätigt"],
+  ["erschienen", "Erschienen"],
+  ["no_show", "Nicht erschienen"],
+];
 
 function createDefaultForm(date: Date): AppointmentFormState {
   const start = new Date(date);
@@ -48,8 +58,10 @@ function createDefaultForm(date: Date): AppointmentFormState {
 }
 
 export function AppointmentCalendar() {
-  const [view, setView] = useState<ViewMode>("day");
-  const [cursorDate, setCursorDate] = useState(() => new Date());
+  const [view, setView] = useUrlState<ViewMode>("ansicht", "day", ["day", "week"]);
+  const [day, setDay] = useUrlState<string>("tag", "");
+  const cursorDate = useMemo(() => (/^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00`) : new Date()), [day]);
+  const setCursorDate = (date: Date) => setDay(formatDateInput(date) === formatDateInput(new Date()) ? "" : formatDateInput(date));
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [resourceName, setResourceName] = useState("");
@@ -133,6 +145,22 @@ export function AppointmentCalendar() {
   }
 
   const isLoading = resourcesLoading || appointmentsLoading;
+  // On a day off the calendar offers the next day that has work.
+  const emptyDay = view === "day" && !isLoading && appointments.length === 0;
+  const { data: ahead = [] } = useAppointments(
+    { from: filters.to, to: formatDateInput(addDays(cursorDate, 15)) },
+    emptyDay,
+  );
+  const nextDay = emptyDay ? ahead.map((entry) => localTime(entry.starts_at).day).sort()[0] : undefined;
+  const dayGrid = (
+    <ResourceTimeGrid
+      date={cursorDate}
+      resources={activeResources}
+      appointments={appointments}
+      onSlotClick={(resourceId, time) => openCreateDialog({ resourceId, time })}
+      onAppointmentClick={setSelectedAppointment}
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -146,32 +174,29 @@ export function AppointmentCalendar() {
 
       <AbsenceCalendarOverlay absences={absences} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-brand-500" />
-            Bestätigt
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
-            Geplant
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-            No-Show
-          </span>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3">
+        <ul className="hall-legend" aria-label="Farben">
+          {LEGEND.map(([status, label]) => (
+            <li key={status}>
+              <i style={{ background: appointmentTone[status].mark }} aria-hidden />
+              {label}
+            </li>
+          ))}
+        </ul>
 
         <Button variant="ghost" size="sm" onClick={() => setShowResourceForm((current) => !current)}>
-          {showResourceForm ? "Ressourcen ausblenden" : "Ressource verwalten"}
+          {showResourceForm ? "Schließen" : "Bühne hinzufügen"}
         </Button>
       </div>
 
       {showResourceForm ? (
-        <div className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-end gap-2 rounded-xl bg-white p-4">
           <div className="min-w-[220px] flex-1">
-            <label className="app-label mb-1.5 block">Neue Hebebühne / Ressource</label>
+            <label htmlFor="new-bay" className="app-label mb-1.5 block">
+              Neue Bühne oder neuer Arbeitsplatz
+            </label>
             <Input
+              id="new-bay"
               placeholder="Hebebühne 3"
               value={resourceName}
               onChange={(event) => setResourceName(event.target.value)}
@@ -194,18 +219,24 @@ export function AppointmentCalendar() {
       ) : activeResources.length === 0 ? (
         <div className="app-card flex flex-col items-center justify-center gap-4 p-12 text-center">
           <p className="text-sm text-slate-500">
-            Legen Sie mindestens eine Ressource an, um Termine im Kalender zu planen.
+            Legen Sie mindestens eine Bühne an, dann können Sie Termine planen.
           </p>
-          <Button onClick={() => setShowResourceForm(true)}>Erste Ressource anlegen</Button>
+          <Button onClick={() => setShowResourceForm(true)}>Erste Bühne anlegen</Button>
         </div>
+      ) : appointments.length === 0 && view === "day" ? (
+        <>
+          <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-white px-4 py-3">
+            <p className="font-semibold">An diesem Tag steht nichts im Kalender. Ein Klick auf eine Uhrzeit legt einen Termin an.</p>
+            {nextDay ? (
+              <Button variant="secondary" onClick={() => setDay(nextDay)}>
+                Nächster Tag mit Terminen: {dayLabel(nextDay)}
+              </Button>
+            ) : null}
+          </div>
+          {dayGrid}
+        </>
       ) : view === "day" ? (
-        <ResourceTimeGrid
-          date={cursorDate}
-          resources={activeResources}
-          appointments={appointments}
-          onSlotClick={(resourceId, time) => openCreateDialog({ resourceId, time })}
-          onAppointmentClick={setSelectedAppointment}
-        />
+        dayGrid
       ) : (
         <WeekTimeGrid
           cursorDate={cursorDate}

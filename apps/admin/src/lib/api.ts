@@ -144,7 +144,7 @@ export async function request<T, M = Record<string, unknown>>(
   if (body === null && response.status !== 204) {
     // A 2xx without a JSON body means something in front of the API (proxy,
     // PHP fatal) answered instead of Laravel. Surface it instead of rendering nothing.
-    throw new ApiError("Unerwartete Antwort vom Server – bitte erneut versuchen.", response.status);
+    throw new ApiError("Unerwartete Antwort vom Server. Bitte erneut versuchen.", response.status);
   }
 
   return { data: (body?.data ?? (body as unknown)) as T, meta: body?.meta };

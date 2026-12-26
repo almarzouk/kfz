@@ -1,147 +1,153 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Building2, ClipboardList, Euro, Users } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader, StatCard } from "@werkstattos/ui";
+import { useEffect } from "react";
+import { Live, Panel, RankBars, Trend, countTicks, useUrlState } from "@werkstattos/ui";
+import { PlatformYard } from "@/components/platform-yard";
 import { ErrorState, KpiSkeleton } from "@/components/states";
-import { SignupsChart } from "@/components/signups-chart";
-import { formatCents, formatDateTime, formatNumber } from "@/lib/format";
-import type { Overview } from "@/lib/types";
+import { formatCents, formatNumber, formatShortDate } from "@/lib/format";
+import type { Overview, PageMeta, WorkshopSummary } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
+const REFRESH_MS = 60_000;
+
+const ago = (seconds: number) =>
+  seconds < 15 ? "gerade aktualisiert" : seconds < 90 ? `vor ${seconds} Sekunden aktualisiert` : `vor ${Math.round(seconds / 60)} Minuten aktualisiert`;
+
 export default function OverviewPage() {
-  const { data, error, loading, reload } = useApi<Overview>("/admin/overview");
+  const overview = useApi<Overview>("/admin/overview");
+  const workshops = useApi<WorkshopSummary[], PageMeta>("/admin/workshops?per_page=100");
+  const [plan, setPlan] = useUrlState<string>("tarif", "");
+  const { data, error, loading, reload } = overview;
+  const reloadWorkshops = workshops.reload;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      reload();
+      reloadWorkshops();
+    }, REFRESH_MS);
+
+    return () => window.clearInterval(timer);
+  }, [reload, reloadWorkshops]);
+
+  const signups = data?.signups_per_week ?? [];
+  const joined = signups.reduce((sum, point) => sum + point.count, 0);
+  const pickedPlan = data?.plan_distribution.find((item) => (item.plan_key ?? "none") === plan);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Übersicht"
-        description={
-          data ? `Plattform-Kennzahlen · Stand ${formatDateTime(data.generated_at)}` : "Plattform-Kennzahlen"
-        }
-      />
+    <>
+      <div className="yard-head">
+        <h1>Der Hof der Plattform</h1>
+        <Live
+          updatedAt={data ? Date.parse(data.generated_at) : 0}
+          busy={loading}
+          onRefresh={() => {
+            reload();
+            reloadWorkshops();
+          }}
+          ago={ago}
+          refresh="Zahlen neu laden"
+        />
+        {pickedPlan ? (
+          <button type="button" className="yard-filter" onClick={() => setPlan("")}>
+            Nur Tarif {pickedPlan.plan_name}, Filter lösen
+          </button>
+        ) : null}
+      </div>
 
-      {error && !data ? <ErrorState error={error} onRetry={reload} /> : null}
-      {loading && !data ? <KpiSkeleton /> : null}
+      <PlatformYard list={workshops} plan={plan} />
 
-      {data ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard
-              label="Werkstätten"
-              value={formatNumber(data.workshops.total)}
-              subtitle={`${formatNumber(data.workshops.active)} aktiv · ${formatNumber(data.workshops.trialing)} in Testphase · ${formatNumber(data.workshops.suspended)} gesperrt`}
-              icon={<Building2 className="h-5 w-5" aria-hidden />}
-            />
-            <StatCard
-              label="Aktive Nutzer (30 Tage)"
-              value={formatNumber(data.users.active)}
-              subtitle={`von ${formatNumber(data.users.total)} Nutzern · ${formatNumber(data.users.locked)} gesperrt`}
-              icon={<Users className="h-5 w-5" aria-hidden />}
-              tone="sky"
-            />
-            <StatCard
-              label="Neue Aufträge (30 Tage)"
-              value={formatNumber(data.work_orders_30d)}
-              subtitle="über alle Werkstätten"
-              icon={<ClipboardList className="h-5 w-5" aria-hidden />}
-              tone="amber"
-            />
-            <StatCard
-              label="Fakturierter Umsatz (30 Tage)"
-              value={formatCents(data.billed_revenue_30d_cents, { compact: true })}
-              subtitle="brutto, Rechnungen abzgl. Gutschriften"
-              icon={<Euro className="h-5 w-5" aria-hidden />}
-              tone="emerald"
-            />
-          </div>
+      <div className="shell-main mx-auto max-w-[1480px] space-y-4">
+        {error && !data ? <ErrorState error={error} onRetry={reload} /> : null}
+        {loading && !data ? <KpiSkeleton /> : null}
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Neue Werkstätten pro Woche</CardTitle>
-                <CardDescription>
-                  Letzte 12 Wochen · {formatNumber(data.signups_per_week.reduce((sum, point) => sum + point.count, 0))}{" "}
-                  Anmeldungen
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <SignupsChart data={data.signups_per_week} />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Tarifverteilung</CardTitle>
-                <CardDescription>Werkstätten je Tarif</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <PlanDistribution items={data.plan_distribution} total={data.workshops.total} />
-                <Link
-                  href="/tarife"
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800"
-                >
-                  Tarife & Abos ansehen
-                  <ArrowRight className="h-4 w-4" aria-hidden />
+        {data ? (
+          <>
+            <div className="figures rounded-xl">
+              {[
+                {
+                  label: "Werkstätten",
+                  value: formatNumber(data.workshops.total),
+                  note: `${formatNumber(data.workshops.active)} aktiv, ${formatNumber(data.workshops.trialing)} in der Testphase`,
+                  href: "/werkstaetten",
+                },
+                {
+                  label: "Angemeldet in 30 Tagen",
+                  value: formatNumber(data.users.active),
+                  note: `von ${formatNumber(data.users.total)} Benutzern, ${formatNumber(data.users.locked)} gesperrt`,
+                  href: "/benutzer",
+                },
+                {
+                  label: "Neue Aufträge",
+                  value: formatNumber(data.work_orders_30d),
+                  note: "in 30 Tagen, alle Werkstätten",
+                  href: "/werkstaetten",
+                },
+                {
+                  label: "Rechnungen brutto",
+                  value: formatCents(data.billed_revenue_30d_cents, { compact: true }),
+                  note: "in 30 Tagen, abzüglich Gutschriften",
+                  href: "/werkstaetten",
+                },
+              ].map((figure) => (
+                <Link key={figure.label} href={figure.href}>
+                  <span className="figures-label">{figure.label}</span>
+                  <b>{figure.value}</b>
+                  <small>{figure.note}</small>
                 </Link>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatusTile label="Aktiv" value={data.workshops.active} href="/werkstaetten?status=active" />
-            <StatusTile label="Testphase" value={data.workshops.trialing} href="/werkstaetten?status=trialing" />
-            <StatusTile label="Zahlung überfällig" value={data.workshops.past_due} href="/werkstaetten?status=past_due" />
-            <StatusTile label="Gesperrt" value={data.workshops.suspended} href="/werkstaetten?status=suspended" />
-          </div>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-function PlanDistribution({ items, total }: { items: Overview["plan_distribution"]; total: number }) {
-  if (items.length === 0) {
-    return <p className="text-sm text-slate-500">Noch keine Tarife angelegt.</p>;
-  }
-
-  return (
-    <ul className="space-y-4">
-      {items.map((item) => {
-        const share = total > 0 ? (item.count / total) * 100 : 0;
-
-        return (
-          <li key={item.plan_key ?? "none"}>
-            <div className="mb-1.5 flex items-baseline justify-between text-sm">
-              <span className="font-medium text-slate-700">{item.plan_name}</span>
-              <span className="tabular-nums text-slate-500">
-                {formatNumber(item.count)}
-                <span className="ml-1.5 text-xs text-slate-400">
-                  ({new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(share)} %)
-                </span>
-              </span>
+              ))}
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-brand-500" style={{ width: `${share}%` }} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
-function StatusTile({ label, value, href }: { label: string; value: number; href: string }) {
-  return (
-    <Link
-      href={href}
-      className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 transition-colors hover:border-slate-300"
-    >
-      <span className="text-sm text-slate-600">{label}</span>
-      <span className="flex items-center gap-2">
-        <span className="text-lg font-semibold tabular-nums text-slate-900">{formatNumber(value)}</span>
-        <ArrowRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-slate-500" aria-hidden />
-      </span>
-    </Link>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.7fr_1fr]">
+              <Panel
+                title={`${formatNumber(joined)} neue ${joined === 1 ? "Werkstatt" : "Werkstätten"} in 12 Wochen`}
+                note="Anmeldungen je Woche"
+                table={{
+                  head: ["Woche ab", "Anmeldungen"],
+                  rows: signups.map((point) => [formatShortDate(point.week_start), point.count]),
+                }}
+              >
+                <Trend
+                  label="Neue Werkstätten pro Woche"
+                  kind="bar"
+                  height={250}
+                  x={signups.map((point) => formatShortDate(point.week_start))}
+                  xLong={signups.map((point) => `Woche ab ${formatShortDate(point.week_start)}`)}
+                  series={[{ key: "count", label: "Anmeldungen", color: "var(--viz-1)", values: signups.map((point) => point.count) }]}
+                  format={formatNumber}
+                  ticks={countTicks}
+                />
+              </Panel>
+
+              <Panel
+                title="Tarife"
+                note="Ein Klick zeigt die Hallen mit diesem Tarif."
+                table={{ head: ["Tarif", "Werkstätten"], rows: data.plan_distribution.map((item) => [item.plan_name, item.count]) }}
+              >
+                {data.plan_distribution.length ? (
+                  <RankBars
+                    parts={data.plan_distribution.map((item) => ({
+                      key: item.plan_key ?? "none",
+                      label: item.plan_name,
+                      value: item.count,
+                      color: "var(--viz-2)",
+                    }))}
+                    format={formatNumber}
+                    picked={plan || null}
+                    onPick={(key) => setPlan(key === plan ? "" : key)}
+                  />
+                ) : (
+                  <p className="text-slate-600">Noch keine Tarife angelegt.</p>
+                )}
+                <Link href="/tarife" className="mt-6 inline-block font-bold text-slate-900 underline underline-offset-4 hover:text-brand-700">
+                  Tarife bearbeiten
+                </Link>
+              </Panel>
+            </div>
+          </>
+        ) : null}
+      </div>
+    </>
   );
 }

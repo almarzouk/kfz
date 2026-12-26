@@ -2,13 +2,16 @@
 
 Professional German B2B SaaS: calm, dense-but-legible, fast. The office works keyboard-first on desktop; the shop floor works gloves-first on phones; customers get a consumer-grade portal. One design system serves all three.
 
-## 16.1 Design tokens (tailwind preset in `packages/ui`)
+## 16.1 Design tokens (`packages/config/tailwind.preset.css`, components in `packages/ui`)
 
-- **Base:** shadcn/ui with neutral `slate` scale; surfaces white/slate-50, dark mode supported from day one (mechanics in dark halls prefer it).
-- **Brand:** primary **petrol/deep teal** (`#0F6B66` family) — trustworthy, workshop-adjacent without being "corporate blue like everyone"; accent **amber** (`#F59E0B`) reserved for attention (pending approvals, warnings). Tenant branding (logo + primary) themable via CSS variables (portal especially).
-- **Status colors (system-wide, never repurposed):** Anfrage slate · Termin blue · Angenommen indigo · Diagnose cyan · KVA/wartet amber · Freigabe teal · In Arbeit violet · QS pink · Fertig green · Abgeschlossen slate-dark · Storniert red-muted. Same palette on board, plantafel, timelines, portal.
-- **Type:** Inter (UI) + tabular-nums for tables/money; base 14 px desktop, 16 px mobile/kiosk; H-scale 1.25.
-- Spacing 4-pt grid; radius `md` (8 px); shadows minimal (borders over shadows — B2B calm).
+The look is a workshop hall: light concrete, graphite steel, safety orange, plain white plates.
+
+- **Base:** concrete `#e4e8e6` as the floor, graphite `#262c2f` for the shell, white plates without border or shadow. The usual Tailwind scale names (`slate`, `emerald`, `amber`, ...) stay and carry the new values.
+- **Brand:** safety orange `#ff5f0a`, always with dark text on it. Links and small text use the darker `#b83d00`. The portal takes the workshop's own colour via CSS variables; orange is the default.
+- **Status colours say where the order is, nowhere else:** blue `#2f7cb0` planned, orange in the hall, yellow `#f2b600` waiting for the customer, green `#1f8f5f` ready, grey done, red cancelled or overdue. Same on lifts, board, Plantafel, badges and portal.
+- **Type:** Chivo variable (self-hosted) with tabular figures for money, plates and times.
+- **Drawn parts:** `packages/ui/src/workshop` holds the lift, the cars seen from the front (body, colour and plate come from the vehicle), licence plate, HU sticker and tool icons. `packages/ui/src/viz` holds the charts (`Trend`, `Split`, `RankBars`, `Panel` with table view).
+- Spacing 4-pt grid; small radii (2 to 5 px), no shadows on plates.
 - German UI throughout, **Sie-Form** in product copy; dates `15.07.2026`, money `1.234,56 €` (right-aligned, tabular).
 
 ## 16.2 Interaction principles
@@ -23,17 +26,17 @@ Professional German B2B SaaS: calm, dense-but-legible, fast. The office works ke
 
 ## 16.3 Navigation map
 
-- **Desktop:** left sidebar (collapsible): Dashboard · Aufträge (Board/Plantafel/Liste) · Termine · Kunden · Fahrzeuge · Rechnungen (+Angebote/Zahlungen) · Lager (+Reifenhotel) · Automationen · Abos · Team · Berichte · Einstellungen. Topbar: ⌘K search, Scan (desktop = shows QR for phone continuation), timer widget, notifications, help, user.
-- **Mobile app:** bottom tabs Start/Aufträge/Scan/Termine/Mehr; module screens reduced to task flows (mechanic rarely needs more).
-- **Portal:** top-logo simple nav: Übersicht · Fahrzeuge · Rechnungen · Termine · Profil.
+- **Desktop:** the crane beam on top carries the three areas (Büro, Werkstatt, Betrieb), search, timer, notifications and account. Below it hang the pages of the current area. ⌘K opens the tool wall: search plus every page.
+- **Phone:** the same beam plus a bar at the bottom with four pages and "Mehr" (opens the tool wall).
+- **Portal:** same beam with the workshop's name: Übersicht · Fahrzeuge · Rechnungen · Termine · Profil.
 - **Admin app:** Dashboard · Tenants · Users · Pläne & Flags · Audit · System.
 
 ## 16.4 Key screens (wireframe-level definition)
 
-- **Dashboard (owner/office):** 4 KPI cards (Umsatz MTD, offene Freigaben, überfällige Rechnungen €, heutige Termine) · "Automatisierung" card (attributed revenue + next sends) · Heute-Liste (Termine + fertige Fahrzeuge zur Abholung) · Auslastung mini-chart.
+- **Dashboard:** the hall. Every lift with the car that stands on it at the chosen minute; a trolley on the crane rail sets the time, "Tag abspielen" runs the day, a click on a lift opens its schedule. Day, time and lift are in the URL. When the workshop is closed the next working day is shown and said so. Below: the yard (open orders per step), key figures, then trends and rankings. Owner, office and service desk get the panels in a different order; mechanics start on Aufträge with the hall, the board and their hours.
 - **Auftrag detail:** header (plate • model • customer, status stepper, primary action per status) · left: items table with approval badges + totals · right rail: timeline (status events, comments, media), Kunde/Fahrzeug cards, time entries · sticky footer actions (KVA senden / Rechnung erstellen …).
 - **Board:** columns horizontally scrollable ≥ lg; swimlane filter (mechanic, resource); WIP counts per column.
-- **Plantafel:** day/week toggle, resources rows, now-line, absence shading (from availabilities), unscheduled tray on the right (drag in).
+- **Plantafel:** seven days, one row per lift, drag by mouse or keyboard, absences, orders without a date below as cars at the gate.
 - **Annahme wizard:** full-screen steps, progress dots, photo tiles grid, damage map with pinch-zoom, big signature pane (landscape prompt).
 - **Rechnung editor:** document preview-right/live (like modern invoice tools), items-left; finalize dialog shows number to be assigned + legal checklist (Leistungsdatum gesetzt ✓).
 - **Automation ledger:** filter bar (rule, status, customer) + table with reason chips; row expands to rendered message.

@@ -24,7 +24,7 @@ final class PortalBrandingResolver
             'logo_url' => is_string($logo['url'] ?? null) ? $logo['url'] : null,
             'primary_color' => is_string($branding['primary_color'] ?? null)
                 ? $branding['primary_color']
-                : '#2563eb',
+                : '#ff5f0a',
             'secondary_color' => is_string($branding['secondary_color'] ?? null)
                 ? $branding['secondary_color']
                 : '#64748b',

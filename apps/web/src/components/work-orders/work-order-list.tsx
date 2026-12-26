@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Avatar,
   Badge,
   Button,
   Checkbox,
   DataTable,
+  LicensePlate,
   PageHeader,
+  ParkedCar,
   SearchInput,
   Table,
   TableBody,
@@ -20,10 +21,11 @@ import {
   TableIdentityCell,
   TablePagination,
   TableRow,
+  carFrom,
 } from "@werkstattos/ui";
 import { formatCents } from "@/lib/work-orders/format";
 import { useWorkOrders } from "@/lib/work-orders/hooks";
-import type { WorkOrderListItem } from "@/lib/work-orders/types";
+import type { WorkOrderListItem, WorkOrderStatus } from "@/lib/work-orders/types";
 import { statusBadgeVariant } from "@/lib/work-orders/types";
 import { WorkOrderQuickCreateDialog } from "@/components/work-orders/work-order-quick-create-dialog";
 import { Can } from "@/components/auth/Can";
@@ -48,16 +50,17 @@ function WorkOrderRow({
       <TableCell>
         <Link href={`/auftraege/${order.id}`} className="block min-w-0">
           <TableIdentityCell
+            leading={<ParkedCar car={carFrom(order.vehicle_model, order.vehicle_color, order.vehicle_plate)} plate={order.vehicle_plate} className="!w-14 shrink-0" />}
             primary={order.number}
-            secondary={order.vehicle_plate ?? undefined}
+            secondary={order.vehicle_model ?? undefined}
           />
         </Link>
       </TableCell>
       <TableCell>
-        <TableIdentityCell
-          leading={<Avatar name={order.customer_display_name ?? ""} size="sm" />}
-          primary={order.customer_display_name}
-        />
+        <LicensePlate size="sm">{order.vehicle_plate}</LicensePlate>
+      </TableCell>
+      <TableCell>
+        <TableIdentityCell primary={order.customer_display_name} />
       </TableCell>
       <TableCell>
         <Badge variant={statusBadgeVariant[order.status]} dot>
@@ -76,9 +79,13 @@ function WorkOrderRow({
 export function WorkOrderList({
   search: externalSearch,
   embedded = false,
+  statuses,
+  pendingOnly = false,
 }: {
   search?: string;
   embedded?: boolean;
+  statuses?: WorkOrderStatus[];
+  pendingOnly?: boolean;
 } = {}) {
   const [search, setSearch] = useState("");
   const resolvedSearch = externalSearch ?? search;
@@ -101,21 +108,27 @@ export function WorkOrderList({
     setPage(1);
   }
 
+  // One status is filtered by the API; a group of them is picked from the newest hundred.
+  const single = statuses?.length === 1 ? statuses[0] : undefined;
+  const narrowed = pendingOnly || (statuses?.length ?? 0) > 1;
   const filters = useMemo(
     () => ({
       q: debouncedSearch || undefined,
-      page,
-      per_page: perPage,
+      status: single,
+      page: narrowed ? 1 : page,
+      per_page: narrowed ? 100 : perPage,
     }),
-    [debouncedSearch, page, perPage],
+    [debouncedSearch, single, narrowed, page, perPage],
   );
 
   const { data, isLoading, isError } = useWorkOrders(filters);
-  const orders = data?.data ?? [];
+  const orders = (data?.data ?? []).filter(
+    (order) => (!pendingOnly || order.has_pending_approval) && (!statuses?.length || statuses.includes(order.status)),
+  );
   const meta = data?.meta;
   const allSelected = orders.length > 0 && selected.size === orders.length;
   const showPricing = usePermission("work_orders.pricing");
-  const columnCount = showPricing ? 5 : 4;
+  const columnCount = showPricing ? 6 : 5;
 
   function toggleAll() {
     setSelected(allSelected ? new Set() : new Set(orders.map((order) => order.id)));
@@ -159,7 +172,7 @@ export function WorkOrderList({
       ) : null}
 
       <DataTable
-        footer={
+        footer={narrowed ? undefined : (
           <TablePagination
             page={page}
             perPage={perPage}
@@ -170,20 +183,21 @@ export function WorkOrderList({
               setPage(1);
             }}
           />
-        }
+        )}
       >
-        <TableContainer className="max-h-[min(65vh,600px)]">
+        <TableContainer className="max-h-none">
           <Table>
             <TableHead>
               <TableRow>
                 <TableCheckboxCell>
                   <Checkbox checked={allSelected} onChange={toggleAll} aria-label="Alle auswählen" />
                 </TableCheckboxCell>
-                <TableHeaderCell sortable>Auftrag</TableHeaderCell>
+                <TableHeaderCell>Auftrag</TableHeaderCell>
+                <TableHeaderCell>Kennzeichen</TableHeaderCell>
                 <TableHeaderCell>Kunde</TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
                 {showPricing ? (
-                  <TableHeaderCell className="text-right" sortable>
+                  <TableHeaderCell className="text-right">
                     Summe
                   </TableHeaderCell>
                 ) : null}

@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Button, Input, PageHeader, Select } from "@werkstattos/ui";
 import { ApiClientError, demoModeErrorFrom } from "@/lib/api";
+
+const MONTHS = Array.from({ length: 12 }, (_, index) => new Date(2026, index, 1).toLocaleDateString("de-DE", { month: "long" }));
 
 function downloadFilename(contentDisposition: string | null, fallback: string): string {
   if (contentDisposition === null) {
@@ -72,45 +75,39 @@ export default function DatevExportPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg flex flex-col gap-5">
-      <div>
-        <h1 className="text-2xl font-semibold">DATEV-Export</h1>
-        <p className="text-sm text-slate-600">Buchungsstapel (EXTF) + PDF-ZIP für den Steuerberater</p>
-      </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader title="DATEV-Export" description="Buchungsstapel und alle Rechnungen als PDF für das Steuerbüro, in einer ZIP-Datei." />
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="space-y-1 text-sm">
-          <span className="text-slate-600">Jahr</span>
-          <input
-            type="number"
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2"
-          />
-        </label>
-        <label className="space-y-1 text-sm">
-          <span className="text-slate-600">Monat</span>
-          <input
-            type="number"
-            min={1}
-            max={12}
-            value={month}
-            onChange={(e) => setMonth(Number(e.target.value))}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2"
-          />
-        </label>
-      </div>
-
-      <button
-        type="button"
-        disabled={loading}
-        onClick={() => void handleExport()}
-        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+      <form
+        className="flex max-w-2xl flex-wrap items-end gap-3 rounded-xl bg-white p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleExport();
+        }}
       >
-        {loading ? "Export wird erstellt…" : "Export herunterladen"}
-      </button>
-
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+        <label className="flex-1 basis-44 space-y-1.5 font-bold">
+          <span className="block text-sm">Monat</span>
+          <Select value={month} onChange={(event) => setMonth(Number(event.target.value))}>
+            {MONTHS.map((name, index) => (
+              <option key={name} value={index + 1}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label className="basis-28 space-y-1.5 font-bold">
+          <span className="block text-sm">Jahr</span>
+          <Input type="number" min={2000} max={2100} value={year} onChange={(event) => setYear(Number(event.target.value))} />
+        </label>
+        <Button type="submit" className="h-11" disabled={loading}>
+          {loading ? "Export wird erstellt…" : "Export herunterladen"}
+        </Button>
+        {error ? (
+          <p role="alert" className="w-full text-sm font-medium text-red-700">
+            {error}
+          </p>
+        ) : null}
+      </form>
     </div>
   );
 }

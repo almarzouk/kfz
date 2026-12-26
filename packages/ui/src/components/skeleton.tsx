@@ -26,7 +26,7 @@ export function Skeleton({
 
 export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div className={cn("rounded-2xl border border-slate-200/70 bg-white p-6", className)}>
+    <div className={cn("rounded-xl bg-white p-6", className)}>
       <Skeleton className="h-4 w-24" variant="text" />
       <Skeleton className="mt-4 h-8 w-32" />
       <Skeleton className="mt-3 h-3 w-16" variant="text" />

@@ -9,8 +9,8 @@ export function Card({ className, hover = false, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-slate-200 bg-white",
-        hover && "transition-colors duration-150 hover:border-slate-300",
+        "rounded-xl bg-white",
+        hover && "transition-shadow duration-150 hover:ring-2 hover:ring-slate-900",
         className,
       )}
       {...props}
@@ -27,14 +27,16 @@ export function CardHeader({
   );
 }
 
+/** A card sits right below the page title, so its heading is an h2 unless said otherwise. */
 export function CardTitle({
+  as: Heading = "h2",
   className,
   ...props
-}: HTMLAttributes<HTMLHeadingElement>) {
+}: HTMLAttributes<HTMLHeadingElement> & { as?: "h2" | "h3" }) {
   return (
-    <h3
+    <Heading
       className={cn(
-        "text-base font-semibold leading-none tracking-tight text-slate-900",
+        "text-lg font-extrabold leading-tight tracking-tight text-slate-900",
         className,
       )}
       {...props}

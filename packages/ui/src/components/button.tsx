@@ -16,28 +16,28 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-bold transition-[background-color,box-shadow,color] duration-150 disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
-  default: "border border-brand-500 bg-brand-500 text-white hover:border-brand-600 hover:bg-brand-600",
-  secondary: "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-  outline: "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-  ghost: "border border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-  destructive: "border border-rose-500 bg-rose-500 text-white hover:bg-rose-600",
-  success: "border border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600",
-  warning: "border border-amber-500 bg-amber-500 text-white hover:bg-amber-600",
+  default: "bg-brand-500 text-slate-900 hover:bg-brand-400",
+  secondary: "bg-slate-200 text-slate-900 hover:bg-slate-300",
+  outline: "bg-white text-slate-900 ring-[1.5px] ring-inset ring-slate-300 hover:ring-slate-900",
+  ghost: "text-slate-700 hover:bg-slate-900/8 hover:text-slate-900",
+  destructive: "bg-rose-600 text-white hover:bg-rose-700",
+  success: "bg-emerald-600 text-white hover:bg-emerald-700",
+  warning: "bg-amber-400 text-slate-900 hover:bg-amber-300",
 };
 
 const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "h-9 px-3.5 text-sm",
+  sm: "h-9 px-3 text-sm",
   md: "h-10 px-4 text-sm",
-  lg: "h-11 px-5 text-sm",
+  lg: "h-12 px-6 text-base",
   icon: "h-10 w-10",
 };
 
 const shapes: Record<NonNullable<ButtonProps["shape"]>, string> = {
   default: "rounded-lg",
-  pill: "rounded-full",
+  pill: "rounded-lg",
 };
 
 function Spinner() {

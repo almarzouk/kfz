@@ -47,10 +47,7 @@ export function CustomerCommunicationPage({ customerId }: CustomerCommunicationP
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <Link href="/kunden" className="text-sm text-brand-700 hover:underline">
-            ← Alle Kunden
-          </Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">
             {customer.display_name}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
@@ -81,7 +78,7 @@ export function CustomerCommunicationPage({ customerId }: CustomerCommunicationP
         ))}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <CustomerConsentEditor customerId={customerId} />
         <CustomerTimeline customerId={customerId} />
       </div>

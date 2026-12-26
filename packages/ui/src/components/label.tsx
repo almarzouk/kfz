@@ -20,16 +20,16 @@ export function Label({
   return (
     <div className={cn("space-y-2", wrapperClassName)}>
       <label
-        className={cn("block text-sm font-medium text-slate-700", className)}
+        className={cn("block text-sm font-semibold text-slate-800", className)}
         {...props}
       >
         {children}
-        {required ? <span className="ml-0.5 text-rose-500">*</span> : null}
+        {required ? <span className="ml-0.5 text-rose-600">*</span> : null}
       </label>
       {hint && !error ? (
-        <p className="text-xs text-slate-400">{hint}</p>
+        <p className="text-[13px] text-slate-500">{hint}</p>
       ) : null}
-      {error ? <p className="text-xs text-rose-600">{error}</p> : null}
+      {error ? <p className="text-[13px] font-medium text-rose-600">{error}</p> : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 export function formatCents(cents?: number | null): string {
   if (cents === null || cents === undefined) {
-    return "—";
+    return "–";
   }
 
   return new Intl.NumberFormat("de-DE", {

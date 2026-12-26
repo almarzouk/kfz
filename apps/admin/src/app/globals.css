@@ -1,22 +1,16 @@
 @import "tailwindcss";
+@import "@fontsource-variable/chivo";
 @import "@werkstattos/config/tailwind";
+@import "@werkstattos/ui/viz.css";
+@import "@werkstattos/ui/workshop.css";
+@import "@werkstattos/ui/shell.css";
+@import "@werkstattos/ui/gate.css";
+@import "./admin.css";
 
 @source "../**/*.{ts,tsx}";
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--concrete);
+  --color-foreground: var(--ink);
 }

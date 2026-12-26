@@ -23,7 +23,7 @@ test('portal magic link exchange creates authenticated portal session', function
         ->assertOk()
         ->assertJsonPath('data.account.email', 'portal@example.com')
         ->assertJsonPath('data.company.slug', 'demo-portal')
-        ->assertJsonPath('data.branding.primary_color', '#2563eb');
+        ->assertJsonPath('data.branding.primary_color', '#ff5f0a');
 
     $this->getJson('/api/v1/portal/session')
         ->assertOk()

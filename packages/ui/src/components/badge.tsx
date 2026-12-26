@@ -28,66 +28,54 @@ export type BadgeVariant =
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
-  shape?: "pill" | "rounded";
   dot?: boolean;
 }
 
+/** The colour says where the order stands: not here, in the hall, waiting for the customer, ready. */
+const expected = "bg-sky-50 text-sky-700";
+const inside = "bg-brand-100 text-brand-800";
+const waiting = "bg-amber-100 text-amber-800";
+const ready = "bg-emerald-100 text-emerald-800";
+const quiet = "bg-slate-100 text-slate-700";
+const stopped = "bg-rose-50 text-rose-700";
+
 const variants: Record<BadgeVariant, string> = {
-  default: "bg-brand-50 text-brand-700",
-  secondary: "bg-slate-100 text-slate-700",
-  success: "bg-emerald-50 text-emerald-700",
-  warning: "bg-amber-50 text-amber-700",
-  destructive: "bg-rose-50 text-rose-700",
-  info: "bg-sky-50 text-sky-700",
-  outline: "border border-slate-200 bg-white text-slate-600",
-  pending: "bg-amber-50 text-amber-700",
-  draft: "bg-slate-100 text-slate-600",
-  paid: "bg-emerald-50 text-emerald-700",
-  unpaid: "bg-rose-50 text-rose-700",
-  cancelled: "bg-rose-50 text-rose-700",
-  "status-anfrage": "bg-slate-100 text-slate-600",
-  "status-termin": "bg-sky-50 text-sky-700",
-  "status-angenommen": "bg-brand-50 text-brand-700",
-  "status-diagnose": "bg-cyan-50 text-cyan-700",
-  "status-kva": "bg-amber-50 text-amber-700",
-  "status-freigabe": "bg-teal-50 text-teal-700",
-  "status-in-arbeit": "bg-amber-50 text-amber-700",
-  "status-qs": "bg-pink-50 text-pink-700",
-  "status-fertig": "bg-emerald-50 text-emerald-700",
-  "status-abgeschlossen": "bg-emerald-50 text-emerald-700",
-  "status-storniert": "bg-rose-50 text-rose-700",
+  default: inside,
+  secondary: quiet,
+  success: ready,
+  warning: waiting,
+  destructive: stopped,
+  info: expected,
+  outline: "bg-white text-slate-700 ring-1 ring-inset ring-slate-300",
+  pending: waiting,
+  draft: quiet,
+  paid: ready,
+  unpaid: stopped,
+  cancelled: stopped,
+  "status-anfrage": expected,
+  "status-termin": expected,
+  "status-angenommen": inside,
+  "status-diagnose": inside,
+  "status-kva": waiting,
+  "status-freigabe": inside,
+  "status-in-arbeit": inside,
+  "status-qs": inside,
+  "status-fertig": ready,
+  "status-abgeschlossen": quiet,
+  "status-storniert": stopped,
 };
 
-const dotColors: Record<BadgeVariant, string> = {
-  default: "bg-brand-500",
-  secondary: "bg-slate-400",
-  success: "bg-emerald-500",
-  warning: "bg-amber-400",
-  destructive: "bg-rose-500",
-  info: "bg-sky-500",
-  outline: "bg-slate-400",
-  pending: "bg-amber-400",
-  draft: "bg-slate-400",
-  paid: "bg-emerald-500",
-  unpaid: "bg-rose-500",
-  cancelled: "bg-rose-500",
-  "status-anfrage": "bg-slate-400",
-  "status-termin": "bg-sky-500",
-  "status-angenommen": "bg-brand-500",
-  "status-diagnose": "bg-cyan-500",
-  "status-kva": "bg-amber-400",
-  "status-freigabe": "bg-teal-500",
-  "status-in-arbeit": "bg-amber-400",
-  "status-qs": "bg-pink-500",
-  "status-fertig": "bg-emerald-500",
-  "status-abgeschlossen": "bg-emerald-500",
-  "status-storniert": "bg-rose-500",
+const dots: Record<string, string> = {
+  [expected]: "bg-sky-500",
+  [inside]: "bg-brand-500",
+  [waiting]: "bg-amber-400",
+  [ready]: "bg-emerald-500",
+  [stopped]: "bg-rose-500",
 };
 
 export function Badge({
   className,
   variant = "default",
-  shape = "pill",
   dot = false,
   children,
   ...props
@@ -95,8 +83,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-medium",
-        shape === "pill" ? "rounded-full px-2.5 py-1" : "rounded-md px-2 py-0.5",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2 py-1 text-[13px] font-semibold leading-none",
         variants[variant],
         className,
       )}
@@ -104,7 +91,7 @@ export function Badge({
     >
       {dot ? (
         <span
-          className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dotColors[variant])}
+          className={cn("h-2 w-2 shrink-0 rounded-[1px]", dots[variants[variant]] ?? "bg-slate-400")}
         />
       ) : null}
       {children}

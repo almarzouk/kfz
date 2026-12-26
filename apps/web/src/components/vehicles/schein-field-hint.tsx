@@ -36,11 +36,11 @@ function GermanLicensePlate({ plate }: { plate: string }) {
           <div className="flex h-5 w-5 items-center justify-center rounded-full border border-yellow-300 bg-[#003399]">
             <span className="text-[8px] font-bold leading-none">D</span>
           </div>
-          <span className="mt-1 text-[7px] font-medium tracking-wider opacity-90">EU</span>
+          <span className="mt-1 text-[7px] font-medium opacity-90">EU</span>
         </div>
-        <div className="flex min-w-[200px] items-center justify-center bg-gradient-to-b from-white to-slate-50 px-5 py-2.5">
+        <div className="flex min-w-[200px] items-center justify-center bg-slate-100 px-5 py-2.5">
           <span
-            className={`font-mono text-2xl font-bold tracking-[0.2em] ${
+            className={`tabular-nums text-2xl font-extrabold tracking-tight tracking-[0.2em] ${
               hasValue ? "text-slate-900" : "text-slate-300"
             }`}
           >
@@ -59,7 +59,7 @@ export function ScheinFieldHint({ plate = "", hsn = "", tsn = "" }: ScheinFieldH
   return (
     <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
       <div>
-        <p className="text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <p className="text-center text-sm font-semibold text-slate-600">
           Kennzeichen
         </p>
         <div className="mt-3">
@@ -68,14 +68,14 @@ export function ScheinFieldHint({ plate = "", hsn = "", tsn = "" }: ScheinFieldH
       </div>
 
       <div className="border-t border-slate-200 pt-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Fahrzeugschein — Felder 2.1 / 2.2
+        <p className="text-sm font-semibold text-slate-600">
+          Fahrzeugschein, Felder 2.1 / 2.2
         </p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-[120px_1fr]">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[120px_1fr]">
           <div className="rounded-lg border border-dashed border-brand-300 bg-white p-3 text-center transition-colors">
-            <p className="text-[10px] font-medium text-slate-500">2.1 HSN</p>
+            <p className="text-[13px] font-medium text-slate-500">2.1 HSN</p>
             <p
-              className={`mt-1 font-mono text-lg font-semibold transition-colors ${
+              className={`mt-1 tabular-nums text-lg font-semibold transition-colors ${
                 hasHsn ? "text-brand-700" : "text-slate-300"
               }`}
             >
@@ -83,15 +83,15 @@ export function ScheinFieldHint({ plate = "", hsn = "", tsn = "" }: ScheinFieldH
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white p-3 transition-colors">
-            <p className="text-[10px] font-medium text-slate-500">2.2 TSN</p>
+            <p className="text-[13px] font-medium text-slate-500">2.2 TSN</p>
             <p
-              className={`mt-1 font-mono text-lg font-semibold transition-colors ${
+              className={`mt-1 tabular-nums text-lg font-semibold transition-colors ${
                 hasTsn ? "text-slate-900" : "text-slate-300"
               }`}
             >
               {displayTsn(tsn)}
             </p>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-[13px] text-slate-500">
               HSN (2.1) erkennt die Marke. TSN (2.2) ergänzt das Modell, wenn der Typ hinterlegt ist.
             </p>
           </div>

@@ -1,8 +1,11 @@
 <?php
 
+use App\Domain\WorkOrders\States\WorkOrderStatus;
 use App\Models\Appointment;
 use App\Models\Company;
 use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\WorkOrder;
 use App\Models\WorkshopResource;
 use Illuminate\Support\Carbon;
 
@@ -23,6 +26,35 @@ test('plantafel endpoint returns resources appointments and unscheduled tray', f
         ->assertJsonStructure([
             'data' => ['resources', 'appointments', 'absences', 'unscheduled'],
         ]);
+});
+
+test('the unscheduled tray leaves out finished and cancelled orders and names the car', function () {
+    assignPlan($company = Company::factory()->create(), 'professional');
+    seedTenantRoles($company);
+    $user = User::factory()->create(['company_id' => $company->id]);
+    assignTenantRole($user, 'owner');
+
+    $open = withTenant($company, function () use ($company) {
+        $vehicle = Vehicle::factory()->create(['company_id' => $company->id, 'brand' => 'Opel', 'model' => 'Corsa', 'color' => 'Rot']);
+        $attributes = ['company_id' => $company->id, 'vehicle_id' => $vehicle->id, 'customer_id' => $vehicle->customer_id, 'scheduled_at' => null];
+
+        foreach ([WorkOrderStatus::Abgeschlossen, WorkOrderStatus::Storniert, WorkOrderStatus::Abgelehnt] as $status) {
+            WorkOrder::factory()->create([...$attributes, 'status' => $status->value]);
+        }
+
+        return WorkOrder::factory()->create([...$attributes, 'status' => WorkOrderStatus::Anfrage->value]);
+    });
+
+    $from = now()->startOfDay()->toDateString();
+    $to = now()->addDay()->toDateString();
+
+    $this->actingAs($user)
+        ->getJson("/api/v1/plantafel?from={$from}&to={$to}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data.unscheduled')
+        ->assertJsonPath('data.unscheduled.0.id', $open->id)
+        ->assertJsonPath('data.unscheduled.0.vehicle_label', 'Opel Corsa')
+        ->assertJsonPath('data.unscheduled.0.vehicle_color', 'Rot');
 });
 
 test('plantafel drag reschedule rejects overlapping appointments', function () {

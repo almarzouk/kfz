@@ -27,17 +27,17 @@ function actorBadgeVariant(type: string) {
 
 function ChangesView({ changes }: { changes: AuditEntry["changes"] }) {
   if (!changes || (!changes.before && !changes.after)) {
-    return <p className="text-xs text-slate-400">Keine Detaildaten.</p>;
+    return <p className="text-[13px] text-slate-400">Keine Detaildaten.</p>;
   }
 
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {(["before", "after"] as const).map((key) => (
         <div key={key}>
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <p className="mb-1 text-sm font-semibold text-slate-600">
             {key === "before" ? "Vorher" : "Nachher"}
           </p>
-          <pre className="max-h-56 overflow-auto rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed whitespace-pre-wrap text-slate-700">
+          <pre className="max-h-56 overflow-auto rounded-lg border border-slate-200 bg-white p-3 text-[13px] leading-relaxed whitespace-pre-wrap text-slate-700">
             {JSON.stringify(changes[key] ?? {}, null, 2)}
           </pre>
         </div>
@@ -76,12 +76,12 @@ export function AuditTable({ entries, showWorkshop = true }: { entries: AuditEnt
                   <TableCell className="py-3">
                     <span className="font-medium text-slate-900">{actionLabel(entry.action)}</span>
                     {actionLabel(entry.action) !== entry.action ? (
-                      <span className="ml-2 font-mono text-[11px] text-slate-400">{entry.action}</span>
+                      <span className="ml-2 tabular-nums text-[13px] text-slate-400">{entry.action}</span>
                     ) : null}
                   </TableCell>
                   <TableCell className="py-3">
                     <div className="flex items-center gap-2">
-                      <Badge variant={actorBadgeVariant(entry.actor_type)} shape="rounded">
+                      <Badge variant={actorBadgeVariant(entry.actor_type)}>
                         {actorTypeLabels[entry.actor_type] ?? entry.actor_type}
                       </Badge>
                       {entry.actor_name ? <span className="text-slate-600">{entry.actor_name}</span> : null}
@@ -118,7 +118,7 @@ export function AuditTable({ entries, showWorkshop = true }: { entries: AuditEnt
                   <tr className="bg-slate-50">
                     <td colSpan={columns} className="px-4 py-4">
                       <ChangesView changes={entry.changes} />
-                      {entry.ip ? <p className="mt-2 text-xs text-slate-400">IP: {entry.ip}</p> : null}
+                      {entry.ip ? <p className="mt-2 text-[13px] text-slate-400">IP: {entry.ip}</p> : null}
                     </td>
                   </tr>
                 ) : null}

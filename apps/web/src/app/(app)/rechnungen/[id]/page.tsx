@@ -8,10 +8,6 @@ export default async function InvoiceDetailPage({ params }: PageProps) {
   const { id } = await params;
 
   return (
-    <BillingDocumentEditor
-      documentId={id}
-      basePath="/rechnungen"
-      listLabel="Rechnungen"
-    />
+    <BillingDocumentEditor documentId={id} />
   );
 }

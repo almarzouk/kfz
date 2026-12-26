@@ -30,11 +30,11 @@ export default function DemoPlanActivatedPage() {
 
   if (!isDemo || isError || !plan) {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
+      <div className="mx-auto max-w-xl rounded-xl bg-white p-6 text-sm text-slate-700">
         Diese Seite ist nur im Demo-Zugang verfügbar.
         <div className="mt-3">
           <Link href="/einstellungen/abrechnung" className="font-medium text-brand-700 hover:underline">
-            Zur Abrechnung →
+            Zur Abrechnung
           </Link>
         </div>
       </div>
@@ -46,33 +46,33 @@ export default function DemoPlanActivatedPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <section className="app-card overflow-hidden">
-        <div className="bg-gradient-to-br from-emerald-50 via-white to-brand-50 px-6 py-8 text-center sm:px-10">
+        <div className="px-6 py-8 text-center sm:px-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
             <CircleCheckBig className="h-7 w-7" aria-hidden />
           </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">
-            Tarif {plan.name} – Demo aktiviert
+          <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">
+            Tarif {plan.name} ist in der Demo aktiviert
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            {formatEuro(price)} {cycle === "yearly" ? "pro Jahr" : "pro Monat"} · so sähe Ihre Buchung aus.
+            {formatEuro(price)} {cycle === "yearly" ? "pro Jahr" : "pro Monat"}, so sähe Ihre Buchung aus.
           </p>
-          <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800">
+          <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-md bg-sky-100 px-3 py-1 text-[13px] font-medium text-sky-800">
             <FlaskConical className="h-3.5 w-3.5" aria-hidden />
-            Demo – es wurde nichts berechnet und nichts gespeichert
+            Demo: Es wurde nichts berechnet und nichts gespeichert
           </p>
         </div>
 
         <div className="space-y-5 border-t border-slate-100 px-6 py-6 sm:px-10">
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Enthalten</h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <h2 className="text-sm font-semibold text-slate-400">Enthalten</h2>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200 px-4 py-3">
-                <p className="text-xs text-slate-500">Benutzer</p>
-                <p className="text-lg font-semibold text-slate-900">{formatLimit(plan.limits.users, "")}</p>
+                <p className="text-[13px] text-slate-500">Benutzer</p>
+                <p className="text-lg font-extrabold tracking-tight text-slate-900">{formatLimit(plan.limits.users, "")}</p>
               </div>
               <div className="rounded-xl border border-slate-200 px-4 py-3">
-                <p className="text-xs text-slate-500">Automation-Sends pro Monat</p>
-                <p className="text-lg font-semibold text-slate-900">
+                <p className="text-[13px] text-slate-500">Automation-Sends pro Monat</p>
+                <p className="text-lg font-extrabold tracking-tight text-slate-900">
                   {formatLimit(plan.limits.automation_sends, "")}
                 </p>
               </div>
@@ -80,7 +80,7 @@ export default function DemoPlanActivatedPage() {
           </div>
 
           {plan.features.length > 0 ? (
-            <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
               {plan.features.map((feature) => (
                 <li key={feature.key} className="flex items-start gap-2.5">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
@@ -88,7 +88,7 @@ export default function DemoPlanActivatedPage() {
                   </span>
                   <span>
                     <span className="block text-sm font-medium text-slate-900">{feature.label}</span>
-                    <span className="block text-xs text-slate-500">{feature.description}</span>
+                    <span className="block text-[13px] text-slate-500">{feature.description}</span>
                   </span>
                 </li>
               ))}
@@ -99,13 +99,13 @@ export default function DemoPlanActivatedPage() {
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 px-6 py-4 sm:px-10">
           <Link
             href="/einstellungen/abrechnung"
-            className="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-10 items-center rounded-lg border border-slate-400 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Zurück zur Abrechnung
           </Link>
           <Link
             href="/dashboard"
-            className="inline-flex h-10 items-center rounded-lg border border-brand-500 bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600"
+            className="inline-flex h-10 items-center rounded-lg border border-brand-500 bg-brand-500 px-4 text-sm font-medium text-slate-900 hover:bg-brand-400"
           >
             Zum Dashboard
           </Link>

@@ -10,7 +10,7 @@ export function ErrorState({ error, onRetry }: { error: ApiError | Error; onRetr
       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
         <AlertTriangle className="h-6 w-6" aria-hidden />
       </div>
-      <h3 className="mt-4 text-base font-semibold text-slate-900">Daten konnten nicht geladen werden</h3>
+      <h3 className="mt-4 text-lg font-extrabold tracking-tight text-slate-900">Daten konnten nicht geladen werden</h3>
       <p className="mt-1 max-w-md text-sm text-slate-500">{error.message}</p>
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-5" onClick={onRetry}>
@@ -34,7 +34,7 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
 
 export function KpiSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label="Wird geladen">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label="Wird geladen">
       {Array.from({ length: count }).map((_, index) => (
         <SkeletonCard key={index} className="rounded-xl" />
       ))}

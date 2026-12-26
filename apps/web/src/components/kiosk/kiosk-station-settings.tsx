@@ -96,7 +96,7 @@ export function KioskStationSettings() {
 
       <Can permission="settings.manage">
         <Card className="space-y-4 p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Neue Station koppeln</h2>
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Neue Station koppeln</h2>
           <div className="flex flex-wrap gap-3">
             <Input
               className="max-w-md"
@@ -112,7 +112,7 @@ export function KioskStationSettings() {
             <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
               <p className="text-sm text-brand-800">
                 Pairing-Code (15 Min. gültig):{" "}
-                <span className="font-mono text-lg font-bold tracking-[0.25em]">{pairingCode}</span>
+                <span className="tabular-nums text-lg font-bold tracking-[0.25em]">{pairingCode}</span>
               </p>
               <p className="mt-1 text-sm text-brand-700">
                 Am Tablet unter <code className="rounded bg-white/70 px-1">/station/pair</code> eingeben.

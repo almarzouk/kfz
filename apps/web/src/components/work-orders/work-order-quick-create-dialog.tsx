@@ -76,11 +76,11 @@ export function WorkOrderQuickCreateDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
       <form
-        className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6"
+        className="w-full max-w-lg rounded-xl bg-white p-6"
         onSubmit={form.handleSubmit(onSubmit)}
       >
-        <h2 className="text-lg font-semibold text-slate-900">Neuer Auftrag</h2>
-        <p className="mt-1 text-sm text-slate-600">Kunde und Fahrzeug auswählen — Details später ergänzen.</p>
+        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Neuer Auftrag</h2>
+        <p className="mt-1 text-sm text-slate-600">Kunde und Fahrzeug auswählen, Details später ergänzen.</p>
 
         <div className="mt-5 space-y-4">
           <label className="block text-sm">
@@ -113,7 +113,7 @@ export function WorkOrderQuickCreateDialog({
               ))}
             </select>
             {customerId && vehicles.length === 0 ? (
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[13px] text-slate-500">
                 Kein Fahrzeug vorhanden.{" "}
                 <a
                   href={`/fahrzeuge/neu?customer_id=${customerId}`}

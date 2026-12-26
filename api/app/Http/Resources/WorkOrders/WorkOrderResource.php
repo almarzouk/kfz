@@ -39,6 +39,7 @@ class WorkOrderResource extends JsonResource
                 'id' => $this->vehicle?->id,
                 'plate' => $this->vehicle?->plate,
                 'brand' => $this->vehicle?->brand,
+                'color' => $this->vehicle?->color,
                 'model' => $this->vehicle?->model,
             ]),
             'status_events' => WorkOrderStatusEventResource::collection(

@@ -31,7 +31,7 @@ export function DemoBillingSettings() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Abrechnung</h1>
+        <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">Abrechnung</h1>
         <p className="mt-1 text-sm text-slate-600">
           Plan, Nutzung und Zahlungsmittel für {branding.productName} verwalten.
         </p>
@@ -41,17 +41,17 @@ export function DemoBillingSettings() {
         <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <p>
           <span className="font-semibold">Demo-Abrechnung.</span> Wählen Sie einen Tarif, um den
-          Bestellablauf auszuprobieren – es wird nichts berechnet und nichts gespeichert.
+          Bestellablauf auszuprobieren. Es wird nichts berechnet und nichts gespeichert.
         </p>
       </div>
 
       <section className="app-card p-6">
         <p className="text-sm text-slate-500">Aktueller Plan</p>
-        <p className="text-lg font-semibold text-slate-900">{currentPlan?.name ?? "—"}</p>
+        <p className="text-lg font-extrabold tracking-tight text-slate-900">{currentPlan?.name ?? "–"}</p>
         <p className="mt-1 text-sm text-slate-600">Status: Aktiv · Beispielwerkstatt</p>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {data.plans.map((plan) => {
           const isCurrent = plan.key === data.current_plan;
 
@@ -61,14 +61,14 @@ export function DemoBillingSettings() {
               className={`app-card flex flex-col p-5 ${isCurrent ? "ring-2 ring-brand-500" : ""}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-slate-900">{plan.name}</h2>
+                <h2 className="text-lg font-extrabold tracking-tight text-slate-900">{plan.name}</h2>
                 {isCurrent ? <Badge variant="secondary">Aktuell</Badge> : null}
               </div>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <p className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
                 {formatEuro(plan.price_monthly_cents)}
                 <span className="text-sm font-normal text-slate-500"> / Monat</span>
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[13px] text-slate-500">
                 Jährlich {formatEuro(plan.price_yearly_cents)} (2 Monate gratis)
               </p>
               <ul className="mt-4 flex-1 space-y-1.5 text-sm text-slate-600">
@@ -81,7 +81,7 @@ export function DemoBillingSettings() {
                   </li>
                 ))}
                 {plan.features.length > 4 ? (
-                  <li className="text-xs text-slate-400">+ {plan.features.length - 4} weitere Funktionen</li>
+                  <li className="text-[13px] text-slate-400">+ {plan.features.length - 4} weitere Funktionen</li>
                 ) : null}
               </ul>
               <div className="mt-4 space-y-2">

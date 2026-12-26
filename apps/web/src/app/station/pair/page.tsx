@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Input } from "@werkstattos/ui";
+import { HallMark, Input } from "@werkstattos/ui";
 import { pairKioskStation } from "@/lib/kiosk/api";
 import { setKioskSession } from "@/lib/kiosk/storage";
 import { branding } from "@/lib/branding";
@@ -26,43 +26,47 @@ export default function StationPairPage() {
       });
       router.replace("/station/kiosk");
     } catch (pairError) {
-      setError(pairError instanceof Error ? pairError.message : "Pairing fehlgeschlagen.");
+      setError(pairError instanceof Error ? pairError.message : "Der Code passt nicht. Bitte prüfen.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center px-6 py-12">
-      <div className="rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur">
-        <p className="text-sm uppercase tracking-[0.2em] text-slate-400">
-          {branding.productName} Kiosk
+    <main className="station justify-center">
+      <form
+        className="mx-auto w-full max-w-lg"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (code.trim().length === 8) void handlePair();
+        }}
+      >
+        <HallMark className="size-16" />
+        <h1 className="mt-6 text-4xl font-black tracking-[-0.035em]">Station koppeln</h1>
+        <p className="mt-3 text-lg">
+          Geben Sie den Code mit 8 Zeichen ein. Er steht in {branding.productName} unter Einstellungen, Kiosk-Stationen.
         </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight">Station koppeln</h1>
-        <p className="mt-2 text-slate-300">
-          Geben Sie den 8-stelligen Pairing-Code aus den Einstellungen ein.
-        </p>
-
-        <div className="mt-8 space-y-4">
-          <Input
-            value={code}
-            onChange={(event) => setCode(event.target.value.toUpperCase())}
-            placeholder="AB12CD34"
-            maxLength={8}
-            className="h-16 text-center font-mono text-2xl uppercase tracking-[0.3em] text-slate-900"
-          />
-          {error ? <p className="text-sm text-rose-300">{error}</p> : null}
-          <Button
-            size="lg"
-            className="h-14 w-full text-lg"
-            disabled={loading || code.trim().length !== 8}
-            loading={loading}
-            onClick={() => void handlePair()}
-          >
-            Station aktivieren
-          </Button>
+        <Input
+          value={code}
+          onChange={(event) => setCode(event.target.value.toUpperCase())}
+          aria-label="Code"
+          placeholder="AB12CD34"
+          maxLength={8}
+          autoFocus
+          autoComplete="off"
+          className="mt-8 h-20 text-center text-4xl font-black"
+        />
+        {error ? (
+          <p role="alert" className="station-alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="station-actions">
+          <button type="submit" className="station-go col-span-full" disabled={loading || code.trim().length !== 8}>
+            {loading ? "Wird gekoppelt…" : "Station aktivieren"}
+          </button>
         </div>
-      </div>
+      </form>
     </main>
   );
 }

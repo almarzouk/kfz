@@ -9,7 +9,9 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
+  type BadgeVariant,
 } from "@werkstattos/ui";
+import { ActionLink, RecordHeader } from "@/components/layout/record-header";
 import { WorkOrderComments } from "@/components/work-orders/work-order-comments";
 import { WorkOrderStatusSelect } from "@/components/work-orders/work-order-status-select";
 import { Can } from "@/components/auth/Can";
@@ -27,6 +29,13 @@ type WorkOrderDetailShellProps = {
   workOrderId: string;
 };
 
+const APPROVAL: Record<string, { label: string; variant: BadgeVariant }> = {
+  not_required: { label: "nicht nötig", variant: "secondary" },
+  pending: { label: "offen", variant: "warning" },
+  approved: { label: "freigegeben", variant: "success" },
+  declined: { label: "abgelehnt", variant: "destructive" },
+};
+
 export function WorkOrderDetailShell({
   workOrderId,
 }: WorkOrderDetailShellProps) {
@@ -39,7 +48,7 @@ export function WorkOrderDetailShell({
 
   if (isError || !order) {
     return (
-      <p className="px-6 py-8 text-sm text-red-600">Auftrag nicht gefunden.</p>
+      <h1 className="text-xl font-extrabold text-red-700">Auftrag nicht gefunden.</h1>
     );
   }
 
@@ -48,56 +57,34 @@ export function WorkOrderDetailShell({
     .join(" ");
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 bg-white px-6 py-4">
-        <Link
-          href="/auftraege"
-          className="text-sm text-brand-700 hover:underline"
-        >
-          ← Aufträge
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900">
-              {order.number}
-            </h1>
-            <p className="text-sm text-slate-600">
-              {order.vehicle?.plate}
-              {vehicleTitle ? ` · ${vehicleTitle}` : ""}
-              {order.customer?.display_name
-                ? ` · ${order.customer.display_name}`
-                : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-5">
+      <RecordHeader
+        title={order.number}
+        car={{ model: vehicleTitle, color: order.vehicle?.color, plate: order.vehicle?.plate }}
+        badge={<Badge variant={statusBadgeVariant[order.status]}>{order.status_label ?? order.status}</Badge>}
+        facts={[
+          order.vehicle?.id ? (
+            <Link href={`/fahrzeuge/${order.vehicle.id}`}>{[order.vehicle.plate, vehicleTitle].filter(Boolean).join(", ")}</Link>
+          ) : null,
+          order.customer?.id ? <Link href={`/kunden/${order.customer.id}`}>{order.customer.display_name}</Link> : null,
+        ]}
+        actions={
+          <>
             <Can permission="work_orders.update_status">
               {order.status === "fertig_zur_abholung" ? (
-                <Link
-                  href={`/auftraege/${order.id}/abschluss`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-medium text-white"
-                >
-                  Abschluss
-                </Link>
+                <ActionLink href={`/auftraege/${order.id}/abschluss`}>Abschluss</ActionLink>
               ) : null}
             </Can>
             <Can permission="inspections.perform">
-              <Link
-                href={`/annahme?work_order_id=${order.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-medium text-white"
-              >
-                Dialogannahme
-              </Link>
+              <ActionLink href={`/annahme?work_order_id=${order.id}`}>Fahrzeug annehmen</ActionLink>
             </Can>
-            <Badge variant={statusBadgeVariant[order.status]}>
-              {order.status_label ?? order.status}
-            </Badge>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      <div className="grid flex-1 gap-6 overflow-auto lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <section className="rounded-xl bg-white p-4">
             <WorkOrderStatusSelect
               current={order.status}
               currentLabel={order.status_label}
@@ -114,7 +101,7 @@ export function WorkOrderDetailShell({
             workOrderNumber={order.number}
           />
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <section className="rounded-xl bg-white p-4">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-slate-900">Positionen</h2>
               <p className="text-sm font-medium text-slate-700">
@@ -122,7 +109,7 @@ export function WorkOrderDetailShell({
               </p>
             </div>
             {order.items && order.items.length > 0 ? (
-              <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
+              <div className="mt-3 overflow-x-auto" tabIndex={0} role="group" aria-label="Positionen">
                 <Table>
                   <TableHead>
                     <TableRow>
@@ -141,21 +128,14 @@ export function WorkOrderDetailShell({
                           {item.title}
                         </TableCell>
                         <TableCell className="text-slate-600">
-                          {item.qty} {item.unit}
+                          {Number(item.qty).toLocaleString("de-DE")} {item.unit}
                         </TableCell>
                         <TableCell className="text-right tabular-nums text-slate-900">
                           {formatCents(item.line_net_cents)}
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant={
-                              item.approval_status === "pending"
-                                ? "warning"
-                                : "secondary"
-                            }
-                            shape="rounded"
-                          >
-                            {item.approval_status}
+                          <Badge variant={APPROVAL[item.approval_status]?.variant ?? "secondary"}>
+                            {APPROVAL[item.approval_status]?.label ?? item.approval_status}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -179,16 +159,16 @@ export function WorkOrderDetailShell({
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <section className="rounded-xl bg-white p-4">
             <h2 className="font-semibold text-slate-900">Kunde & Fahrzeug</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div>
                 <dt className="text-slate-500">Kunde</dt>
-                <dd>{order.customer?.display_name ?? "—"}</dd>
+                <dd>{order.customer?.display_name ?? "–"}</dd>
               </div>
               <div>
                 <dt className="text-slate-500">Kennzeichen</dt>
-                <dd>{order.vehicle?.plate ?? "—"}</dd>
+                <dd>{order.vehicle?.plate ?? "–"}</dd>
               </div>
               {order.customer_wishes ? (
                 <div>
@@ -206,8 +186,8 @@ export function WorkOrderDetailShell({
             initialComments={order.comments}
           />
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="font-semibold text-slate-900">Status-Timeline</h2>
+          <section className="rounded-xl bg-white p-4">
+            <h2 className="font-semibold text-slate-900">Verlauf</h2>
             {order.status_events && order.status_events.length > 0 ? (
               <ul className="mt-3 space-y-3 text-sm">
                 {order.status_events.map((event) => (
@@ -215,7 +195,7 @@ export function WorkOrderDetailShell({
                     <p className="font-medium text-slate-900">
                       {event.to_status_label ?? event.to_status}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[13px] text-slate-500">
                       {new Intl.DateTimeFormat("de-DE", {
                         dateStyle: "medium",
                         timeStyle: "short",

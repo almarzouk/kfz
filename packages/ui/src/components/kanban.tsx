@@ -51,11 +51,11 @@ export function KanbanColumnHeader({
 }: KanbanColumnHeaderProps) {
   return (
     <div className={cn("mb-2 flex items-center gap-2 px-1", className)} {...props}>
-      <span className={cn("h-2 w-2 shrink-0 rounded-full", accentClassName)} />
-      <span className="min-w-0 truncate text-[13px] font-semibold text-slate-800" title={title}>
+      <span className={cn("h-3 w-3 shrink-0 rounded-[2px]", accentClassName)} />
+      <span className="min-w-0 truncate text-[15px] font-bold text-slate-900" title={title}>
         {title}
       </span>
-      <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-500">
+      <span className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-white px-1.5 text-[13px] font-bold tabular-nums text-slate-900">
         {count}
       </span>
     </div>
@@ -71,10 +71,10 @@ export const KanbanColumnBody = forwardRef<HTMLDivElement, KanbanColumnBodyProps
     <div
       ref={ref}
       className={cn(
-        "flex min-h-[440px] flex-1 flex-col gap-2.5 overflow-y-auto rounded-xl border p-3 transition-colors",
+        "flex min-h-[440px] flex-1 flex-col gap-2.5 overflow-y-auto rounded-xl p-2.5 transition-colors",
         isOver
-          ? "border-brand-300 bg-brand-50"
-          : "border-slate-200 bg-slate-50",
+          ? "bg-brand-100 ring-2 ring-inset ring-brand-500"
+          : "bg-slate-300/45",
         className,
       )}
       {...props}
@@ -95,8 +95,8 @@ export const KanbanCard = forwardRef<HTMLDivElement, KanbanCardProps>(
     <div
       ref={ref}
       className={cn(
-        "group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 transition-colors",
-        "hover:border-slate-300",
+        "group relative overflow-hidden rounded-lg bg-white p-4 transition-shadow",
+        "hover:ring-2 hover:ring-slate-900",
         isDragging && "opacity-50",
         className,
       )}
@@ -111,8 +111,8 @@ KanbanCard.displayName = "KanbanCard";
 
 export function KanbanEmptyColumn({ label = "Keine Aufträge" }: { label?: string }) {
   return (
-    <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-200 px-3 py-8">
-      <p className="text-center text-xs text-slate-400">{label}</p>
+    <div className="flex flex-1 items-center justify-center rounded-lg px-3 py-8">
+      <p className="text-center text-sm text-slate-600">{label}</p>
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function KanbanDragOverlay({
   return (
     <div
       className={cn(
-        "w-[280px] rounded-xl border border-slate-200 bg-white p-3.5",
+        "w-[280px] rounded-lg bg-white p-3.5 shadow-modal",
         className,
       )}
       {...props}
@@ -137,7 +137,7 @@ export function KanbanDragOverlay({
 
 export function KanbanCardSkeleton() {
   return (
-    <div className="animate-pulse rounded-xl border border-slate-200 bg-white p-3.5">
+    <div className="animate-pulse rounded-lg bg-white p-3.5">
       <div className="h-3.5 w-28 rounded bg-slate-200/80" />
       <div className="mt-3 h-4 w-36 rounded bg-slate-200/80" />
       <div className="mt-2 h-3 w-24 rounded bg-slate-200/60" />

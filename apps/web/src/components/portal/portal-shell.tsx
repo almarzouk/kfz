@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ToolIcon } from "@werkstattos/ui";
 import type { PortalBranding } from "@/lib/portal/api";
+import { usePortalSession } from "@/lib/portal/hooks";
 
 const NAV = [
-  { href: "/portal", label: "Übersicht" },
-  { href: "/portal/fahrzeuge", label: "Fahrzeuge" },
-  { href: "/portal/rechnungen", label: "Rechnungen" },
-  { href: "/portal/abos", label: "Abos" },
-  { href: "/portal/termine", label: "Termine" },
-  { href: "/portal/profil", label: "Profil" },
+  { href: "/portal", label: "Übersicht", icon: "car" },
+  { href: "/portal/fahrzeuge", label: "Fahrzeuge", icon: "circle-dot" },
+  { href: "/portal/termine", label: "Termine", icon: "calendar" },
+  { href: "/portal/rechnungen", label: "Rechnungen", icon: "receipt" },
+  { href: "/portal/abos", label: "Abos", icon: "repeat" },
+  { href: "/portal/profil", label: "Profil", icon: "user-cog" },
 ] as const;
 
 type PortalShellProps = {
@@ -18,52 +20,77 @@ type PortalShellProps = {
   children: React.ReactNode;
 };
 
+/** Dark text on light brand colours, white text on dark ones. */
+function inkOn(hex: string) {
+  const value = Number.parseInt(hex.replace("#", ""), 16);
+  if (Number.isNaN(value)) return "#1c2120";
+  const [r, g, b] = [value >> 16, (value >> 8) & 255, value & 255].map((part) => {
+    const share = part / 255;
+
+    return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+  });
+
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.19 ? "#1c2120" : "#ffffff";
+}
+
+/** The customer sees the brand of the workshop on the same crane beam. */
 export function PortalShell({ branding, children }: PortalShellProps) {
   const pathname = usePathname();
-  const primary = branding?.primary_color ?? "#2563eb";
+  // While a sign-in link is being redeemed there is no session yet. Asking for one at the same
+  // time opens a second session, and the redeeming request then fails its CSRF check.
+  const { data: session } = usePortalSession(!pathname.startsWith("/portal/auth"));
+  const brand = branding ?? session?.branding;
+  const primary = brand?.primary_color ?? "#ff5f0a";
+  const active = (href: string) => (href === "/portal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-3xl px-4 py-4">
-          <div className="flex items-center gap-3">
-            {branding?.logo_url ? (
+    <div
+      className={session?.authenticated ? "shell-body min-h-screen" : "min-h-screen"}
+      style={{ "--orange": primary, "--on-brand": inkOn(primary) } as React.CSSProperties}
+    >
+      <header className="beam on-steel portal-beam">
+        <div className="beam-top steel">
+          <Link href="/portal" className="beam-brand">
+            {brand?.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={branding.logo_url} alt="" className="h-10 w-auto object-contain" />
+              <img src={brand.logo_url} alt="" className="h-10 w-auto rounded-sm bg-white object-contain p-1" />
             ) : (
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold text-white"
-                style={{ backgroundColor: primary }}
-              >
-                {(branding?.name ?? "W").slice(0, 1)}
-              </div>
+              <i className="portal-mark" aria-hidden>
+                {(brand?.name ?? "K").slice(0, 1)}
+              </i>
             )}
-            <div>
-              <p className="text-sm font-semibold text-slate-900">{branding?.name ?? "Kundenportal"}</p>
-              <p className="text-xs text-slate-500">Ihr Werkstatt-Zugang</p>
-            </div>
-          </div>
-          <nav className="mt-4 flex flex-wrap gap-2">
-            {NAV.map((item) => {
-              const active = pathname === item.href;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                    active ? "text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                  style={active ? { backgroundColor: primary } : undefined}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+            <span>
+              <b>{brand?.name ?? "Kundenportal"}</b>
+              <small>Ihr Zugang zur Werkstatt</small>
+            </span>
+          </Link>
         </div>
+        {session?.authenticated ? (
+          <nav aria-label="Kundenportal" className="beam-pages">
+            <ul>
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={active(item.href) ? "page" : undefined}>
+                    <ToolIcon name={item.icon} className="size-[17px]" />
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
       </header>
       <main>{children}</main>
+      {session?.authenticated ? (
+        <nav aria-label="Schnellzugriff" className="phonebar on-steel">
+          {NAV.filter((item) => item.label !== "Abos").map((item) => (
+            <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}>
+              <ToolIcon name={item.icon} className="size-[22px]" />
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
     </div>
   );
 }

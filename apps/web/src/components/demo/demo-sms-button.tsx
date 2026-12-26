@@ -197,13 +197,13 @@ function DemoSmsButtonInner({ customerId, appointmentId, className }: DemoSmsBut
                       <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", active ? "text-brand-600" : "text-slate-400")} aria-hidden />
                       <span>
                         <span className="block text-sm font-medium text-slate-900">{choice.label}</span>
-                        <span className="block text-xs text-slate-500">{choice.hint}</span>
+                        <span className="block text-[13px] text-slate-500">{choice.hint}</span>
                       </span>
                     </button>
                   );
                 })}
                 {templates.isLoading ? (
-                  <p className="px-1 text-xs text-slate-400">Vorlagen werden geladen…</p>
+                  <p className="px-1 text-[13px] text-slate-400">Vorlagen werden geladen…</p>
                 ) : null}
               </div>
             ) : preview.isPending ? (

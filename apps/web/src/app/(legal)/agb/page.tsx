@@ -3,7 +3,7 @@ import { branding } from "@/lib/branding";
 export default function AgbPage() {
   return (
     <article className="space-y-4 text-sm leading-relaxed text-slate-700">
-      <h1 className="text-2xl font-semibold text-slate-900">
+      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
         Nutzungsbedingungen
       </h1>
       <p>

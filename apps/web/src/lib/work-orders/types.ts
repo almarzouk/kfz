@@ -39,6 +39,7 @@ export type WorkOrderListItem = {
   customer_display_name?: string | null;
   vehicle_plate?: string | null;
   vehicle_model?: string | null;
+  vehicle_color?: string | null;
   gross_cents?: number | null;
   allowed_next_statuses?: WorkOrderStatus[];
   has_pending_approval?: boolean;
@@ -132,7 +133,7 @@ export type WorkOrder = {
   totals?: WorkOrderTotals | null;
   allowed_next_statuses?: WorkOrderStatus[];
   customer?: { id: string; display_name?: string | null };
-  vehicle?: { id: string; plate?: string; brand?: string; model?: string };
+  vehicle?: { id: string; plate?: string; brand?: string; model?: string; color?: string | null };
   status_events?: WorkOrderStatusEvent[];
   items?: WorkOrderItem[];
   tasks?: WorkOrderTask[];

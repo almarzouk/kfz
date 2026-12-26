@@ -56,7 +56,7 @@ export default function PlansPage() {
           >
             {item.label}
             {item.count !== undefined ? (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs tabular-nums text-slate-600">{item.count}</span>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[13px] tabular-nums text-slate-600">{item.count}</span>
             ) : null}
           </button>
         ))}
@@ -85,13 +85,13 @@ function PlanCards({ state }: { state: ReturnType<typeof useApi<Plan[]>> }) {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       {data.map((plan) => (
         <Card key={plan.id} className="flex flex-col p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">{plan.name}</h2>
-              <p className="font-mono text-xs text-slate-400">{plan.key}</p>
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900">{plan.name}</h2>
+              <p className="tabular-nums text-[13px] text-slate-400">{plan.key}</p>
             </div>
             {!plan.is_public ? <Badge variant="secondary">nicht öffentlich</Badge> : null}
           </div>
@@ -251,7 +251,7 @@ function SubscriptionsTable({ plans }: { plans: Plan[] }) {
                   <TableCell className="py-3 tabular-nums">{formatDate(row.trial_ends_at)}</TableCell>
                   <TableCell className="py-3">
                     {row.has_stripe_subscription ? (
-                      <Badge variant="success" shape="rounded">
+                      <Badge variant="success">
                         verknüpft
                       </Badge>
                     ) : (

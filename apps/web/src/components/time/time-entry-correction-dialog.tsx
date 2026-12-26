@@ -90,7 +90,7 @@ export function TimeEntryCorrectionDialog({ entry, onClose }: TimeEntryCorrectio
         </>
       }
     >
-      <form className="grid gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit(onSubmit)}>
         <Label htmlFor="started_at" required>
           Start
           <Input id="started_at" type="datetime-local" {...form.register("started_at", { required: true })} />

@@ -5,7 +5,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from "@werkstattos/u
 
 export function SuspendedScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f3f5f8] p-6">
+    <div className="flex min-h-screen items-center justify-center bg-surface-canvas p-6">
       <Card className="w-full max-w-lg text-center">
         <CardHeader>
           <CardTitle>Konto vorübergehend gesperrt</CardTitle>

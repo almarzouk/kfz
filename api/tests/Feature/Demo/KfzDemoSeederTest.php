@@ -6,8 +6,12 @@ use App\Models\Appointment;
 use App\Models\BillingDocument;
 use App\Models\Company;
 use App\Models\Customer;
+use App\Models\CustomerSubscription;
 use App\Models\InspectionReport;
+use App\Models\Part;
 use App\Models\PortalAccount;
+use App\Models\TimeEntry;
+use App\Models\TireStorage;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\WorkOrder;
@@ -31,6 +35,10 @@ function demoCounts(string $companyId): array
         'appointments' => Appointment::withoutCompanyScope()->where('company_id', $companyId)->count(),
         'inspections' => InspectionReport::withoutCompanyScope()->where('company_id', $companyId)->count(),
         'users' => User::withoutCompanyScope()->where('company_id', $companyId)->count(),
+        'parts' => Part::withoutCompanyScope()->where('company_id', $companyId)->count(),
+        'tyre_sets' => TireStorage::withoutCompanyScope()->where('company_id', $companyId)->count(),
+        'contracts' => CustomerSubscription::withoutCompanyScope()->where('company_id', $companyId)->count(),
+        'clocked' => TimeEntry::withoutCompanyScope()->where('company_id', $companyId)->count(),
     ];
 }
 
@@ -62,7 +70,11 @@ test('demo seeder creates 100 customers with history and is idempotent', functio
         ->and($first['invoices'])->toBeGreaterThan(50)
         ->and($first['appointments'])->toBeGreaterThan(50)
         ->and($first['inspections'])->toBeGreaterThan(10)
-        ->and($first['users'])->toBe(6);
+        ->and($first['users'])->toBe(6)
+        ->and($first['parts'])->toBe(16)
+        ->and($first['tyre_sets'])->toBeGreaterThan(20)
+        ->and($first['contracts'])->toBe(22)
+        ->and($first['clocked'])->toBeGreaterThan(500);
 
     $oldest = WorkOrder::withoutCompanyScope()->where('company_id', $company->id)->min('created_at');
     expect(now()->diffInMonths($oldest, true))->toBeGreaterThan(12)->toBeLessThanOrEqual(24.5);

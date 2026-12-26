@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Ban, CreditCard, Lock, PlayCircle, RotateCcw, Unlock } from "lucide-react";
+import { ChevronLeft, Ban, CreditCard, Lock, PlayCircle, RotateCcw, Unlock } from "lucide-react";
 import {
   Alert,
   Badge,
@@ -84,7 +84,7 @@ export default function WorkshopDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 lg:text-2xl">{workshop.name}</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 lg:text-2xl">{workshop.name}</h1>
             <WorkshopStatusBadge status={workshop.billing_status} isSuspended={workshop.is_suspended} />
           </div>
           <p className="mt-1 text-sm text-slate-500">
@@ -136,7 +136,7 @@ export default function WorkshopDetailPage() {
         <CountTile label="Rechnungen" value={workshop.counts.invoices} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Stammdaten</CardTitle>
@@ -203,7 +203,7 @@ export default function WorkshopDetailPage() {
                           <>
                             {user.name}
                             {user.is_demo ? (
-                              <Badge variant="info" shape="rounded" className="ml-2">
+                              <Badge variant="info" className="ml-2">
                                 Demo
                               </Badge>
                             ) : null}
@@ -333,7 +333,7 @@ export default function WorkshopDetailPage() {
           Die enthaltenen Features richten sich sofort nach dem neuen Tarif. Stripe wird dabei nicht belastet oder
           geändert.
           {selectedPlan && workshop.plan && selectedPlan.key !== workshop.plan.key
-            ? ` Wechsel: ${workshop.plan.name} → ${selectedPlan.name}.`
+            ? ` Wechsel von ${workshop.plan.name} zu ${selectedPlan.name}.`
             : ""}
         </p>
       </ConfirmDialog>
@@ -346,7 +346,7 @@ export default function WorkshopDetailPage() {
 function BackLink() {
   return (
     <Link href="/werkstaetten" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-      <ArrowLeft className="h-4 w-4" aria-hidden />
+      <ChevronLeft className="h-4 w-4" aria-hidden />
       Alle Werkstätten
     </Link>
   );
@@ -355,8 +355,8 @@ function BackLink() {
 function CountTile({ label, value }: { label: string; value: number }) {
   return (
     <Card className="px-4 py-3">
-      <p className="text-xl font-bold tabular-nums text-slate-900">{formatNumber(value)}</p>
-      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">{formatNumber(value)}</p>
+      <p className="text-[13px] font-medium text-slate-500">{label}</p>
     </Card>
   );
 }
@@ -417,7 +417,7 @@ function FeaturesCard({
             {error}
           </Alert>
         ) : null}
-        <ul className="max-h-[340px] divide-y divide-slate-100 overflow-y-auto pr-1">
+        <ul tabIndex={0} aria-label="Features" className="max-h-[340px] divide-y divide-slate-100 overflow-y-auto pr-1">
           {workshop.features.map((feature) => {
             const disabled = readOnly || pending !== null || feature.locked || (!feature.enabled && !feature.can_toggle);
 
@@ -427,7 +427,7 @@ function FeaturesCard({
                   <p className="truncate text-sm font-medium text-slate-800" title={feature.description}>
                     {feature.label}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-[13px] text-slate-400">
                     {featureSourceLabels[feature.source] ?? feature.source}
                     {!feature.enabled && !feature.can_toggle && feature.required_plan
                       ? ` · ab Tarif ${feature.required_plan}`

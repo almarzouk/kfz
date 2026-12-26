@@ -30,7 +30,7 @@ final class TireStorageResource extends JsonResource
             ]),
             'customer' => $this->whenLoaded('customer', fn () => [
                 'id' => $this->customer->id,
-                'name' => trim(($this->customer->first_name ?? '').' '.($this->customer->last_name ?? '')),
+                'name' => trim(($this->customer->first_name ?? '').' '.($this->customer->last_name ?? '')) ?: $this->customer?->company_name,
             ]),
         ];
     }

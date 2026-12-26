@@ -60,7 +60,7 @@ export function Dialog({
     <dialog
       ref={dialogRef}
       className={cn(
-        "fixed inset-0 z-50 m-auto w-[calc(100%-2rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-none backdrop:bg-slate-900/30",
+        "fixed inset-0 z-50 m-auto w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] rounded-2xl bg-white p-0 text-slate-900 shadow-modal backdrop:bg-slate-950/55",
         "open:animate-[scale-in_0.2s_ease-out]",
         sizes[size],
         className,
@@ -73,12 +73,12 @@ export function Dialog({
       }}
     >
       {(title || description) && (
-        <div className="border-b border-slate-100 px-6 py-5">
+        <div className="steel px-6 pb-5 pt-5">
           {title ? (
-            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+            <h2 className="text-xl font-extrabold tracking-tight text-white">{title}</h2>
           ) : null}
           {description ? (
-            <p className="mt-1 text-sm text-slate-500">{description}</p>
+            <p className="mt-1 text-sm text-slate-300">{description}</p>
           ) : null}
         </div>
       )}

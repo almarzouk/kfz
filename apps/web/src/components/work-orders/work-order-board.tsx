@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Car, GripVertical } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -15,19 +15,22 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import {
-  Avatar,
   Badge,
+  Button,
   KanbanBoard,
   KanbanCard,
   KanbanCardSkeleton,
   KanbanColumn,
   KanbanColumnBody,
-  KanbanColumnHeader,
   KanbanDragOverlay,
   KanbanEmptyColumn,
+  LicensePlate,
+  ParkedCar,
+  carFrom,
   cn,
 } from "@werkstattos/ui";
 import { Can } from "@/components/auth/Can";
+import { PLACES, placeOf } from "@/lib/hall/model";
 import { canDropOnStatus } from "@/lib/work-orders/board";
 import { formatCents } from "@/lib/work-orders/format";
 import {
@@ -39,38 +42,12 @@ import type { WorkOrderListFilters, WorkOrderListItem, WorkOrderStatus } from "@
 
 const boardFilters: WorkOrderListFilters = { per_page: 100 };
 
-const statusColumnAccent: Record<WorkOrderStatus, string> = {
-  anfrage: "bg-slate-400",
-  termin_geplant: "bg-sky-500",
-  fahrzeug_angenommen: "bg-indigo-500",
-  diagnose: "bg-cyan-500",
-  kva_versendet: "bg-amber-500",
-  freigabe_erhalten: "bg-teal-500",
-  in_arbeit: "bg-violet-500",
-  qualitaetskontrolle: "bg-pink-500",
-  fertig_zur_abholung: "bg-emerald-500",
-  abgeschlossen: "bg-slate-500",
-  storniert: "bg-rose-500",
-  abgelehnt: "bg-rose-600",
-};
-
-const statusColumnSurface: Record<WorkOrderStatus, string> = {
-  anfrage: "from-slate-50",
-  termin_geplant: "from-sky-50",
-  fahrzeug_angenommen: "from-indigo-50",
-  diagnose: "from-cyan-50",
-  kva_versendet: "from-amber-50",
-  freigabe_erhalten: "from-teal-50",
-  in_arbeit: "from-violet-50",
-  qualitaetskontrolle: "from-pink-50",
-  fertig_zur_abholung: "from-emerald-50",
-  abgeschlossen: "from-slate-100",
-  storniert: "from-rose-50",
-  abgelehnt: "from-rose-50",
-};
-
 type WorkOrderBoardProps = {
   search?: string;
+  /** Only these columns; empty shows all. */
+  statuses?: WorkOrderStatus[];
+  /** Only orders with positions the customer still has to approve. */
+  pendingOnly?: boolean;
 };
 
 function formatBoardDate(value?: string | null): string | null {
@@ -91,7 +68,7 @@ function formatBoardDate(value?: string | null): string | null {
 }
 
 function BoardCard({ order }: { order: WorkOrderListItem }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: order.id,
     data: { order },
   });
@@ -100,8 +77,7 @@ function BoardCard({ order }: { order: WorkOrderListItem }) {
     ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
     : undefined;
   const scheduled = formatBoardDate(order.scheduled_at);
-  const plate = order.vehicle_plate ?? "—";
-  const customer = order.customer_display_name ?? "—";
+  const customer = order.customer_display_name ?? "Ohne Kunde";
   const hasMeta = Boolean(scheduled || order.has_pending_approval || order.priority === "high");
 
   return (
@@ -109,79 +85,48 @@ function BoardCard({ order }: { order: WorkOrderListItem }) {
       ref={setNodeRef}
       style={style}
       isDragging={isDragging}
-      className="cursor-grab shadow-sm shadow-slate-900/5 active:cursor-grabbing"
+      className="cursor-grab active:cursor-grabbing"
       {...listeners}
-      {...attributes}
     >
-      <div className="min-w-0 space-y-3">
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/auftraege/${order.id}`}
-            className="min-w-0 truncate text-[13px] font-semibold text-brand-600 hover:text-brand-700 hover:underline"
-            title={order.number ?? undefined}
-            onClick={(event) => event.stopPropagation()}
-            onPointerDown={(event) => event.stopPropagation()}
-          >
-            {order.number}
-          </Link>
-          <GripVertical
-            className="ml-auto h-4 w-4 shrink-0 text-slate-300 opacity-0 transition-opacity group-hover:opacity-100"
-            strokeWidth={1.75}
-            aria-hidden
-          />
+      <div className="flex items-end gap-3">
+        <ParkedCar car={carFrom(order.vehicle_model, order.vehicle_color, order.vehicle_plate)} plate={order.vehicle_plate} className="!w-[76px] shrink-0" />
+        <div className="min-w-0 flex-1 pb-0.5 text-right">
+          <LicensePlate size="sm">{order.vehicle_plate}</LicensePlate>
+          <p className="mt-1.5 truncate text-sm text-slate-600" title={order.vehicle_model ?? undefined}>
+            {order.vehicle_model}
+          </p>
         </div>
-
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
-            <Car className="h-4 w-4" strokeWidth={1.75} />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate font-mono text-sm font-semibold tracking-tight text-slate-900" title={plate}>
-              {plate}
-            </p>
-            {order.vehicle_model ? (
-              <p className="truncate text-xs text-slate-500" title={order.vehicle_model}>
-                {order.vehicle_model}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="flex min-w-0 items-center gap-2 border-t border-slate-100 pt-3">
-          <Avatar name={order.customer_display_name ?? ""} size="sm" className="h-7 w-7 text-[10px]" />
-          <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-600" title={customer}>
-            {customer}
-          </span>
-          <Can permission="work_orders.pricing">
-            {order.gross_cents ? (
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-800">
-                {formatCents(order.gross_cents)}
-              </span>
-            ) : null}
-          </Can>
-        </div>
-
-        {hasMeta ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            {order.has_pending_approval ? (
-              <Badge variant="warning" shape="rounded">
-                Freigabe
-              </Badge>
-            ) : null}
-            {order.priority === "high" ? (
-              <Badge variant="destructive" shape="rounded" dot>
-                Hoch
-              </Badge>
-            ) : null}
-            {scheduled ? (
-              <span className="inline-flex min-w-0 items-center gap-1 truncate text-[11px] font-medium text-slate-500">
-                <CalendarDays className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-                {scheduled}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
       </div>
+
+      <div className="mt-3 flex min-w-0 items-baseline justify-between gap-3">
+        <span className="min-w-0 truncate text-[15px] font-bold text-slate-900" title={customer}>
+          {customer}
+        </span>
+        <Can permission="work_orders.pricing">
+          {order.gross_cents ? <span className="shrink-0 text-[15px] font-bold tabular-nums">{formatCents(order.gross_cents)}</span> : null}
+        </Can>
+      </div>
+      <Link
+        href={`/auftraege/${order.id}`}
+        className="mt-0.5 inline-block text-sm font-medium tabular-nums text-slate-600 underline underline-offset-4 hover:text-slate-900"
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => event.stopPropagation()}
+      >
+        {order.number}
+      </Link>
+
+      {hasMeta ? (
+        <div className="mt-3 flex min-w-0 flex-wrap items-center gap-1.5">
+          {order.has_pending_approval ? <Badge variant="warning">Freigabe offen</Badge> : null}
+          {order.priority === "high" ? <Badge variant="destructive">Eilig</Badge> : null}
+          {scheduled ? (
+            <span className="ml-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
+              <CalendarDays className="size-3.5 shrink-0" aria-hidden />
+              {scheduled}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </KanbanCard>
   );
 }
@@ -190,28 +135,24 @@ function BoardColumn({
   status,
   label,
   orders,
+  alone,
 }: {
   status: WorkOrderStatus;
   label: string;
   orders: WorkOrderListItem[];
+  /** The only column on the board spreads its cards over the whole width. */
+  alone?: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
-    <KanbanColumn className="w-[300px]">
-      <KanbanColumnHeader
-        title={label}
-        count={orders.length}
-        accentClassName={statusColumnAccent[status]}
-      />
-      <KanbanColumnBody
-        ref={setNodeRef}
-        isOver={isOver}
-        className={cn(
-          "min-h-[calc(100vh-280px)] bg-gradient-to-b to-slate-50/80",
-          statusColumnSurface[status],
-        )}
-      >
+    <KanbanColumn className={alone ? "w-full" : "w-[288px] snap-start"}>
+      <div className="h-1.5 rounded-t-md" style={{ background: PLACES[placeOf(status)].color }} aria-hidden />
+      <KanbanColumnBody ref={setNodeRef} isOver={isOver} className={cn("rounded-t-none", alone ? "grid grid-cols-[repeat(auto-fill,minmax(258px,1fr))] content-start min-h-0 gap-2.5" : "min-h-[420px]")}>
+        <div className="col-span-full flex items-center gap-2 px-1 pb-0.5 pt-1">
+          <h2 className="min-w-0 truncate text-base font-extrabold tracking-tight">{label}</h2>
+          <span className={cn("text-lg font-extrabold tabular-nums", !alone && "ml-auto")}>{orders.length}</span>
+        </div>
         {orders.length === 0 ? (
           <KanbanEmptyColumn />
         ) : (
@@ -224,11 +165,10 @@ function BoardColumn({
 
 function BoardSkeleton() {
   return (
-    <KanbanBoard className="min-h-0 flex-1">
+    <KanbanBoard className="snap-x scroll-px-4">
       {Array.from({ length: 6 }).map((_, index) => (
-        <KanbanColumn key={index} className="w-[300px]">
-          <div className="mb-3 h-5 w-32 animate-pulse rounded-lg bg-slate-200/70" />
-          <div className="space-y-2.5 rounded-2xl bg-slate-50/70 p-2.5">
+        <KanbanColumn key={index} className="w-[288px]">
+          <div className="space-y-2.5 rounded-xl bg-slate-300/45 p-2.5">
             <KanbanCardSkeleton />
             <KanbanCardSkeleton />
           </div>
@@ -238,7 +178,7 @@ function BoardSkeleton() {
   );
 }
 
-export function WorkOrderBoard({ search = "" }: WorkOrderBoardProps) {
+export function WorkOrderBoard({ search = "", statuses = [], pendingOnly = false }: WorkOrderBoardProps) {
   const [activeOrder, setActiveOrder] = useState<WorkOrderListItem | null>(null);
   const [showCompleted, setShowCompleted] = useState(false);
   const filters = useMemo(
@@ -246,14 +186,16 @@ export function WorkOrderBoard({ search = "" }: WorkOrderBoardProps) {
     [search],
   );
 
-  const { data, isLoading, isFetching } = useWorkOrders(filters, true);
+  const { data, isLoading, isFetching, isError, refetch } = useWorkOrders(filters, true);
   const { data: transitions } = useStatusTransitions();
   const transitionStatus = useTransitionWorkOrderStatus(filters);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
-  const orders = data?.data ?? [];
+  const orders = (data?.data ?? []).filter((order) => !pendingOnly || order.has_pending_approval);
   const columns = (transitions?.board_statuses ?? []).filter(
-    (column) => showCompleted || column.value !== "abgeschlossen",
+    (column) =>
+      (statuses.length ? statuses.includes(column.value) : showCompleted || column.value !== "abgeschlossen") &&
+      (!pendingOnly || orders.some((order) => order.status === column.value)),
   );
   const completedCount = orders.filter((order) => order.status === "abgeschlossen").length;
 
@@ -293,15 +235,13 @@ export function WorkOrderBoard({ search = "" }: WorkOrderBoardProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        {isFetching && !isLoading ? (
-          <p className="text-xs text-slate-400">Aktualisiert alle 15 s…</p>
-        ) : (
-          <p className="text-xs text-slate-400">Karten ziehen, um den Status zu ändern.</p>
-        )}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
+        <p className="text-sm text-slate-600">
+          {isFetching && !isLoading ? "Wird aktualisiert" : columns.length > 1 ? "Karte in eine andere Spalte ziehen, um den Status zu ändern." : ""}
+        </p>
         <button
           type="button"
-          className="text-xs font-medium text-slate-500 hover:text-slate-800"
+          className={statuses.length || pendingOnly ? "hidden" : "-mx-2 min-h-9 shrink-0 rounded-md px-2 text-sm font-semibold text-slate-700 hover:bg-slate-300/50"}
           onClick={() => setShowCompleted((current) => !current)}
         >
           {showCompleted ? "Abgeschlossene ausblenden" : `Abgeschlossene anzeigen (${completedCount})`}
@@ -310,33 +250,38 @@ export function WorkOrderBoard({ search = "" }: WorkOrderBoardProps) {
 
       {isLoading ? (
         <BoardSkeleton />
+      ) : isError && !data ? (
+        <div role="alert" className="flex flex-wrap items-center gap-4 rounded-xl bg-white px-5 py-4 font-semibold">
+          Die Aufträge ließen sich nicht laden.
+          <Button variant="secondary" onClick={() => void refetch()}>
+            Noch einmal versuchen
+          </Button>
+        </div>
       ) : (
         <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-          <KanbanBoard className="min-h-0 flex-1">
+          <KanbanBoard className="snap-x scroll-px-4">
             {columns.map((column) => (
               <BoardColumn
                 key={column.value}
                 status={column.value}
                 label={column.label}
                 orders={ordersByStatus[column.value] ?? []}
+                alone={columns.length === 1}
               />
             ))}
           </KanbanBoard>
 
           <DragOverlay dropAnimation={{ duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" }}>
             {activeOrder ? (
-              <KanbanDragOverlay className="w-[300px] overflow-hidden">
-                <p className="truncate text-[13px] font-semibold text-brand-600">{activeOrder.number}</p>
-                <p className="mt-2 truncate font-mono text-sm font-semibold tracking-tight text-slate-900">
-                  {activeOrder.vehicle_plate}
-                </p>
-                {activeOrder.vehicle_model ? (
-                  <p className="mt-0.5 truncate text-xs text-slate-500">{activeOrder.vehicle_model}</p>
-                ) : null}
-                <div className="mt-3 flex min-w-0 items-center gap-2 border-t border-slate-100 pt-3">
-                  <span className="min-w-0 truncate text-xs text-slate-600">
-                    {activeOrder.customer_display_name}
-                  </span>
+              <KanbanDragOverlay className="flex rotate-2 items-end gap-3">
+                <ParkedCar
+                  car={carFrom(activeOrder.vehicle_model, activeOrder.vehicle_color, activeOrder.vehicle_plate)}
+                  plate={activeOrder.vehicle_plate}
+                  className="!w-[76px] shrink-0"
+                />
+                <div className="min-w-0 flex-1 pb-1 text-right">
+                  <LicensePlate size="sm">{activeOrder.vehicle_plate}</LicensePlate>
+                  <p className="mt-1.5 truncate text-sm font-bold">{activeOrder.customer_display_name}</p>
                 </div>
               </KanbanDragOverlay>
             ) : null}

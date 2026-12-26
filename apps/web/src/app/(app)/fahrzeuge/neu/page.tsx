@@ -12,12 +12,9 @@ export default function NewVehiclePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-8">
-      <Link href="/fahrzeuge" className="text-sm text-brand-700 hover:underline">
-        ← Fahrzeuge
-      </Link>
       <div className="mt-3 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Fahrzeug anlegen</h1>
+          <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">Fahrzeug anlegen</h1>
           <p className="text-sm text-slate-600">HSN/TSN eingeben für KBA-Autofill.</p>
         </div>
         <Link href="/fahrzeuge">
@@ -25,7 +22,7 @@ export default function NewVehiclePage() {
         </Link>
       </div>
 
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
+      <div className="mt-6 rounded-xl bg-white p-6">
         <VehicleForm
           defaultCustomerId={customerId}
           onSuccess={(vehicle) => router.push(`/fahrzeuge/${vehicle.id}`)}

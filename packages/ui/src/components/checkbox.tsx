@@ -9,9 +9,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       ref={ref}
       type="checkbox"
       className={cn(
-        "h-4 w-4 shrink-0 cursor-pointer rounded-[4px] border-slate-300 bg-white",
-        "accent-brand-500 transition-colors duration-150",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/20",
+        "h-[18px] w-[18px] shrink-0 cursor-pointer rounded-sm border-slate-300 bg-white",
+        "accent-slate-900 transition-colors duration-150",
         className,
       )}
       {...props}

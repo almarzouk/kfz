@@ -101,7 +101,7 @@ export function VehicleForm({ initial, defaultCustomerId, onSuccess }: VehicleFo
     <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
       <ScheinFieldHint plate={plate} hsn={hsn} tsn={tsn} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-slate-700">Kunde</span>
           <select
@@ -174,7 +174,7 @@ export function VehicleForm({ initial, defaultCustomerId, onSuccess }: VehicleFo
         </p>
       ) : hsn.trim().length >= 4 && kbaFetched && !isEdit ? (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          HSN unbekannt — Marke bitte manuell eintragen.
+          HSN unbekannt. Marke bitte manuell eintragen.
         </p>
       ) : null}
 

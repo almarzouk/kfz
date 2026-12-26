@@ -22,7 +22,6 @@ import {
 } from "@/components/layout/auth-shell";
 import { DemoLogin } from "@/components/auth/demo-login";
 import { DevQuickLogin } from "@/components/auth/dev-quick-login";
-import { LegalLinks } from "@/components/legal/legal-links";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -86,7 +85,10 @@ export default function LoginPage() {
 
   return (
     <>
-      <AuthFormHeader title={t("loginTitle")} subtitle={t("loginSubtitle")} />
+      <AuthFormHeader title={t("loginTitle")} />
+
+      <DemoLogin />
+      <AuthDivider label="Mit eigenem Konto" />
 
       <form
         className="space-y-5"
@@ -157,24 +159,16 @@ export default function LoginPage() {
 
         {formError ? <AuthAlert>{formError}</AuthAlert> : null}
 
-        <Button className="w-full" size="lg" type="submit" disabled={mutation.isPending}>
+        <Button className="w-full bg-slate-900 text-white hover:bg-slate-700" size="lg" type="submit" disabled={mutation.isPending}>
           {mutation.isPending ? t("loggingIn") : t("login")}
         </Button>
       </form>
 
-      <DemoLogin />
-
-      <AuthDivider label="Neu hier?" />
-
-      <Link href="/registrieren" className="block">
-        <Button variant="outline" className="w-full" size="lg">
-          Kostenlos testen — 14 Tage gratis
-        </Button>
-      </Link>
-
-      <p className="mt-8 text-center text-xs leading-relaxed text-slate-400">
-        Mit der Anmeldung akzeptieren Sie unsere{" "}
-        <LegalLinks className="inline text-xs text-slate-400" />.
+      <p className="mt-6 text-base text-slate-600">
+        Neu hier?{" "}
+        <Link href="/registrieren" className="font-bold text-slate-900 underline underline-offset-4 hover:text-brand-700">
+          14 Tage kostenlos testen
+        </Link>
       </p>
 
       <DevQuickLogin />

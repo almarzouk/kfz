@@ -54,7 +54,7 @@ export async function performKioskAction(input: {
     };
 
     enqueueOfflineEvent(queued);
-    throw new Error("Offline gespeichert — wird synchronisiert, sobald die Verbindung steht.");
+    throw new Error("Offline gespeichert, wird synchronisiert, sobald die Verbindung steht.");
   }
 }
 

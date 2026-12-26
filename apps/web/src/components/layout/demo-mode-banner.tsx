@@ -18,11 +18,11 @@ export function DemoModeBanner() {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 border-b border-sky-200 bg-sky-50 px-6 py-2 text-sm text-sky-900"
+      className="flex items-center gap-2 bg-sky-700 px-[clamp(16px,2.4vw,36px)] py-1.5 text-sm text-white"
     >
       <Eye className="h-4 w-4 shrink-0" aria-hidden />
-      <span className="font-medium">Demo-Modus – Änderungen sind deaktiviert</span>
-      <span className="hidden text-sky-700 sm:inline">
+      <span className="font-medium">Demo-Modus, Änderungen sind gesperrt</span>
+      <span className="hidden text-sky-50 sm:inline">
         Sie sehen eine Beispielwerkstatt mit erfundenen Daten.
       </span>
     </div>
@@ -59,7 +59,7 @@ export function DemoModeNotice() {
     <div
       role="alert"
       aria-live="assertive"
-      className="fixed bottom-6 right-6 z-50 flex max-w-sm items-start gap-3 rounded-lg border border-sky-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-lg"
+      className="fixed bottom-20 right-4 z-50 flex max-w-sm items-start gap-3 rounded-xl bg-white px-4 py-3 text-sm text-slate-800 shadow-dropdown md:bottom-6 md:right-6"
     >
       <Lock className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />
       <div>

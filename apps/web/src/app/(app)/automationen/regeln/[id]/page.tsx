@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { use } from "react";
 import { FeatureGate } from "@/components/auth/FeatureGate";
 import { UpsellCard } from "@/components/auth/UpsellCard";
@@ -17,12 +16,6 @@ export default function EditAutomationRulePage({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/automationen"
-        className="text-sm text-brand-600 hover:underline"
-      >
-        ← Automationen
-      </Link>
 
       <FeatureGate
         feature="automation_builder"

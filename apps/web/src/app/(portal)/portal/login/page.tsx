@@ -2,11 +2,12 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Button, Input } from "@werkstattos/ui";
-import { PortalShell } from "@/components/portal/portal-shell";
+import { Button, GateLayout, Input } from "@werkstattos/ui";
+import { AuthAlert, AuthField, AuthFormHeader } from "@/components/layout/auth-shell";
+import { LegalLinks } from "@/components/legal/legal-links";
 import { useRequestPortalMagicLink } from "@/lib/portal/hooks";
 
-function PortalLoginContent() {
+function PortalLoginForm() {
   const searchParams = useSearchParams();
   const initialSlug = searchParams.get("werkstatt") ?? "";
   const [companySlug, setCompanySlug] = useState(initialSlug);
@@ -14,70 +15,65 @@ function PortalLoginContent() {
   const [sent, setSent] = useState(false);
   const requestLink = useRequestPortalMagicLink();
 
-  return (
-    <PortalShell>
-      <div className="mx-auto max-w-md px-4 py-10">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h1 className="text-xl font-semibold text-slate-900">Kundenportal</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Geben Sie Ihre E-Mail-Adresse ein. Wir senden Ihnen einen Anmeldelink.
-          </p>
+  if (sent) {
+    return (
+      <>
+        <AuthFormHeader title="Schauen Sie in Ihr Postfach" subtitle="Falls ein Konto existiert, wurde ein Anmeldelink versendet." />
+        <Button variant="secondary" className="h-12 w-full text-base" onClick={() => setSent(false)}>
+          Andere Adresse eingeben
+        </Button>
+      </>
+    );
+  }
 
-          {sent ? (
-            <p className="mt-4 text-sm text-green-700">
-              Falls ein Konto existiert, wurde ein Anmeldelink versendet.
-            </p>
-          ) : (
-            <form
-              className="mt-5 space-y-4"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                await requestLink.mutateAsync({ email, companySlug });
-                setSent(true);
-              }}
-            >
-              <label className="block space-y-1 text-sm">
-                <span className="font-medium text-slate-700">Werkstatt-Kürzel</span>
-                <Input
-                  value={companySlug}
-                  readOnly={Boolean(initialSlug)}
-                  placeholder="z. B. demo-werkstatt"
-                  onChange={(event) => setCompanySlug(event.target.value)}
-                />
-              </label>
-              <label className="block space-y-1 text-sm">
-                <span className="font-medium text-slate-700">E-Mail</span>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                />
-              </label>
-              {requestLink.error ? (
-                <p className="text-sm text-red-600">{requestLink.error.message}</p>
-              ) : null}
-              <Button type="submit" className="w-full" disabled={!companySlug || requestLink.isPending}>
-                Anmeldelink senden
-              </Button>
-            </form>
-          )}
-        </div>
-      </div>
-    </PortalShell>
+  return (
+    <>
+      <AuthFormHeader title="Kundenportal" subtitle="Geben Sie Ihre E-Mail-Adresse ein. Wir senden Ihnen einen Anmeldelink, ein Passwort brauchen Sie nicht." />
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          requestLink.mutate({ email, companySlug }, { onSuccess: () => setSent(true) });
+        }}
+      >
+        <AuthField label="Kürzel der Werkstatt" htmlFor="workshop">
+          <Input
+            id="workshop"
+            className="h-12"
+            value={companySlug}
+            readOnly={Boolean(initialSlug)}
+            placeholder="z. B. demo-werkstatt"
+            autoCapitalize="none"
+            required
+            onChange={(event) => setCompanySlug(event.target.value)}
+          />
+        </AuthField>
+        <AuthField label="E-Mail" htmlFor="email">
+          <Input id="email" className="h-12" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        </AuthField>
+        {requestLink.error ? <AuthAlert>{requestLink.error.message}</AuthAlert> : null}
+        <Button type="submit" className="h-12 w-full text-base" disabled={requestLink.isPending}>
+          Anmeldelink senden
+        </Button>
+      </form>
+    </>
   );
 }
 
 export default function PortalLoginPage() {
   return (
-    <Suspense
-      fallback={
-        <PortalShell>
-          <div className="mx-auto max-w-md px-4 py-10 text-sm text-slate-600">Portal wird geladen…</div>
-        </PortalShell>
+    <GateLayout
+      name="Portal"
+      footer={
+        <>
+          <span>Ihr Zugang zur Werkstatt</span>
+          <LegalLinks />
+        </>
       }
     >
-      <PortalLoginContent />
-    </Suspense>
+      <Suspense fallback={<p className="font-semibold text-slate-600">Portal wird geladen…</p>}>
+        <PortalLoginForm />
+      </Suspense>
+    </GateLayout>
   );
 }

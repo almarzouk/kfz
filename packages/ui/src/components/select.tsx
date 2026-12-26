@@ -14,10 +14,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         className={cn(
           fieldBaseClass,
           fieldSizeClass,
-          "appearance-none pr-12",
+          "appearance-none pr-10",
           error
-            ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/10"
-            : "border-slate-200/80",
+            ? "border-rose-600 focus:border-rose-600 focus:ring-rose-600"
+            : "border-slate-400",
           className,
         )}
         {...props}
@@ -25,7 +25,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {children}
       </select>
       <svg
-        className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+        className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

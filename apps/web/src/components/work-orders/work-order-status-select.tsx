@@ -79,21 +79,22 @@ export function WorkOrderStatusSelect({
   if (nextStatuses.length === 0) {
     return (
       <div className="space-y-2">
-        <Label>Status</Label>
-        <Select value={current} disabled className="bg-slate-50">
+        <Label htmlFor="order-status">Status</Label>
+        <Select id="order-status" value={current} disabled className="bg-slate-50">
           <option value={current}>{resolvedCurrentLabel}</option>
         </Select>
-        <p className="text-xs text-slate-500">Keine weiteren Statuswechsel möglich.</p>
+        <p className="text-[13px] text-slate-500">Keine weiteren Statuswechsel möglich.</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="space-y-2">
-          <Label>Status</Label>
+          <Label htmlFor="order-status">Status</Label>
           <Select
+            id="order-status"
             value={selectedStatus}
             disabled={disabled}
             onChange={(event) => setSelectedStatus(event.target.value as WorkOrderStatus)}
@@ -121,7 +122,7 @@ export function WorkOrderStatusSelect({
         </Button>
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-[13px] text-slate-500">
         Aktuell: {resolvedCurrentLabel}. Weitere erlaubte Schritte stehen in der Liste.
       </p>
     </div>

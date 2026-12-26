@@ -184,3 +184,17 @@ test('kiosk can start work timer on work order', function () {
         ->assertOk()
         ->assertJsonPath('data.entry.work_order_id', $order->id);
 });
+
+test('the station list opens with the session of the staff web app', function () {
+    $company = Company::factory()->create();
+    $owner = createKioskOwner($company);
+
+    $this->sanctumCsrf()
+        ->withHeaders(['Origin' => 'http://localhost:3000'])
+        ->postJson('/api/v1/auth/login', ['email' => $owner->email, 'password' => 'password'])
+        ->assertOk();
+    // Only the cookie may carry the login into the next request.
+    $this->app['auth']->forgetGuards();
+
+    $this->getJson('/api/v1/kiosk/stations')->assertOk()->assertJsonPath('data', []);
+});

@@ -49,7 +49,7 @@ export function TablePagination({
         <button
           type="button"
           onClick={() => setPerPageOpen((open) => !open)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-[13px] font-semibold text-slate-800 transition-colors hover:bg-slate-200"
         >
           {perPage} pro Seite
           <svg
@@ -65,7 +65,7 @@ export function TablePagination({
         </button>
 
         {perPageOpen ? (
-          <div className="absolute bottom-full right-0 z-20 mb-2 min-w-[160px] rounded-xl border border-slate-200 bg-white p-1.5">
+          <div className="absolute bottom-full right-0 z-20 mb-2 min-w-[160px] rounded-xl bg-white p-1.5 shadow-dropdown">
             {perPageOptions.map((option) => {
               const selected = option === perPage;
 

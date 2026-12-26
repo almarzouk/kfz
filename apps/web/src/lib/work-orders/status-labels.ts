@@ -37,6 +37,13 @@ export function getWorkOrderStatusLabel(
   return labels[status] ?? WORK_ORDER_STATUS_LABELS[status] ?? status;
 }
 
+/** The vehicle history writes the raw value ("Status: in_arbeit"); people read the label. */
+export function readableSummary(summary: string): string {
+  const status = summary.match(/^Status: (\w+)$/)?.[1];
+
+  return status ? `Status: ${getWorkOrderStatusLabel(status as WorkOrderStatus)}` : summary;
+}
+
 export function sortAllowedStatuses(statuses: WorkOrderStatus[]): WorkOrderStatus[] {
   return [...statuses].sort((left, right) => {
     const leftDestructive = DESTRUCTIVE_STATUSES.has(left);

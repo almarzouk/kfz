@@ -39,6 +39,7 @@ export type DashboardToday = {
     customer_name: string | null;
     vehicle_plate: string | null;
     vehicle_model: string;
+    vehicle_color?: string | null;
   }>;
 };
 

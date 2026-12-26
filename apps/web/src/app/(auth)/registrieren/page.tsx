@@ -116,7 +116,7 @@ export default function RegisterPage() {
           </span>
         </label>
         {form.formState.errors.accept_terms ? (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-[13px] text-red-600" role="alert">
             {form.formState.errors.accept_terms.message}
           </p>
         ) : null}

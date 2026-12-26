@@ -1,41 +1,112 @@
-/* Shared design tokens — flat SaaS (orange primary, border-first, no shadows) */
+/*
+ * Shared design tokens: the workshop hall.
+ * Safety orange, graphite steel and light concrete. White steel plates lie on
+ * the concrete without borders or shadows. Orange always carries ink text.
+ */
 @theme {
-  --color-brand-50: oklch(0.98 0.02 55);
-  --color-brand-100: oklch(0.95 0.04 55);
-  --color-brand-200: oklch(0.9 0.08 55);
-  --color-brand-300: oklch(0.82 0.14 55);
-  --color-brand-400: oklch(0.76 0.17 52);
-  --color-brand-500: oklch(0.72 0.18 50);
-  --color-brand-600: oklch(0.64 0.18 48);
-  --color-brand-700: oklch(0.54 0.16 46);
-  --color-brand-800: oklch(0.44 0.13 45);
-  --color-brand-900: oklch(0.35 0.1 45);
+  /* Safety orange. 500 is the paint (ink on it), 600 and darker are for text. */
+  --color-brand-50: #fff2ea;
+  --color-brand-100: #ffe2d0;
+  --color-brand-200: #ffc5a3;
+  --color-brand-300: #ff9f68;
+  --color-brand-400: #ff7a30;
+  --color-brand-500: #ff5f0a;
+  --color-brand-600: #b83d00;
+  --color-brand-700: #963200;
+  --color-brand-800: #6f2600;
+  --color-brand-900: #4a1a00;
 
-  --color-accent-400: oklch(0.76 0.17 52);
-  --color-accent-500: oklch(0.72 0.18 50);
-  --color-accent-600: oklch(0.64 0.18 48);
+  --color-accent-400: #ff7a30;
+  --color-accent-500: #ff5f0a;
+  --color-accent-600: #b83d00;
 
-  --color-surface: oklch(1 0 0);
-  --color-surface-muted: oklch(0.985 0.002 260);
-  --color-surface-canvas: oklch(0.98 0.003 260);
-  --color-border: oklch(0.91 0.004 260);
-  --color-border-subtle: oklch(0.945 0.003 260);
+  /* Concrete to graphite */
+  --color-slate-50: #f4f6f5;
+  --color-slate-100: #ebeeed;
+  --color-slate-200: #dbe0de;
+  --color-slate-300: #bcc5c1;
+  --color-slate-400: #66706c;
+  --color-slate-500: #545e5a;
+  --color-slate-600: #434c49;
+  --color-slate-700: #333a38;
+  --color-slate-800: #262c2f;
+  --color-slate-900: #1c2120;
+  --color-slate-950: #121615;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.25rem;
+  /* Signal colours, reserved for states */
+  --color-emerald-50: #e4f3ea;
+  --color-emerald-100: #c9e7d6;
+  --color-emerald-200: #a3d5b8;
+  --color-emerald-500: #1f8f5f;
+  --color-emerald-600: #157347;
+  --color-emerald-700: #0f5c38;
+  --color-emerald-800: #0c4a2d;
+  --color-emerald-900: #093a23;
+  --color-green-50: #e4f3ea;
+  --color-green-600: #157347;
+  --color-green-700: #0f5c38;
 
-  /* Flat design: borders over elevation */
+  --color-rose-50: #fdeae8;
+  --color-rose-100: #fbd3cf;
+  --color-rose-200: #f4aea8;
+  --color-rose-300: #ea837b;
+  --color-rose-400: #dd5349;
+  --color-rose-500: #cc2f24;
+  --color-rose-600: #b3261e;
+  --color-rose-700: #8f1d17;
+  --color-rose-800: #711610;
+  --color-rose-900: #57100c;
+  --color-red-50: #fdeae8;
+  --color-red-100: #fbd3cf;
+  --color-red-200: #f4aea8;
+  --color-red-500: #cc2f24;
+  --color-red-600: #b3261e;
+  --color-red-700: #8f1d17;
+  --color-red-800: #711610;
+  --color-red-900: #57100c;
+
+  --color-amber-50: #fff4d1;
+  --color-amber-100: #ffe9a8;
+  --color-amber-200: #ffdc76;
+  --color-amber-300: #fbcb3c;
+  --color-amber-400: #f2b600;
+  --color-amber-500: #dca300;
+  --color-amber-600: #865700;
+  --color-amber-700: #6d4600;
+  --color-amber-800: #553600;
+  --color-amber-900: #402900;
+
+  --color-sky-50: #e6f0f7;
+  --color-sky-100: #cfe2ef;
+  --color-sky-200: #a9cbe1;
+  --color-sky-500: #2f7cb0;
+  --color-sky-600: #1f6391;
+  --color-sky-700: #184e73;
+  --color-sky-800: #133e5b;
+  --color-sky-900: #0f3148;
+
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f6f5;
+  --color-surface-canvas: #e4e8e6;
+  --color-border: #dbe0de;
+  --color-border-subtle: #ebeeed;
+
+  /* Steel has short corners. */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+
   --shadow-card: 0 0 #0000;
   --shadow-card-hover: 0 0 #0000;
-  --shadow-modal: 0 0 #0000;
-  --shadow-dropdown: 0 0 #0000;
-  --shadow-sidebar: 1px 0 0 oklch(0.91 0.004 260 / 1);
+  --shadow-modal: 0 30px 80px -20px rgb(18 22 21 / 0.45);
+  --shadow-dropdown: 0 18px 44px -12px rgb(18 22 21 / 0.36);
+  --shadow-sidebar: 0 0 #0000;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Chivo Variable", ui-sans-serif, system-ui, sans-serif;
 
   --animate-fade-in: fade-in 0.15s ease-out;
   --animate-slide-up: slide-up 0.2s ease-out;
@@ -70,5 +141,62 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --orange: #ff5f0a;
+    --graphite: #262c2f;
+    --ink: #1c2120;
+    --concrete: #e4e8e6;
+  }
+
+  body {
+    background: var(--concrete);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "lnum";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* Steel and orange need a light ring */
+  .on-steel :focus-visible {
+    outline-color: #fff;
+  }
+
+  ::selection {
+    background: #ffc5a3;
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

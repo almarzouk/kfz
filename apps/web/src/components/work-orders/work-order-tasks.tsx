@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Badge, Button, Input } from "@werkstattos/ui";
 import {
   useCreateWorkOrderTask,
@@ -34,7 +34,7 @@ export function WorkOrderTasks({ workOrderId, initialTasks }: WorkOrderTasksProp
   const doneCount = tasks.filter((task) => task.is_done).length;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4">
+    <section className="rounded-xl bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold text-slate-900">Checkliste</h2>
         <p className="text-sm text-slate-500">

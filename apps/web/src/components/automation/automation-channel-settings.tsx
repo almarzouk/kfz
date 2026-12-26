@@ -12,8 +12,8 @@ export function AutomationChannelSettings() {
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
-      <h2 className="text-base font-semibold text-slate-900">Kanäle & Limits</h2>
+    <section className="rounded-xl bg-white p-5">
+      <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Kanäle & Limits</h2>
       <p className="mt-1 text-sm text-slate-600">
         Ruhezeiten, Wochenlimits und Fallback-Kanal für SMS/E-Mail-Automatisierung.
       </p>
@@ -41,7 +41,7 @@ export function AutomationChannelSettings() {
           SMS-Kanal aktiv
         </label>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="space-y-1 text-sm">
             <span className="font-medium text-slate-700">Ruhezeit von</span>
             <Input name="quiet_start" type="time" defaultValue={data.quiet_hours.start} />
@@ -76,7 +76,7 @@ export function AutomationChannelSettings() {
           <select
             name="fallback_channel"
             defaultValue={data.fallback_channel}
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3"
+            className="h-10 w-full rounded-lg border border-slate-400 bg-white px-3"
           >
             <option value="email">E-Mail</option>
             <option value="sms">SMS</option>

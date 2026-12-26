@@ -17,7 +17,7 @@ export default function ScanPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Scan</h1>
+      <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">Scan</h1>
       <Input placeholder="Barcode / SKU" value={code} onChange={(e) => setCode(e.target.value)} />
       <Button onClick={() => void lookup()}>Teil suchen</Button>
       {part ? (

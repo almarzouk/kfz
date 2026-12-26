@@ -61,6 +61,31 @@ test('portal lists only the authenticated customers vehicles and invoices', func
         ->assertNotFound();
 });
 
+test('portal shows where the own vehicles are and nothing of other customers', function () {
+    $company = Company::factory()->create();
+    $customer = withTenant($company, fn () => Customer::factory()->create(['company_id' => $company->id]));
+    $stranger = withTenant($company, fn () => Customer::factory()->create(['company_id' => $company->id]));
+
+    withTenant($company, function () use ($company, $customer, $stranger): void {
+        foreach ([[$customer, 'B-OWN 1', 'kva_versendet'], [$stranger, 'B-OTHER 1', 'in_arbeit']] as [$owner, $plate, $status]) {
+            $vehicle = Vehicle::factory()->create(['company_id' => $company->id, 'customer_id' => $owner->id, 'plate' => $plate]);
+            WorkOrder::factory()->create([
+                'company_id' => $company->id, 'customer_id' => $owner->id, 'vehicle_id' => $vehicle->id, 'status' => $status,
+            ]);
+        }
+    });
+
+    actingAsPortal($company, $customer);
+
+    $this->getJson('/api/v1/portal/visits')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.plate', 'B-OWN 1')
+        ->assertJsonPath('data.0.order.step', 'approval')
+        ->assertJsonPath('data.0.appointment', null)
+        ->assertJsonMissingPath('data.0.order.totals');
+});
+
 test('portal consent toggle writes a consent row with portal source', function () {
     $company = Company::factory()->create();
     $customer = withTenant($company, fn () => Customer::factory()->create(['company_id' => $company->id]));

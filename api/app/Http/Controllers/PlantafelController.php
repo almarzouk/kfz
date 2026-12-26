@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\WorkOrders\States\WorkOrderStatus;
 use App\Http\Resources\Scheduling\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\Availability;
@@ -53,6 +54,11 @@ final class PlantafelController extends Controller
 
         $unscheduled = WorkOrder::query()
             ->whereNull('completed_at')
+            ->whereNotIn('status', [
+                WorkOrderStatus::Abgeschlossen->value,
+                WorkOrderStatus::Storniert->value,
+                WorkOrderStatus::Abgelehnt->value,
+            ])
             ->whereNotIn('id', $scheduledWorkOrderIds)
             ->with(['customer', 'vehicle'])
             ->orderByDesc('created_at')
@@ -64,6 +70,9 @@ final class PlantafelController extends Controller
                 'status' => $wo->status,
                 'customer_name' => trim(($wo->customer?->first_name ?? '').' '.($wo->customer?->last_name ?? '')),
                 'vehicle_plate' => $wo->vehicle?->plate,
+                'vehicle_label' => trim(($wo->vehicle->brand ?? '').' '.($wo->vehicle->model ?? '')),
+                'vehicle_color' => $wo->vehicle?->color,
+                'created_at' => $wo->created_at?->toIso8601String(),
             ]);
 
         return response()->json([

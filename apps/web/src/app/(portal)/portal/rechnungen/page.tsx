@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { formatEuro, openPortalInvoicePdf } from "@/lib/portal/api";
+import { invoiceStatus, isOpenInvoice, portalDate } from "@/lib/portal/status";
 import { usePortalInvoices, usePortalSession } from "@/lib/portal/hooks";
 
 export default function PortalInvoicesPage() {
@@ -17,23 +18,25 @@ export default function PortalInvoicesPage() {
 
   return (
     <PortalShell branding={session.branding}>
-      <div className="mx-auto max-w-3xl space-y-4 px-4 py-8">
-        <h1 className="text-xl font-semibold text-slate-900">Rechnungen</h1>
+      <div className="portal-main">
+        <h1 className="mb-6">Rechnungen</h1>
         {pdfError ? <p className="text-sm text-rose-600">{pdfError}</p> : null}
         {isLoading ? (
           <p className="text-sm text-slate-500">Rechnungen werden geladen…</p>
         ) : (
-          invoices?.map((invoice) => (
-            <article key={invoice.id} className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="divide-y divide-slate-200 rounded-xl bg-white px-5">
+          {invoices?.length === 0 ? <p className="py-5 text-slate-700">Noch keine Rechnungen.</p> : null}
+          {invoices?.map((invoice) => (
+            <article key={invoice.id} className="py-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-semibold text-slate-900">{invoice.number ?? "Beleg"}</p>
                   <p className="text-sm text-slate-600">
-                    {invoice.issue_date ?? "—"} · {invoice.vehicle?.plate ?? "—"}
+                    {portalDate(invoice.issue_date)}{invoice.vehicle?.plate ? `, ${invoice.vehicle.plate}` : ""}
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">{invoice.status}</p>
+                  <p className={`mt-1 text-sm font-semibold ${isOpenInvoice(invoice) ? "text-red-700" : "text-emerald-700"}`}>{invoiceStatus(invoice.status)}</p>
                 </div>
-                <p className="font-medium text-slate-900">
+                <p className="text-lg font-extrabold tabular-nums text-slate-900">
                   {formatEuro(invoice.totals?.gross_cents ?? 0)}
                 </p>
               </div>
@@ -54,7 +57,8 @@ export default function PortalInvoicesPage() {
                 </button>
               ) : null}
             </article>
-          ))
+          ))}
+          </div>
         )}
       </div>
     </PortalShell>

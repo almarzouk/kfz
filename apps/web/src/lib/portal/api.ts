@@ -41,6 +41,20 @@ export type PortalVehicle = {
   status: string;
 };
 
+/** Where the car of the customer is right now. */
+export type PortalStep = "planned" | "inspection" | "approval" | "work" | "pickup";
+
+export type PortalVisit = {
+  vehicle_id: string;
+  plate: string;
+  brand: string | null;
+  model: string | null;
+  color: string | null;
+  next_hu_at: string | null;
+  order: { number: string; step: PortalStep; updated_at: string | null } | null;
+  appointment: { id: string; title: string; starts_at: string; ends_at: string } | null;
+};
+
 export type PortalTimelineItem = {
   id: string;
   type: string;
@@ -93,7 +107,6 @@ export type ConsentChannel = "email_marketing" | "sms" | "whatsapp" | "phone";
 export async function requestPortalMagicLink(email: string, companySlug: string): Promise<void> {
   await apiFetchEnvelope("/portal/auth/magic-link", {
     method: "POST",
-    skipCsrf: true,
     body: JSON.stringify({ email, company_slug: companySlug }),
   });
 }
@@ -101,7 +114,6 @@ export async function requestPortalMagicLink(email: string, companySlug: string)
 export async function exchangePortalToken(token: string): Promise<PortalSession> {
   const envelope = await apiFetchEnvelope<PortalSession>("/portal/auth/exchange", {
     method: "POST",
-    skipCsrf: true,
     body: JSON.stringify({ token }),
   });
 
@@ -122,6 +134,12 @@ export async function fetchPortalDashboard(): Promise<PortalDashboard> {
 
 export async function fetchPortalVehicles(): Promise<PortalVehicle[]> {
   const envelope = await apiFetchEnvelope<PortalVehicle[]>("/portal/vehicles");
+
+  return envelope.data;
+}
+
+export async function fetchPortalVisits(): Promise<PortalVisit[]> {
+  const envelope = await apiFetchEnvelope<PortalVisit[]>("/portal/visits");
 
   return envelope.data;
 }

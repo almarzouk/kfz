@@ -53,9 +53,9 @@ export default function PortalProfilePage() {
 
   return (
     <PortalShell branding={session.branding}>
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h1 className="text-xl font-semibold text-slate-900">Profil</h1>
+      <div className="portal-main space-y-4">
+        <section className="rounded-xl bg-white p-6">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Profil</h1>
           <form
             className="mt-4 space-y-3"
             onSubmit={async (event) => {
@@ -81,8 +81,8 @@ export default function PortalProfilePage() {
           </form>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-base font-semibold text-slate-900">Einwilligungen</h2>
+        <section className="rounded-xl bg-white p-6">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Einwilligungen</h2>
           <div className="mt-4 space-y-3">
             {(Object.keys(CONSENT_LABELS) as ConsentChannel[]).map((channel) => {
               const granted = profile.consents[channel]?.granted ?? false;
@@ -92,7 +92,7 @@ export default function PortalProfilePage() {
                   <span className="text-sm text-slate-700">{CONSENT_LABELS[channel]}</span>
                   <button
                     type="button"
-                    className={`rounded-lg px-3 py-1 text-xs font-medium ${
+                    className={`rounded-lg px-3 py-1 text-[13px] font-medium ${
                       granted ? "bg-green-600 text-white" : "bg-slate-100 text-slate-600"
                     }`}
                     onClick={() => void updateConsent.mutateAsync({ channel, granted: !granted })}
@@ -105,12 +105,12 @@ export default function PortalProfilePage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-base font-semibold text-slate-900">Datenschutz</h2>
+        <section className="rounded-xl bg-white p-6">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Datenschutz</h2>
           <div className="mt-4 space-y-3">
             <a
               href={portalExportUrl()}
-              className="inline-flex h-10 items-center rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 items-center rounded-lg border border-slate-400 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Datenexport (ZIP)
             </a>

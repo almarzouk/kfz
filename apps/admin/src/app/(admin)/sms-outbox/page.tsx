@@ -106,7 +106,7 @@ export default function SmsOutboxPage() {
                           "–"
                         )}
                       </TableCell>
-                      <TableCell className="py-3 align-top font-mono text-xs">{message.recipient ?? "–"}</TableCell>
+                      <TableCell className="py-3 align-top tabular-nums text-[13px]">{message.recipient ?? "–"}</TableCell>
                       <TableCell className="max-w-md whitespace-normal py-3 align-top text-slate-700">
                         {message.body ?? "–"}
                       </TableCell>
@@ -123,7 +123,7 @@ export default function SmsOutboxPage() {
       )}
 
       {meta?.available && meta.table ? (
-        <p className="text-xs text-slate-400">
+        <p className="text-[13px] text-slate-400">
           Quelle: Tabelle <code>{meta.table}</code> · {formatNumber(meta.total)} Einträge
         </p>
       ) : null}

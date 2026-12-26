@@ -1,6 +1,6 @@
 export function formatDeDate(value: string | null | undefined): string {
   if (!value) {
-    return "—";
+    return "–";
   }
 
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);

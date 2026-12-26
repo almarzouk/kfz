@@ -47,14 +47,14 @@ export function DevQuickLogin() {
 
   return (
     <div className="mt-8 rounded-2xl border border-dashed border-amber-300 bg-amber-50/80 p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+      <p className="text-[13px] font-semibold text-amber-800">
         Dev-Login
       </p>
-      <p className="mt-1 text-xs text-amber-700">
-        Ein Klick — kein Passwort nötig. Nur in der Entwicklungsumgebung sichtbar.
+      <p className="mt-1 text-[13px] text-amber-700">
+        Ein Klick, kein Passwort nötig. Nur in der Entwicklungsumgebung sichtbar.
       </p>
 
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {DEV_QUICK_LOGIN_ACCOUNTS.map((account) => (
           <Button
             key={account.email}
@@ -69,14 +69,14 @@ export function DevQuickLogin() {
             }}
           >
             <span className="font-semibold text-slate-900">{account.label}</span>
-            <span className="text-xs font-normal text-slate-500">{account.description}</span>
+            <span className="text-[13px] font-normal text-slate-500">{account.description}</span>
           </Button>
         ))}
       </div>
 
       {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
 
-      <p className="mt-3 text-[11px] text-amber-700">
+      <p className="mt-3 text-[13px] text-amber-700">
         Super-Admin (Plattform) kommt mit <code className="rounded bg-white px-1">apps/admin</code>{" "}
         in einem späteren Task.
       </p>

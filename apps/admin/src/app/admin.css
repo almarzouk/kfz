@@ -1,0 +1,33 @@
+/* The yard of the platform: one hall front per workshop */
+@layer components {
+  .yard-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; padding: 24px clamp(16px, 2.4vw, 36px) 20px; }
+  .yard-head h1 { font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 900; letter-spacing: -0.035em; line-height: 1; }
+  .yard-filter { min-height: 40px; padding-inline: 14px; border-radius: 4px; background: #262c2f; color: #fff; font-size: 0.9375rem; font-weight: 700; }
+  .yard-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 12px clamp(16px, 2.4vw, 36px); background: #fff; }
+  .yard-bar h2 { font-size: 1.125rem; font-weight: 800; }
+  .yard-bar p { flex: 1 1 24em; color: #434c49; font-size: 0.9375rem; }
+  .yard-street { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: end; gap: clamp(20px, 3vw, 48px); min-height: 430px; padding: 44px clamp(24px, 3vw, 44px) 0; overflow: hidden;
+    background: linear-gradient(transparent calc(100% - 78px), #8b9591 calc(100% - 78px) calc(100% - 74px), #aab4b0 calc(100% - 74px)), linear-gradient(#9cc4e0, #dcebf3 78%); }
+  .yard-street::after { content: ""; position: absolute; inset: auto 0 18px; height: 5px; background: repeating-linear-gradient(90deg, #fff 0 54px, transparent 54px 96px); }
+  .yard-street ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 292px), 1fr)); gap: 40px clamp(20px, 2.4vw, 36px); padding-bottom: 74px; }
+  .yard-street li { max-width: 440px; }
+  .yard-street li button { position: relative; display: block; width: 100%; border-radius: 4px; text-align: inherit; }
+  .yard-street li button:focus-visible { outline-offset: 12px; }
+  .yard-street li button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 -20px; margin: auto; width: 74%; height: 11px; border-radius: 2px; background: var(--orange); }
+  .yard-card { position: relative; z-index: 1; margin-bottom: 104px; padding: 20px 22px 22px; border-radius: 6px; background: #fff; }
+  .yard-card h3 { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .yard-card dl { margin-block: 12px 16px; }
+  .yard-card dl div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-top: 1px solid #dbe0de; font-size: 0.9375rem; }
+  .yard-card dt { color: #545e5a; }
+  .yard-card dd { font-weight: 700; text-align: right; font-feature-settings: "tnum"; }
+  .yard-card a { display: grid; place-items: center; min-height: 46px; border-radius: 4px; background: var(--orange); font-weight: 800; }
+  .yard-card a:hover { background: #ff7a30; }
+  .yard-empty { grid-column: 1 / -1; justify-self: start; margin-bottom: 170px; padding: 16px 22px; border-radius: 6px; background: #fff; font-weight: 700; }
+  @media (width < 1024px) {
+    .yard-street { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 32px; }
+    .yard-card { margin-bottom: 40px; }
+    .yard-street ul { padding-bottom: 34px; }
+    .yard-street { background: linear-gradient(#9cc4e0, #dcebf3); }
+    .yard-street::after { display: none; }
+  }
+}

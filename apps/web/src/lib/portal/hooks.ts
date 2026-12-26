@@ -11,6 +11,7 @@ import {
   fetchPortalSubscriptions,
   fetchPortalVehicleTimeline,
   fetchPortalVehicles,
+  fetchPortalVisits,
   inviteCustomerToPortal,
   logoutPortal,
   requestPortalDeletion,
@@ -25,17 +26,19 @@ export const portalKeys = {
   session: () => [...portalKeys.all, "session"] as const,
   dashboard: () => [...portalKeys.all, "dashboard"] as const,
   vehicles: () => [...portalKeys.all, "vehicles"] as const,
+  visits: () => [...portalKeys.all, "visits"] as const,
   vehicleTimeline: (id: string) => [...portalKeys.all, "vehicle-timeline", id] as const,
   invoices: () => [...portalKeys.all, "invoices"] as const,
   subscriptions: () => [...portalKeys.all, "subscriptions"] as const,
   profile: () => [...portalKeys.all, "profile"] as const,
 };
 
-export function usePortalSession() {
+export function usePortalSession(enabled = true) {
   return useQuery({
     queryKey: portalKeys.session(),
     queryFn: fetchPortalSession,
     retry: false,
+    enabled,
   });
 }
 
@@ -50,6 +53,15 @@ export function usePortalVehicles() {
   return useQuery({
     queryKey: portalKeys.vehicles(),
     queryFn: fetchPortalVehicles,
+  });
+}
+
+/** The state of the own cars, fetched again every minute. */
+export function usePortalVisits() {
+  return useQuery({
+    queryKey: portalKeys.visits(),
+    queryFn: fetchPortalVisits,
+    refetchInterval: 60_000,
   });
 }
 

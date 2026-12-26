@@ -20,10 +20,10 @@ export function StatusDot({ tone = "neutral", className, children, ...props }: S
 
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 text-xs font-semibold", styles.text, className)}
+      className={cn("inline-flex items-center gap-1.5 text-[13px] font-semibold", styles.text, className)}
       {...props}
     >
-      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", styles.dot)} />
+      <span className={cn("h-2.5 w-2.5 shrink-0 rounded-[2px]", styles.dot)} />
       {children}
     </span>
   );

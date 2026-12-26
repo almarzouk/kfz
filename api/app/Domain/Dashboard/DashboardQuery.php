@@ -6,6 +6,7 @@ use App\Domain\Billing\Payments\ReceivablesAgingReport;
 use App\Domain\Billing\States\BillingDocumentStatus;
 use App\Domain\Billing\States\BillingDocumentType;
 use App\Domain\Crm\Support\CustomerDisplayName;
+use App\Domain\Scheduling\States\AppointmentStatus;
 use App\Domain\WorkOrders\States\WorkOrderStatus;
 use App\Models\Appointment;
 use App\Models\AutomationExecution;
@@ -38,6 +39,18 @@ final class DashboardQuery
             'utilization' => $this->utilization($company, $asOf),
             'recent_orders' => $this->recentOrders($company),
         ];
+    }
+
+    /**
+     * Start and end of a German calendar day, in UTC like the database.
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function localDay(Carbon $asOf, int $offset = 0): array
+    {
+        $start = $asOf->copy()->setTimezone(DashboardSeriesQuery::TIMEZONE)->startOfDay()->addDays($offset);
+
+        return [$start->copy()->utc(), $start->copy()->addDay()->utc()];
     }
 
     /** @return array<string, mixed> */
@@ -81,17 +94,17 @@ final class DashboardQuery
             $overdueCount += (int) ($aging['buckets'][$bucket]['count'] ?? 0);
         }
 
-        $todayStart = $asOf->copy()->startOfDay();
-        $todayEnd = $asOf->copy()->endOfDay();
+        [$todayStart, $todayEnd] = $this->localDay($asOf);
 
         $todayAppointments = Appointment::query()
             ->where('company_id', $company->id)
             ->where('starts_at', '<', $todayEnd)
             ->where('ends_at', '>', $todayStart)
+            ->where('status', '!=', AppointmentStatus::Storniert->value)
             ->get(['id', 'status']);
 
         $openAppointments = $todayAppointments->filter(
-            fn (Appointment $appointment): bool => ! in_array($appointment->status, ['completed', 'cancelled', 'no_show'], true),
+            fn (Appointment $appointment): bool => in_array($appointment->status, AppointmentStatus::missedCandidates(), true),
         )->count();
 
         return [
@@ -166,14 +179,14 @@ final class DashboardQuery
     /** @return array<string, mixed> */
     private function today(Company $company, Carbon $asOf): array
     {
-        $todayStart = $asOf->copy()->startOfDay();
-        $todayEnd = $asOf->copy()->endOfDay();
+        [$todayStart, $todayEnd] = $this->localDay($asOf);
 
         $appointments = Appointment::query()
             ->with(['customer', 'vehicle'])
             ->where('company_id', $company->id)
             ->where('starts_at', '<', $todayEnd)
             ->where('ends_at', '>', $todayStart)
+            ->where('status', '!=', AppointmentStatus::Storniert->value)
             ->orderBy('starts_at')
             ->limit(10)
             ->get()
@@ -202,6 +215,7 @@ final class DashboardQuery
                 'customer_name' => $workOrder->customer ? CustomerDisplayName::for($workOrder->customer) : null,
                 'vehicle_plate' => $workOrder->vehicle?->plate,
                 'vehicle_model' => trim(($workOrder->vehicle->brand ?? '').' '.($workOrder->vehicle->model ?? '')),
+                'vehicle_color' => $workOrder->vehicle?->color,
             ])
             ->values()
             ->all();
@@ -220,14 +234,13 @@ final class DashboardQuery
         $days = [];
 
         for ($offset = 0; $offset < 7; $offset++) {
-            $day = $asOf->copy()->startOfDay()->addDays($offset);
-            $dayEnd = $day->copy()->endOfDay();
+            [$day, $dayEnd] = $this->localDay($asOf, $offset);
 
             $bookedMinutes = (int) Appointment::query()
                 ->where('company_id', $company->id)
                 ->where('starts_at', '<', $dayEnd)
                 ->where('ends_at', '>', $day)
-                ->whereNotIn('status', ['cancelled', 'no_show'])
+                ->whereNotIn('status', [AppointmentStatus::Storniert->value, AppointmentStatus::NoShow->value])
                 ->get(['starts_at', 'ends_at'])
                 ->sum(function (Appointment $appointment) use ($day, $dayEnd): int {
                     $start = $appointment->starts_at->greaterThan($day) ? $appointment->starts_at : $day;
@@ -237,7 +250,7 @@ final class DashboardQuery
                 });
 
             $days[] = [
-                'date' => $day->toDateString(),
+                'date' => $day->copy()->setTimezone(DashboardSeriesQuery::TIMEZONE)->toDateString(),
                 'booked_minutes' => $bookedMinutes,
                 'capacity_minutes' => $dailyCapacityMinutes,
                 'utilization_percent' => $dailyCapacityMinutes > 0
@@ -252,7 +265,7 @@ final class DashboardQuery
     /** @return list<array<string, mixed>> */
     private function recentOrders(Company $company): array
     {
-        return WorkOrder::query()
+        return array_values(WorkOrder::query()
             ->with(['customer', 'vehicle', 'items'])
             ->where('company_id', $company->id)
             ->orderByDesc('updated_at')
@@ -270,13 +283,13 @@ final class DashboardQuery
                     'customer_name' => $workOrder->customer ? CustomerDisplayName::for($workOrder->customer) : null,
                     'vehicle_plate' => $workOrder->vehicle?->plate,
                     'vehicle_model' => trim(($workOrder->vehicle->brand ?? '').' '.($workOrder->vehicle->model ?? '')),
+                    'vehicle_color' => $workOrder->vehicle?->color,
                     'gross_cents' => $grossCents,
                     'has_pending_approval' => $workOrder->items->contains(
                         fn ($item): bool => $item->approval_status === WorkOrderItem::APPROVAL_PENDING,
                     ),
                 ];
             })
-            ->values()
-            ->all();
+            ->all());
     }
 }

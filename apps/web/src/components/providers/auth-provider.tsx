@@ -10,6 +10,9 @@ const PUBLIC_AUTH_PREFIXES = [
   "/forgot",
   "/reset",
   "/invite",
+  "/portal/login",
+  "/portal/auth",
+  "/portal/freigabe",
 ] as const;
 
 function isPublicAuthRoute(pathname: string): boolean {
@@ -28,11 +31,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (isPublicAuthRoute(pathname)) {
+      // The start page of the portal shows its own way to the sign-in.
+      if (pathname === "/portal" || isPublicAuthRoute(pathname)) {
         return;
       }
 
-      router.replace("/login");
+      // Customers belong to the portal, not to the staff sign-in.
+      router.replace(pathname.startsWith("/portal/") ? "/portal/login" : "/login");
     });
 
     return () => setAuthErrorHandler(null);

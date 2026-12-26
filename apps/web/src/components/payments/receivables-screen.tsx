@@ -10,8 +10,11 @@ import {
   Input,
   Label,
   PageHeader,
+  Panel,
   Select,
+  Skeleton,
   SkeletonTable,
+  Split,
   Table,
   TableBody,
   TableCell,
@@ -19,6 +22,7 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
+  useUrlState,
 } from "@werkstattos/ui";
 import { Can } from "@/components/auth/Can";
 import { formatBillingCents } from "@/lib/payments/api";
@@ -28,31 +32,9 @@ import {
   useReceivablesAging,
   useRecordPayment,
 } from "@/lib/payments/hooks";
+import { formatDeDate } from "@/lib/format-date";
+import { AGING, AGING_BUCKETS, type AgingBucket } from "@/lib/payments/aging";
 import { paymentMethodLabels, type PaymentMethod, type ReceivableDocument } from "@/lib/payments/types";
-
-function AgingCards() {
-  const { data, isLoading } = useReceivablesAging();
-
-  if (isLoading || !data) {
-    return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{Array.from({ length: 5 }).map((_, index) => (
-      <div key={index} className="h-24 animate-pulse rounded-xl bg-slate-100" />
-    ))}</div>;
-  }
-
-  const entries = Object.entries(data.buckets) as Array<[string, { label: string; count: number; open_cents: number }]>;
-
-  return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-      {entries.map(([key, bucket]) => (
-        <div key={key} className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{bucket.label}</p>
-          <p className="mt-2 text-xl font-semibold text-slate-900">{formatBillingCents(bucket.open_cents)}</p>
-          <p className="text-sm text-slate-500">{bucket.count} offen</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function RecordPaymentDialog({
   document,
@@ -139,29 +121,45 @@ export function ReceivablesScreen() {
   const { data: payments, isLoading: paymentsLoading } = usePayments();
   const createDunning = useCreateDunning();
   const [paymentTarget, setPaymentTarget] = useState<ReceivableDocument | null>(null);
+  const [bucket, setBucket] = useUrlState<AgingBucket | "">("alter", "", ["", ...AGING_BUCKETS]);
+  const documents = (aging?.documents ?? []).filter((document) => !bucket || document.aging_bucket === bucket);
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Zahlungen & Forderungen"
-        description="Offene Posten, Zahlungseingänge und Mahnwesen."
+        title="Zahlungen"
+        description="Was noch offen ist, seit wann, und was zuletzt eingegangen ist."
       />
 
-      <AgingCards />
+      {aging ? (
+        <Panel
+          title={`${formatBillingCents(aging.total_open_cents)} offen`}
+          note="Nach Alter der Forderung. Ein Klick zeigt nur diese Rechnungen."
+          table={{
+            head: ["Alter", "Rechnungen", "Offen"],
+            rows: AGING_BUCKETS.map((key) => [AGING[key].label, aging.buckets[key].count, formatBillingCents(aging.buckets[key].open_cents)]),
+          }}
+        >
+          <Split
+            label="Offene Beträge nach Alter"
+            format={formatBillingCents}
+            picked={bucket || null}
+            onPick={(key) => setBucket(key === bucket ? "" : (key as AgingBucket))}
+            parts={AGING_BUCKETS.map((key) => ({ key, label: AGING[key].label, value: aging.buckets[key].open_cents, color: AGING[key].color }))}
+          />
+        </Panel>
+      ) : (
+        <Skeleton className="h-40 w-full rounded-xl" />
+      )}
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Offene Posten</h2>
-          {!agingLoading && aging ? (
-            <p className="text-sm text-slate-500">
-              Gesamt offen: {formatBillingCents(aging.total_open_cents)}
-            </p>
-          ) : null}
-        </div>
+        <h2 className="text-lg font-extrabold tracking-tight">
+          {bucket ? `Offene Posten: ${AGING[bucket].label}` : "Offene Posten"}
+        </h2>
 
         {agingLoading ? (
           <SkeletonTable rows={5} />
-        ) : !aging?.documents.length ? (
+        ) : !documents.length ? (
           <EmptyState title="Keine offenen Posten" description="Alle Rechnungen sind beglichen." />
         ) : (
           <TableContainer>
@@ -177,18 +175,18 @@ export function ReceivablesScreen() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {aging.documents.map((document) => (
+                {documents.map((document) => (
                   <TableRow key={document.id}>
                     <TableCell>
                       <Link href={`/rechnungen/${document.id}`} className="font-medium text-brand-700 hover:underline">
-                        {document.number ?? "—"}
+                        {document.number ?? "–"}
                       </Link>
                     </TableCell>
-                    <TableCell>{document.customer_name ?? "—"}</TableCell>
-                    <TableCell>{document.due_date ?? "—"}</TableCell>
+                    <TableCell>{document.customer_name ?? "–"}</TableCell>
+                    <TableCell>{formatDeDate(document.due_date)}</TableCell>
                     <TableCell>
                       <Badge variant={document.days_overdue > 0 ? "destructive" : "secondary"}>
-                        {document.days_overdue > 0 ? `${document.days_overdue} Tage überfällig` : document.status}
+                        {document.days_overdue > 0 ? `${document.days_overdue} ${document.days_overdue === 1 ? "Tag" : "Tage"} überfällig` : "noch nicht fällig"}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right font-medium">{formatBillingCents(document.open_cents)}</TableCell>
@@ -226,11 +224,11 @@ export function ReceivablesScreen() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Letzte Zahlungen</h2>
+        <h2 className="text-lg font-extrabold tracking-tight">Zuletzt eingegangen</h2>
         {paymentsLoading ? (
           <SkeletonTable rows={4} />
         ) : !payments?.data.length ? (
-          <EmptyState title="Noch keine Zahlungen" description="Erfasste Zahlungseingänge erscheinen hier." />
+          <EmptyState title="Noch nichts eingegangen" description="Erfasste Zahlungseingänge erscheinen hier." />
         ) : (
           <TableContainer>
             <Table>
@@ -245,8 +243,8 @@ export function ReceivablesScreen() {
               <TableBody>
                 {payments.data.map((payment) => (
                   <TableRow key={payment.id}>
-                    <TableCell>{payment.paid_at}</TableCell>
-                    <TableCell>{payment.document?.number ?? "—"}</TableCell>
+                    <TableCell>{formatDeDate(payment.paid_at)}</TableCell>
+                    <TableCell>{payment.document?.number ?? "–"}</TableCell>
                     <TableCell>{paymentMethodLabels[payment.method]}</TableCell>
                     <TableCell className="text-right font-medium">{formatBillingCents(payment.amount_cents)}</TableCell>
                   </TableRow>

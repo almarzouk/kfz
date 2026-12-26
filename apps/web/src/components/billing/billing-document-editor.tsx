@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   Badge,
@@ -29,15 +28,9 @@ import {
 
 type BillingDocumentEditorProps = {
   documentId: string;
-  basePath: "/rechnungen" | "/angebote";
-  listLabel: string;
 };
 
-export function BillingDocumentEditor({
-  documentId,
-  basePath,
-  listLabel,
-}: BillingDocumentEditorProps) {
+export function BillingDocumentEditor({ documentId }: BillingDocumentEditorProps) {
   const { data: document, isLoading, isError } = useBillingDocument(documentId);
   const updateDocument = useUpdateBillingDocument(documentId);
   const finalizeDocument = useFinalizeBillingDocument(documentId);
@@ -71,7 +64,7 @@ export function BillingDocumentEditor({
   }
 
   if (isError || !document) {
-    return <p className="px-6 py-8 text-sm text-red-600">Beleg nicht gefunden.</p>;
+    return <h1 className="text-xl font-extrabold text-red-700">Beleg nicht gefunden.</h1>;
   }
 
   const isDraft = document.status === "draft";
@@ -102,19 +95,16 @@ export function BillingDocumentEditor({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 bg-white px-6 py-4">
-        <Link href={basePath} className="text-sm text-brand-700 hover:underline">
-          ← {listLabel}
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+      <div className="pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-slate-900">
+            <h1 className="text-[2.125rem] font-black leading-none tracking-[-0.035em] text-slate-900">
               {document.number ?? "Entwurf"}
             </h1>
             <p className="text-sm text-slate-600">
               {billingTypeLabels[document.type as BillingDocumentType]}
-              {document.customer?.display_name ? ` · ${document.customer.display_name}` : ""}
-              {document.vehicle?.plate ? ` · ${document.vehicle.plate}` : ""}
+              {document.customer?.display_name ? ` für ${document.customer.display_name}` : ""}
+              {document.vehicle?.plate ? `, ${document.vehicle.plate}` : ""}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -162,11 +152,11 @@ export function BillingDocumentEditor({
         </div>
       </div>
 
-      <div className="grid flex-1 gap-0 lg:grid-cols-2">
-        <div className="space-y-4 border-r border-slate-200 p-6">
-          <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <div className="space-y-4">
+          <section className="space-y-3 rounded-xl bg-white p-4">
             <h2 className="text-sm font-semibold text-slate-900">Kopfdaten</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="issue_date">Rechnungsdatum</Label>
                 <Input
@@ -234,7 +224,7 @@ export function BillingDocumentEditor({
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <section className="rounded-xl bg-white p-4">
             <h2 className="mb-3 text-sm font-semibold text-slate-900">Positionen</h2>
             <div className="space-y-2">
               {(document.items ?? []).map((item) => (
@@ -256,7 +246,7 @@ export function BillingDocumentEditor({
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
               <span className="text-slate-600">Gesamt</span>
-              <span className="text-base font-semibold text-slate-900">
+              <span className="text-lg font-extrabold tracking-tight text-slate-900">
                 {formatBillingCents(document.totals?.gross_cents ?? 0)}
               </span>
             </div>
@@ -278,7 +268,7 @@ export function BillingDocumentEditor({
             key={previewKey}
             title="Belegvorschau"
             src={previewUrl}
-            className="min-h-0 flex-1 rounded-xl border border-slate-200 bg-white"
+            className="min-h-0 flex-1 rounded-xl bg-white"
           />
         </div>
       </div>

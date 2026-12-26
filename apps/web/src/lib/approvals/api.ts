@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchEnvelope } from "@/lib/api";
+import { apiFetchEnvelope } from "@/lib/api";
 
 export type QuoteApprovalPreview = {
   work_order: { id: string; number: string | null; status: string };
@@ -10,7 +10,7 @@ export type QuoteApprovalPreview = {
     secondary_color: string;
   };
   customer_name: string | null;
-  vehicle: { plate: string | null; model: string } | null;
+  vehicle: { plate: string | null; model: string; color: string | null } | null;
   items: Array<{
     id: string;
     type: string;

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Input } from "@werkstattos/ui";
 import { Can } from "@/components/auth/Can";
+import { ActionLink, RecordHeader } from "@/components/layout/record-header";
 import { VehicleDocuments } from "@/components/vehicles/vehicle-documents";
 import { VehicleHuPanel } from "@/components/vehicles/vehicle-hu-panel";
 import { VehicleServiceSchedulesPanel } from "@/components/vehicles/vehicle-service-schedules-panel";
@@ -30,7 +31,7 @@ export function VehicleDetailShell({ vehicleId }: VehicleDetailShellProps) {
 
   if (isError || !vehicle) {
     return (
-      <p className="px-6 py-8 text-sm text-red-600">Fahrzeug nicht gefunden.</p>
+      <h1 className="text-xl font-extrabold text-red-700">Fahrzeug nicht gefunden.</h1>
     );
   }
 
@@ -48,84 +49,68 @@ export function VehicleDetailShell({ vehicleId }: VehicleDetailShellProps) {
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 bg-white px-6 py-4">
-        <Link
-          href="/fahrzeuge"
-          className="text-sm text-brand-700 hover:underline"
-        >
-          ← Fahrzeuge
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900">
-              {vehicle.plate}
-            </h1>
-            <p className="text-sm text-slate-600">
-              {title}
-              {vehicle.customer_display_name
-                ? ` · ${vehicle.customer_display_name}`
-                : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Can permission="inspections.perform">
-              <Link
-                href={`/annahme?vehicle_id=${vehicle.id}&customer_id=${vehicle.customer_id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-medium text-white"
-              >
-                Dialogannahme
-              </Link>
-            </Can>
-            <Button
-              variant="outline"
-              onClick={() => setEditing((value) => !value)}
-            >
+    <div className="space-y-5">
+      <RecordHeader
+        title={vehicle.plate}
+        car={{ model: title, color: vehicle.color, plate: vehicle.plate }}
+        facts={[
+          title,
+          <Link key="customer" href={`/kunden/${vehicle.customer_id}`}>
+            {vehicle.customer_display_name ?? "Kunde öffnen"}
+          </Link>,
+          vehicle.latest_mileage_km ? `${vehicle.latest_mileage_km.toLocaleString("de-DE")} km` : null,
+        ]}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setEditing((value) => !value)}>
               {editing ? "Bearbeiten abbrechen" : "Bearbeiten"}
             </Button>
-          </div>
-        </div>
-      </div>
+            <Can permission="inspections.perform">
+              <ActionLink href={`/annahme?vehicle_id=${vehicle.id}&customer_id=${vehicle.customer_id}`}>Fahrzeug annehmen</ActionLink>
+            </Can>
+          </>
+        }
+      />
 
-      <div className="grid flex-1 gap-6 overflow-auto lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
-          <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <section className="rounded-xl bg-white p-6">
             {editing ? (
               <VehicleForm
                 initial={vehicle}
                 onSuccess={() => setEditing(false)}
               />
             ) : (
-              <dl className="grid gap-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs uppercase text-slate-500">
+                  <dt className="text-[13px] text-slate-500">
                     HSN / TSN
                   </dt>
-                  <dd className="font-mono text-slate-900">
+                  <dd className="tabular-nums text-slate-900">
                     {[vehicle.hsn, vehicle.tsn].filter(Boolean).join(" / ") ||
-                      "—"}
+                      "–"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase text-slate-500">FIN</dt>
-                  <dd className="font-mono text-slate-900">
-                    {vehicle.vin ?? "—"}
+                  <dt className="text-[13px] text-slate-500">FIN</dt>
+                  <dd className="tabular-nums text-slate-900">
+                    {vehicle.vin ?? "–"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase text-slate-500">Variante</dt>
-                  <dd>{vehicle.variant ?? "—"}</dd>
+                  <dt className="text-[13px] text-slate-500">Variante</dt>
+                  <dd>{vehicle.variant ?? "–"}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase text-slate-500">
+                  <dt className="text-[13px] text-slate-500">
                     Nächste HU
                   </dt>
-                  <dd>{vehicle.hu_due?.label ?? vehicle.next_hu_at ?? "—"}</dd>
+                  <dd>{vehicle.hu_due?.label ?? vehicle.next_hu_at ?? "–"}</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-xs uppercase text-slate-500">Notizen</dt>
+                  <dt className="text-[13px] text-slate-500">Notizen</dt>
                   <dd className="whitespace-pre-wrap text-slate-700">
-                    {vehicle.notes ?? "—"}
+                    {vehicle.notes ?? "–"}
                   </dd>
                 </div>
               </dl>
@@ -140,7 +125,7 @@ export function VehicleDetailShell({ vehicleId }: VehicleDetailShellProps) {
           <VehicleServiceSchedulesPanel vehicleId={vehicleId} />
 
           <VehicleDocuments vehicleId={vehicleId} />
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-xl bg-white p-4">
             <h2 className="font-semibold text-slate-900">Kilometerstand</h2>
             <p className="mt-1 text-sm text-slate-600">
               Aktuell:{" "}
@@ -169,7 +154,7 @@ export function VehicleDetailShell({ vehicleId }: VehicleDetailShellProps) {
             ) : null}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-xl bg-white p-4">
             <h2 className="font-semibold text-slate-900">Kunde</h2>
             <p className="mt-1 text-sm text-slate-600">
               {vehicle.customer_display_name}

@@ -42,7 +42,7 @@ export function useApi<T, M = Record<string, unknown>>(path: string | null): Api
         setState((current) => ({
           ...current,
           loading: false,
-          error: error instanceof ApiError ? error : new ApiError("Netzwerkfehler – bitte erneut versuchen.", 0),
+          error: error instanceof ApiError ? error : new ApiError("Netzwerkfehler. Bitte erneut versuchen.", 0),
         }));
       });
 

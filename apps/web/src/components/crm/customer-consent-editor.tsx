@@ -40,22 +40,22 @@ export function CustomerConsentEditor({ customerId }: CustomerConsentEditorProps
 
   if (isLoading || !latest) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+      <div className="rounded-xl bg-white p-6 text-sm text-slate-500">
         Einwilligungen werden geladen…
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6">
+    <div className="rounded-xl bg-white p-6">
       <div className="mb-4">
-        <h2 className="text-base font-semibold text-slate-900">Einwilligungen</h2>
+        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Einwilligungen</h2>
         <p className="text-sm text-slate-600">
           Pro Kanal gilt immer der neueste Eintrag. Änderungen werden protokolliert.
         </p>
       </div>
 
-      <div className="mb-5 grid gap-2 sm:grid-cols-2">
+      <div className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {CHANNELS.map((item) => (
           <div
             key={item.key}
@@ -82,11 +82,11 @@ export function CustomerConsentEditor({ customerId }: CustomerConsentEditorProps
           setProof("");
         }}
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-medium text-slate-700">Kanal</span>
             <select
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className="h-10 w-full rounded-lg border border-slate-400 bg-white px-3 text-sm"
               value={channel}
               onChange={(event) => setChannel(event.target.value as ConsentChannel)}
             >
@@ -101,7 +101,7 @@ export function CustomerConsentEditor({ customerId }: CustomerConsentEditorProps
           <label className="space-y-1 text-sm">
             <span className="font-medium text-slate-700">Quelle</span>
             <select
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className="h-10 w-full rounded-lg border border-slate-400 bg-white px-3 text-sm"
               value={source}
               onChange={(event) => setSource(event.target.value)}
             >
@@ -118,8 +118,8 @@ export function CustomerConsentEditor({ customerId }: CustomerConsentEditorProps
           <button
             type="button"
             onClick={() => setGranted(true)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-              granted ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600"
+            className={`rounded-lg px-3 py-1.5 text-[13px] font-medium ${
+              granted ? "bg-brand-500 text-slate-900" : "bg-slate-100 text-slate-600"
             }`}
           >
             Erteilen
@@ -127,8 +127,8 @@ export function CustomerConsentEditor({ customerId }: CustomerConsentEditorProps
           <button
             type="button"
             onClick={() => setGranted(false)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-              !granted ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600"
+            className={`rounded-lg px-3 py-1.5 text-[13px] font-medium ${
+              !granted ? "bg-brand-500 text-slate-900" : "bg-slate-100 text-slate-600"
             }`}
           >
             Widerrufen
@@ -145,7 +145,7 @@ export function CustomerConsentEditor({ customerId }: CustomerConsentEditorProps
         </label>
 
         {currentSnapshot?.proof ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-[13px] text-slate-500">
             Aktueller Nachweis: {currentSnapshot.proof}
           </p>
         ) : null}

@@ -119,11 +119,11 @@ export function CustomerQuickCreateDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-create-title"
-        className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6"
+        className="w-full max-w-lg rounded-xl bg-white p-6"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id="quick-create-title" className="text-lg font-semibold text-slate-900">
+            <h2 id="quick-create-title" className="text-lg font-extrabold tracking-tight text-slate-900">
               {isEdit ? "Kunde bearbeiten" : "Kunde anlegen"}
             </h2>
             <p className="text-sm text-slate-600">
@@ -147,9 +147,9 @@ export function CustomerQuickCreateDialog({
                 key={value}
                 type="button"
                 onClick={() => form.setValue("type", value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+                className={`rounded-lg px-3 py-1.5 text-[13px] font-medium ${
                   type === value
-                    ? "bg-brand-600 text-white"
+                    ? "bg-brand-500 text-slate-900"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -159,7 +159,7 @@ export function CustomerQuickCreateDialog({
           </div>
 
           {type === "private" ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Input placeholder="Vorname" {...form.register("first_name", { required: true })} />
               <Input placeholder="Nachname" {...form.register("last_name", { required: true })} />
             </div>
@@ -171,7 +171,7 @@ export function CustomerQuickCreateDialog({
           )}
 
           <Input placeholder="E-Mail" type="email" {...form.register("email")} />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input placeholder="Telefon" {...form.register("phone")} />
             <Input placeholder="Mobil" {...form.register("mobile")} />
           </div>

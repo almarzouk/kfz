@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Clock } from "lucide-react";
-import { Button } from "@werkstattos/ui";
 import { useMe } from "@/lib/auth/hooks";
 import { formatDurationSeconds } from "@/lib/time/types";
 import { useRunningTimer, useStopWorkTimer } from "@/lib/time/hooks";
@@ -43,30 +41,20 @@ export function GlobalTimerWidget() {
   const orderHref = timer.work_order_id ? `/auftraege/${timer.work_order_id}` : undefined;
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-brand-200/80 bg-brand-50/60 py-1.5 pl-3 pr-1.5">
-      <Clock className="h-4 w-4 shrink-0 text-brand-600" />
-      <div className="min-w-0 text-left">
+    <div className="beam-timer">
+      <div className="min-w-0">
         {orderHref ? (
-          <Link href={orderHref} className="block truncate text-xs font-semibold text-brand-800">
-            {timer.work_order_number ?? "Auftrag"}
+          <Link href={orderHref} className="block truncate">
+            <b>{timer.work_order_number ?? "Auftrag"}</b>
           </Link>
         ) : (
-          <span className="block truncate text-xs font-semibold text-brand-800">Timer läuft</span>
+          <b>Zeit läuft</b>
         )}
-        <span className="font-mono text-[11px] tabular-nums text-brand-700">
-          {formatDurationSeconds(elapsed)}
-        </span>
+        <span>{formatDurationSeconds(elapsed)}</span>
       </div>
-      <Button
-        size="sm"
-        variant="outline"
-        className="h-8 shrink-0 border-brand-200 bg-white px-2.5 text-xs"
-        disabled={stopTimer.isPending}
-        loading={stopTimer.isPending}
-        onClick={() => void stopTimer.mutateAsync()}
-      >
+      <button type="button" disabled={stopTimer.isPending} onClick={() => void stopTimer.mutateAsync()}>
         Stopp
-      </Button>
+      </button>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   Badge,
   Button,
+  PageHeader,
   Select,
   Table,
   TableBody,
@@ -55,11 +55,11 @@ function LedgerRow({ entry }: { entry: AutomationLedgerEntry }) {
         <TableCell>
           {entry.planned_at
             ? new Date(entry.planned_at).toLocaleString("de-DE")
-            : "—"}
+            : "–"}
         </TableCell>
-        <TableCell>{entry.rule?.name ?? "—"}</TableCell>
+        <TableCell>{entry.rule?.name ?? "–"}</TableCell>
         <TableCell>
-          {entry.customer?.name ?? "—"}
+          {entry.customer?.name ?? "–"}
           {entry.vehicle?.plate ? (
             <span className="text-slate-500"> · {entry.vehicle.plate}</span>
           ) : null}
@@ -73,7 +73,7 @@ function LedgerRow({ entry }: { entry: AutomationLedgerEntry }) {
           {entry.status_reason ? (
             <Badge variant="outline">{REASON_LABELS[entry.status_reason] ?? entry.status_reason}</Badge>
           ) : (
-            "—"
+            "–"
           )}
         </TableCell>
       </TableRow>
@@ -111,23 +111,11 @@ export function AutomationLedgerScreen() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">Protokoll</h2>
-          <p className="text-sm text-slate-600">
-            Alle geplanten, gesendeten und übersprungenen Automationsschritte — inklusive Grund.
-          </p>
-        </div>
-        <Link
-          href="/automationen"
-          className="text-sm text-brand-600 hover:underline"
-        >
-          ← Automationen
-        </Link>
-      </div>
+      <PageHeader title="Protokoll" description="Was geplant, gesendet oder übersprungen wurde, und warum." />
 
       <div className="flex flex-wrap gap-3">
         <Select
+          aria-label="Status"
           className="min-w-44"
           value={status}
           onChange={(event) => {
@@ -143,6 +131,7 @@ export function AutomationLedgerScreen() {
           ))}
         </Select>
         <Select
+          aria-label="Regel"
           className="min-w-52"
           value={ruleId}
           onChange={(event) => {

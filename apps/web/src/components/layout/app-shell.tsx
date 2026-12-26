@@ -4,41 +4,41 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { ChevronDown as LucideChevronDown, HelpCircle } from "lucide-react";
-import { Avatar, cn, SearchInput } from "@werkstattos/ui";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft } from "lucide-react";
+import { HallMark, ToolIcon, cn } from "@werkstattos/ui";
 import {
-  navigationSections,
   filterNavigationSections,
-  getBreadcrumbTrail,
+  flattenNavigationItems,
   getHomeHref,
+  type NavItem,
+  type NavSection,
 } from "@/lib/navigation";
 import { branding } from "@/lib/branding";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { authKeys, logout } from "@/lib/auth/api";
-import { useDashboard } from "@/lib/dashboard/hooks";
 import { useClearMe, useFeatures, useMe, usePermissions } from "@/lib/auth/hooks";
 import { GlobalTimerWidget } from "@/components/time/global-timer-widget";
 import { NotificationBell } from "@/components/notifications/notification-bell";
-import { ChevronDown, NavIcon } from "@/components/layout/nav-icons";
+import { ToolWall } from "@/components/layout/tool-wall";
 
-export function AppSidebar() {
-  const pathname = usePathname();
+export function useVisibleSections(): NavSection[] {
+  return filterNavigationSections(usePermissions(), useFeatures());
+}
+
+/** The page whose address fits best, so /auftraege/plantafel does not light up /auftraege. */
+export function activeItem(pathname: string, sections: NavSection[]): NavItem | undefined {
+  return flattenNavigationItems(sections)
+    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+    .sort((left, right) => right.href.length - left.href.length)[0];
+}
+
+export function useLogout() {
   const router = useRouter();
-  const t = useTranslations();
   const queryClient = useQueryClient();
   const clearMe = useClearMe();
-  const { data: me } = useMe();
-  const permissions = usePermissions();
-  const { data: dashboard } = useDashboard({
-    enabled: permissions.includes("dashboard.view"),
-  });
-  const features = useFeatures();
-  const visibleSections = filterNavigationSections(permissions, features);
 
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-
-  const logoutMutation = useMutation({
+  return useMutation({
     mutationFn: logout,
     onSuccess: () => {
       clearMe();
@@ -46,210 +46,207 @@ export function AppSidebar() {
       router.replace("/login");
     },
   });
+}
 
-  function toggleSection(labelKey: string) {
-    setCollapsed((current) => ({
-      ...current,
-      [labelKey]: !current[labelKey],
-    }));
-  }
+/** Crane beam across the top: sections on the beam, pages hang below it. */
+export function CraneBeam() {
+  const pathname = usePathname();
+  const t = useTranslations();
+  const { data: me } = useMe();
+  const permissions = usePermissions();
+  const sections = useVisibleSections();
+  const current = activeItem(pathname, sections);
+  const section = sections.find((entry) => entry.items.some((item) => item.href === current?.href)) ?? sections[0];
+  const [wall, setWall] = useState(false);
+  const row = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setWall(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    row.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [current?.href]);
 
   return (
-    <aside className="flex h-full w-[240px] shrink-0 flex-col border-r border-slate-200 bg-white">
-      <div className="flex items-center gap-3 px-4 py-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-500 text-sm font-bold text-white">
-          W
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-slate-900">
-            {branding.productName}
-          </p>
-          <p className="truncate text-xs text-slate-500">
-            {me?.company.name ?? "Werkstatt"}
-          </p>
-        </div>
-      </div>
-
-      <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-3">
-        {visibleSections.map((section) => {
-          const isCollapsed = collapsed[section.labelKey] ?? false;
-
-          return (
-            <div key={section.labelKey}>
-              <button
-                type="button"
-                onClick={() => toggleSection(section.labelKey)}
-                className="mb-1 flex w-full items-center justify-between rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600"
-              >
-                {t(section.labelKey)}
-                <ChevronDown
-                  className={cn(
-                    "h-3.5 w-3.5 transition-transform duration-150",
-                    isCollapsed && "-rotate-90",
-                  )}
-                />
-              </button>
-              <ul
-                className={cn(
-                  "space-y-0.5 overflow-hidden transition-all duration-150",
-                  isCollapsed ? "max-h-0 opacity-0" : "max-h-[500px] opacity-100",
-                )}
-              >
-                {section.items.map((item) => {
-                  const active =
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
-
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={cn(
-                          "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                          active
-                            ? "bg-brand-500 font-medium text-white"
-                            : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-                        )}
-                      >
-                        <span className={active ? "text-white" : "text-slate-400"}>
-                          <NavIcon name={item.icon} />
-                        </span>
-                        {t(item.labelKey)}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
-      </nav>
-
-      <div className="shrink-0 border-t border-slate-100 px-3 py-3">
-        <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Live Data
-        </p>
-        <dl className="space-y-0 divide-y divide-slate-100 text-sm">
-          <div className="flex items-center justify-between px-2.5 py-2">
-            <dt className="text-slate-500">Offene Aufträge</dt>
-            <dd className="font-semibold tabular-nums text-slate-900">
-              {dashboard?.kpis.open_work_orders_count ?? "—"}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between px-2.5 py-2">
-            <dt className="text-slate-500">Heute Termine</dt>
-            <dd className="font-semibold tabular-nums text-slate-900">
-              {dashboard?.kpis.today_appointments_count ?? "—"}
-            </dd>
-          </div>
-          {permissions.includes("invoices.manage") ? (
-            <div className="flex items-center justify-between px-2.5 py-2">
-              <dt className="text-slate-500">Offene Rechnungen</dt>
-              <dd className="font-semibold tabular-nums text-slate-900">
-                {dashboard?.kpis.open_invoices_count ?? "—"}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-
-        <div className="mt-2 space-y-0.5">
-          {permissions.includes("settings.manage") ? (
-            <Link
-              href="/einstellungen"
-              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              <span className="text-slate-400">
-                <NavIcon name="settings" />
-              </span>
-              {t("Nav.settings")}
-            </Link>
-          ) : null}
-          <a
-            href={`mailto:${branding.supportEmail}`}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          >
-            <span className="text-slate-400">
-              <HelpCircle className="h-[18px] w-[18px]" strokeWidth={1.75} />
+    <>
+      <header className="beam on-steel">
+        <a href="#inhalt" className="beam-skip">
+          Zum Inhalt springen
+        </a>
+        <div className="beam-top steel">
+          <Link href={getHomeHref(permissions)} className="beam-brand">
+            <HallMark className="beam-mark" />
+            <span>
+              <b>{branding.productName}</b>
+              <small>{me?.company.name ?? "Werkstatt"}</small>
             </span>
-            Hilfe & Support
-          </a>
-          <LegalLinks className="px-2.5 py-2 text-[11px] leading-relaxed text-slate-400" />
-          <button
-            type="button"
-            disabled={logoutMutation.isPending}
-            onClick={() => logoutMutation.mutate()}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          >
-            <span className="text-slate-400">
-              <NavIcon name="log-out" />
-            </span>
-            {t("Common.logout")}
-          </button>
+          </Link>
+
+          <nav aria-label="Bereiche" className="beam-sections">
+            {sections.map((entry) => (
+              <Link
+                key={entry.labelKey}
+                href={entry.items[0].href}
+                aria-current={entry === section ? "true" : undefined}
+              >
+                {t(entry.labelKey)}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="beam-tools">
+            <button type="button" className="beam-search" onClick={() => setWall(true)}>
+              <span className="sr-only">Suchen: </span>
+              <ToolIcon name="search" className="size-[18px]" />
+              <span className="beam-search-hint">Kennzeichen, Kunde, Auftrag</span>
+              <kbd aria-hidden>⌘K</kbd>
+            </button>
+            <GlobalTimerWidget />
+            <NotificationBell />
+            <AccountMenu />
+          </div>
         </div>
-      </div>
-    </aside>
+
+        {section ? (
+          <nav aria-label={t(section.labelKey)} className="beam-pages">
+            <ul ref={row}>
+              {section.items.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={item.href === current?.href ? "page" : undefined}>
+                    <ToolIcon name={item.icon} className="size-[17px]" />
+                    {t(item.labelKey)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </header>
+
+      <PhoneBar current={current?.href} onMore={() => setWall(true)} />
+      <ToolWall open={wall} onClose={() => setWall(false)} sections={sections} current={current?.href} />
+    </>
   );
 }
 
-export function AppBreadcrumbs() {
-  const pathname = usePathname();
+const PHONE_ORDER = ["/dashboard", "/auftraege", "/termine", "/kunden", "/fahrzeuge", "/annahme", "/rechnungen"];
+
+/** Thumb bar on phones: the four most used pages and the tool wall. */
+function PhoneBar({ current, onMore }: { current?: string; onMore: () => void }) {
   const t = useTranslations();
-  const permissions = usePermissions();
-  const homeHref = getHomeHref(permissions);
-
-  const breadcrumbItems = getBreadcrumbTrail(
-    pathname,
-    navigationSections,
-    homeHref,
-  ).map((item) => ({
-    label: t(item.labelKey),
-    href: item.href,
-  }));
-
-  if (breadcrumbItems.length === 0) return null;
+  const items = flattenNavigationItems(useVisibleSections());
+  const picks = PHONE_ORDER.flatMap((href) => items.find((item) => item.href === href) ?? []).slice(0, 4);
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-400">
-      <span className="font-medium text-slate-500">{branding.productName}</span>
-      {breadcrumbItems.map((item) => (
-        <span key={item.href} className="flex items-center gap-1.5">
-          <span className="text-slate-300">›</span>
-          <Link href={item.href} className="hover:text-slate-700">
-            {item.label}
-          </Link>
-        </span>
+    <nav aria-label="Schnellzugriff" className="phonebar on-steel">
+      {picks.map((item) => (
+        <Link key={item.href} href={item.href} aria-current={item.href === current ? "page" : undefined}>
+          <ToolIcon name={item.icon} className="size-[22px]" />
+          {t(item.labelKey)}
+        </Link>
       ))}
+      <button type="button" onClick={onMore}>
+        <ToolIcon name="grid" className="size-[22px]" />
+        Mehr
+      </button>
     </nav>
   );
 }
 
-export function AppTopbar() {
+function AccountMenu() {
   const { data: me } = useMe();
   const t = useTranslations();
+  const permissions = usePermissions();
+  const leave = useLogout();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const [seen, setSeen] = useState(pathname);
+
+  if (seen !== pathname) {
+    setSeen(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: MouseEvent) => !box.current?.contains(event.target as Node) && setOpen(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      box.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", escape);
+
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const name = me?.user.name ?? "";
+  const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase();
 
   return (
-    <header className="sticky top-0 z-10 shrink-0 border-b border-slate-200 bg-white px-6 py-3 lg:px-8">
-      <div className="flex items-center gap-4">
-        <div className="mx-auto w-full max-w-xl flex-1">
-          <SearchInput
-            placeholder={t("Common.search")}
-            shortcut="⌘K"
-            className="w-full"
-          />
+    <div ref={box} className="beam-account">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span aria-hidden>{initials || "?"}</span>
+        <span className="sr-only">Konto {name}</span>
+      </button>
+      {open ? (
+        <div className="beam-menu">
+          <p>
+            <b>{name}</b>
+            <span>{me?.user.email}</span>
+          </p>
+          {permissions.includes("settings.manage") ? (
+            <Link href="/einstellungen">
+              <ToolIcon name="settings" className="size-[18px]" />
+              {t("Nav.settings")}
+            </Link>
+          ) : null}
+          <a href={`mailto:${branding.supportEmail}`}>
+            <ToolIcon name="help-circle" className="size-[18px]" />
+            Hilfe und Support
+          </a>
+          <button type="button" disabled={leave.isPending} onClick={() => leave.mutate()}>
+            <ToolIcon name="log-out" className="size-[18px]" />
+            {t("Common.logout")}
+          </button>
+          <LegalLinks className="beam-legal" />
         </div>
+      ) : null}
+    </div>
+  );
+}
 
-        <div className="flex shrink-0 items-center gap-2">
-          <GlobalTimerWidget />
-          <NotificationBell />
-          <div className="flex items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-2.5">
-            <Avatar name={me?.user.name ?? ""} size="sm" />
-            <span className="hidden text-sm font-medium text-slate-800 sm:inline">
-              {me?.user.name?.split(" ")[0] ?? "…"}
-            </span>
-            <LucideChevronDown className="hidden h-3.5 w-3.5 text-slate-400 sm:block" />
-          </div>
-        </div>
-      </div>
-    </header>
+/** Way back from a detail page to its list. */
+export function BackLink() {
+  const pathname = usePathname();
+  const t = useTranslations();
+  const parent = activeItem(pathname, useVisibleSections());
+
+  if (!parent || parent.href === pathname) return null;
+
+  return (
+    <nav aria-label="Zurück" className="-mb-2">
+      <Link
+        href={parent.href}
+        className={cn("inline-flex min-h-8 items-center gap-1 pr-2 text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline")}
+      >
+        <ChevronLeft className="size-4" aria-hidden />
+        {t(parent.labelKey)}
+      </Link>
+    </nav>
   );
 }

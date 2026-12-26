@@ -136,8 +136,8 @@ final class DemoCatalog
 
     /** @var list<string> */
     public const COLORS = [
-        'Schwarz Metallic', 'Silber Metallic', 'Weiß', 'Grau Metallic', 'Blau Metallic',
-        'Rot', 'Dunkelgrün', 'Anthrazit', 'Weiß Perleffekt', 'Graphitgrau',
+        'Schwarz Metallic', 'Silber Metallic', 'Weiß', 'Grau Metallic', 'Blau Metallic', 'Rot',
+        'Dunkelgrün', 'Anthrazit', 'Weiß Perleffekt', 'Dunkelblau Metallic', 'Rot Metallic', 'Hellblau',
     ];
 
     /**

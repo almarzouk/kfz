@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { Button, Input } from "@werkstattos/ui";
 import {
   useImport,
@@ -55,7 +54,7 @@ export function ImportWizard() {
   }
 
   const headerOptions = useMemo(
-    () => [{ value: "", label: "— nicht zuordnen —" }, ...headers.map((h) => ({ value: h, label: h }))],
+    () => [{ value: "", label: "Nicht zuordnen" }, ...headers.map((h) => ({ value: h, label: h }))],
     [headers],
   );
 
@@ -89,10 +88,7 @@ export function ImportWizard() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/einstellungen" className="text-sm text-brand-700 hover:underline">
-          ← Einstellungen
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">
           CSV-Import
         </h1>
         <p className="mt-1 text-sm text-slate-600">
@@ -105,8 +101,8 @@ export function ImportWizard() {
         {STEPS.map((item) => (
           <span
             key={item}
-            className={`rounded-lg px-3 py-1 text-xs font-medium ${
-              step === item ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600"
+            className={`rounded-lg px-3 py-1 text-[13px] font-medium ${
+              step === item ? "bg-brand-500 text-slate-900" : "bg-slate-100 text-slate-600"
             }`}
           >
             {item}
@@ -115,11 +111,12 @@ export function ImportWizard() {
       </div>
 
       {step === "upload" ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <label className="block text-sm font-medium text-slate-700">
+        <div className="rounded-xl bg-white p-6">
+          <label htmlFor="import-file" className="block text-sm font-medium text-slate-700">
             CSV-Datei hochladen
           </label>
           <Input
+            id="import-file"
             type="file"
             accept=".csv,text/csv"
             className="mt-2"
@@ -140,14 +137,14 @@ export function ImportWizard() {
       ) : null}
 
       {step === "mapping" && importId ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-base font-semibold text-slate-900">Spalten zuordnen</h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="rounded-xl bg-white p-6">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Spalten zuordnen</h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {(Object.keys(FIELD_LABELS) as ImportField[]).map((field) => (
               <label key={field} className="space-y-1 text-sm">
                 <span className="font-medium text-slate-700">{FIELD_LABELS[field]}</span>
                 <select
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3"
+                  className="h-10 w-full rounded-lg border border-slate-400 bg-white px-3"
                   value={mapping[field] ?? ""}
                   onChange={(event) =>
                     setMapping((current) => ({
@@ -174,9 +171,9 @@ export function ImportWizard() {
       ) : null}
 
       {(step === "dry-run" || step === "commit" || step === "done") && stats ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">Ergebnis</h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-xl bg-white p-6">
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Ergebnis</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt>Neue Kunden</dt>
@@ -207,8 +204,8 @@ export function ImportWizard() {
             ) : null}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">Fortschritt</h2>
+          <div className="rounded-xl bg-white p-6">
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Fortschritt</h2>
             <p className="mt-2 text-sm text-slate-600">
               {activeRecord?.processed_rows ?? 0} / {activeRecord?.total_rows ?? 0} Zeilen
             </p>
@@ -218,7 +215,7 @@ export function ImportWizard() {
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-2 text-xs text-slate-500">Status: {activeRecord?.status}</p>
+            <p className="mt-2 text-[13px] text-slate-500">Status: {activeRecord?.status}</p>
 
             {importId && (activeRecord?.error_rows?.length ?? 0) > 0 ? (
               <a

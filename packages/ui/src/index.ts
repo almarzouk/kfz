@@ -75,3 +75,5 @@ export {
   type VehicleDamageMapProps,
 } from "./components/vehicle-damage-map";
 export { cn } from "./lib/utils";
+export * from "./workshop";
+export * from "./viz";

@@ -33,23 +33,23 @@ export function StatCard({
   ...props
 }: StatCardProps) {
   return (
-    <Card className={cn("p-4", className)} {...props}>
+    <Card className={cn("p-5", className)} {...props}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[28px] font-bold tabular-nums leading-none tracking-tight text-slate-900">
+        <p className="text-[2rem] font-extrabold tabular-nums leading-none tracking-[-0.03em] text-slate-900">
           {value}
         </p>
         {icon ? <span className={iconTones[tone]}>{icon}</span> : null}
       </div>
-      <p className="mt-2 text-sm font-medium text-slate-500">{label}</p>
-      {subtitle ? <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p> : null}
+      <p className="mt-2.5 text-[15px] font-medium text-slate-700">{label}</p>
+      {subtitle ? <p className="mt-0.5 text-[13px] text-slate-500">{subtitle}</p> : null}
       {trend ? (
         <p
           className={cn(
-            "mt-2 text-xs font-medium",
+            "mt-1.5 text-[13px] font-semibold",
             trend.positive === false ? "text-rose-600" : "text-emerald-600",
           )}
         >
-          {trend.positive === false ? "▼" : "▲"} {trend.value}
+          {trend.value}
         </p>
       ) : null}
     </Card>

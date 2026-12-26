@@ -23,13 +23,13 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 lg:text-2xl">
+            <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-slate-900 lg:text-[2.125rem]">
               {title}
             </h1>
             {badge}
           </div>
           {description ? (
-            <p className="mt-1 text-sm text-slate-500">{description}</p>
+            <p className="mt-1.5 max-w-[68ch] text-[15px] text-slate-600">{description}</p>
           ) : null}
         </div>
         {actions ? (

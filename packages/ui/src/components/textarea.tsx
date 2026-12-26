@@ -12,10 +12,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       ref={ref}
       className={cn(
         fieldBaseClass,
-        "min-h-28 resize-y px-5 py-3.5",
+        "min-h-28 resize-y px-3.5 py-3",
         error
-          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/10"
-          : "border-slate-200/80",
+          ? "border-rose-600 focus:border-rose-600 focus:ring-rose-600"
+          : "border-slate-400",
         className,
       )}
       {...props}

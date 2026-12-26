@@ -129,7 +129,7 @@ export default function UsersPage() {
                             <>
                               {user.name}
                               {user.is_demo ? (
-                                <Badge variant="info" shape="rounded" className="ml-2">
+                                <Badge variant="info" className="ml-2">
                                   Demo
                                 </Badge>
                               ) : null}
@@ -150,7 +150,7 @@ export default function UsersPage() {
                           "–"
                         )}
                         {user.company?.is_suspended ? (
-                          <Badge variant="destructive" shape="rounded" className="ml-2">
+                          <Badge variant="destructive" className="ml-2">
                             gesperrt
                           </Badge>
                         ) : null}

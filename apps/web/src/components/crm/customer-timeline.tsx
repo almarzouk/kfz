@@ -38,16 +38,16 @@ export function CustomerTimeline({ customerId }: CustomerTimelineProps) {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+      <div className="rounded-xl bg-white p-6 text-sm text-slate-500">
         Timeline wird geladen…
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white">
+    <div className="rounded-xl bg-white">
       <div className="border-b border-slate-200 px-6 py-4">
-        <h2 className="text-base font-semibold text-slate-900">Kommunikations-Timeline</h2>
+        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Kommunikations-Timeline</h2>
         <p className="text-sm text-slate-600">
           Nachrichten, Notizen und relevante Änderungen in einem Verlauf.
         </p>
@@ -70,7 +70,7 @@ export function CustomerTimeline({ customerId }: CustomerTimelineProps) {
                 </div>
                 {timelineBadge(item)}
               </div>
-              <p className="mt-2 text-xs text-slate-500">{formatWhen(item.occurred_at)}</p>
+              <p className="mt-2 text-[13px] text-slate-500">{formatWhen(item.occurred_at)}</p>
             </li>
           ))}
         </ul>

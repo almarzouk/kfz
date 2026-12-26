@@ -28,9 +28,9 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   ({ className, shortcut, icon, ...props }, ref) => (
     <div
       className={cn(
-        "flex h-10 w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3.5",
+        "flex h-11 w-full items-center gap-2.5 rounded-lg border border-slate-400 bg-white px-3.5",
         "transition-colors duration-150",
-        "focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/15",
+        "focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900",
         className,
       )}
     >
@@ -39,7 +39,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         ref={ref}
         type="search"
         className={cn(
-          "min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 outline-none",
+          "min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-slate-900 sm:text-[15px] outline-none",
           "placeholder:text-slate-400",
           "[&::-webkit-search-cancel-button]:appearance-none",
           "[&::-webkit-search-decoration]:appearance-none",
@@ -47,7 +47,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         {...props}
       />
       {shortcut ? (
-        <kbd className="hidden shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-400 sm:inline">
+        <kbd className="hidden shrink-0 rounded-sm bg-slate-200 px-1.5 py-0.5 text-xs font-semibold text-slate-700 sm:inline">
           {shortcut}
         </kbd>
       ) : null}

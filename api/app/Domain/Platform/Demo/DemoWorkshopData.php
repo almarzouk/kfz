@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Demo;
 
+use App\Domain\Automation\Attribution\RecordAutomationAttribution;
 use App\Domain\Billing\Actions\CreateBillingDocumentFromWorkOrder;
 use App\Domain\Billing\Actions\FinalizeBillingDocument;
 use App\Domain\Billing\Events\InvoiceFinalized;
@@ -14,6 +15,9 @@ use App\Domain\Billing\States\BillingDocumentType;
 use App\Domain\WorkOrders\States\WorkOrderStatus;
 use App\Domain\WorkOrders\WorkOrderTotalsCalculator;
 use App\Models\Appointment;
+use App\Models\AutomationExecution;
+use App\Models\AutomationOccurrence;
+use App\Models\AutomationRule;
 use App\Models\BillingDocument;
 use App\Models\Company;
 use App\Models\Customer;
@@ -50,6 +54,16 @@ final class DemoWorkshopData
 {
     /** Tables wiped on reset, in FK-safe order (billing before work orders/customers). */
     private const WIPE_TABLES = [
+        'time_entries',
+        'subscription_redemptions',
+        'subscription_period_invoices',
+        'customer_subscriptions',
+        'subscription_products',
+        'tire_storages',
+        'stock_movements',
+        'stock_levels',
+        'parts',
+        'stock_locations',
         'automation_executions',
         'appointments',
         'automation_occurrences',
@@ -58,6 +72,14 @@ final class DemoWorkshopData
         'work_orders',
         'customers',
         'resources',
+    ];
+
+    /** Service types that a starter recipe reminds of. */
+    private const REMINDED_BY = [
+        'oil_change' => 'R1_oil_change',
+        'hu_au' => 'R3_hu_reminder',
+        'inspection' => 'R4_inspection',
+        'ac_service' => 'R8_ac_service',
     ];
 
     /** Open work orders currently on the board (one slot each). */
@@ -78,7 +100,32 @@ final class DemoWorkshopData
         WorkOrderStatus::InArbeit,
         WorkOrderStatus::FertigZurAbholung,
         WorkOrderStatus::FertigZurAbholung,
+        WorkOrderStatus::InArbeit,
+        WorkOrderStatus::FahrzeugAngenommen,
+        WorkOrderStatus::Diagnose,
+        WorkOrderStatus::InArbeit,
+        WorkOrderStatus::KvaVersendet,
+        WorkOrderStatus::FreigabeErhalten,
     ];
+
+    /** Orders whose car stands in the hall: they get today's lift slots. */
+    private const IN_HALL = [
+        WorkOrderStatus::FahrzeugAngenommen,
+        WorkOrderStatus::Diagnose,
+        WorkOrderStatus::FreigabeErhalten,
+        WorkOrderStatus::InArbeit,
+        WorkOrderStatus::Qualitaetskontrolle,
+    ];
+
+    private const TIMEZONE = 'Europe/Berlin';
+
+    /** The hall is planned from a month ago to three weeks ahead. */
+    private const SCHEDULE_DAYS_BACK = 22;
+
+    private const SCHEDULE_DAYS_AHEAD = 15;
+
+    /** Working days with clocked hours, about two months. */
+    private const CLOCKED_DAYS = 42;
 
     private Randomizer $random;
 
@@ -93,6 +140,12 @@ final class DemoWorkshopData
     /** @var list<WorkshopResource> */
     private array $lifts = [];
 
+    /** @var array<string, list<array{0: int, 1: int}>> taken minutes per lift */
+    private array $busy = [];
+
+    /** @var array<string, true> vehicles that already have a slot in the planned weeks */
+    private array $planned = [];
+
     private ?User $advisor = null;
 
     private ?User $mechanic = null;
@@ -105,6 +158,9 @@ final class DemoWorkshopData
         private readonly CreateBillingDocumentFromWorkOrder $createDocument,
         private readonly FinalizeBillingDocument $finalizeDocument,
         private readonly RecordPayment $recordPayment,
+        private readonly RecordAutomationAttribution $recordAttribution,
+        private readonly DemoStoreRooms $storeRooms,
+        private readonly DemoTimeClock $timeClock,
     ) {}
 
     public function isSeeded(Company $company): bool
@@ -136,9 +192,12 @@ final class DemoWorkshopData
     public function seed(Company $company): void
     {
         $this->random = new Randomizer(new Mt19937((int) config('kfz_demo.random_seed', 20260101)));
-        $this->now = now()->copy()->startOfMinute();
+        // Full hours: slots stay on the grid, and two runs in a row give the same schedule.
+        $this->now = now()->copy()->startOfHour();
         $this->plates = [];
         $this->odometer = [];
+        $this->busy = [];
+        $this->planned = [];
 
         if (! (bool) config('kfz_demo.render_pdfs', false)) {
             $gotenberg = rtrim((string) config('services.gotenberg.url'), '/');
@@ -168,7 +227,13 @@ final class DemoWorkshopData
                     $this->createVisit($company, $visit);
                 }
 
-                $this->createUpcomingAppointments();
+                $this->createHallSchedule();
+                $this->storeRooms->seed($this->random, $this->now);
+                $this->timeClock->seed(
+                    $this->random,
+                    array_map(fn (int $back): Carbon => $this->workday(-$back), range(1, self::CLOCKED_DAYS)),
+                    $this->mechanic,
+                );
             });
         }, [InvoiceFinalized::class, QuoteSent::class, InvoicePaid::class, InvoiceOverdue::class]);
     }
@@ -391,7 +456,7 @@ final class DemoWorkshopData
         $dates = [];
 
         for ($n = 0; $n < $count; $n++) {
-            $dates[] = $this->randomDate($since->copy()->addDays(3), $this->now->copy()->subDays(9))
+            $dates[] = $this->randomDate($since->copy()->addDays(3), $this->now->copy()->subDays(2))
                 ->setTime($this->int(7, 15), $this->pick([0, 15, 30, 45]));
         }
 
@@ -461,7 +526,7 @@ final class DemoWorkshopData
                 'from_status' => null,
                 'to_status' => WorkOrderStatus::Anfrage->value,
                 'user_id' => $this->advisor?->id,
-                'created_at' => now(),
+                'created_at' => $visit['at'],
             ]);
 
             return $workOrder;
@@ -508,6 +573,7 @@ final class DemoWorkshopData
         if ($status === WorkOrderStatus::Abgeschlossen && $completedAt !== null) {
             $this->createInvoice($company, $workOrder, $completedAt);
             $this->createServiceRecords($visit, $workOrder, $completedAt, $km);
+            $this->createReminderResult($visit, $workOrder);
         } elseif ($status === WorkOrderStatus::FertigZurAbholung) {
             $this->createInvoice($company, $workOrder, $this->now->copy()->subHours(3), pay: false);
         }
@@ -554,9 +620,20 @@ final class DemoWorkshopData
      */
     private function createAppointment(array $visit, WorkOrder $workOrder): void
     {
-        $startsAt = $visit['kind'] === 'planned'
-            ? $this->now->copy()->addDays($this->int(1, 12))->setTime($this->int(7, 15), $this->pick([0, 30]))
-            : $visit['at']->copy();
+        $job = DemoCatalog::JOBS[$visit['jobs'][0]];
+        $minutes = $this->jobMinutes($job);
+        $inHall = $visit['kind'] === 'active' && in_array($visit['status'], self::IN_HALL, true);
+
+        [$startsAt, $liftId] = match (true) {
+            $inHall => $this->freeSlot($this->workday(0)->setTime($this->pick([7, 7, 9, 10, 11, 13]), 30), $minutes),
+            $visit['status'] === WorkOrderStatus::Anfrage => $this->freeSlot($this->workday($this->int(2, 6))->setTime($this->int(8, 15), $this->pick([0, 30])), $minutes),
+            $visit['kind'] === 'planned' => $this->freeSlot($this->workday($this->int(1, 8))->setTime($this->int(8, 15), $this->pick([0, 30])), $minutes),
+            default => $this->freeSlot($visit['at']->copy(), $minutes),
+        };
+
+        if ($startsAt->greaterThan($this->now->copy()->subDays(20))) {
+            $this->planned[$visit['vehicle']->id] = true;
+        }
 
         $status = match (true) {
             $visit['kind'] === 'planned' => $this->chance(50) ? 'bestaetigt' : 'geplant',
@@ -565,8 +642,6 @@ final class DemoWorkshopData
             default => 'erschienen',
         };
 
-        $job = DemoCatalog::JOBS[$visit['jobs'][0]];
-
         Appointment::query()->create([
             'customer_id' => $visit['customer']->id,
             'vehicle_id' => $visit['vehicle']->id,
@@ -574,9 +649,9 @@ final class DemoWorkshopData
             'title' => $job['title'],
             'service_type' => $job['service_type'] ?? 'service',
             'starts_at' => $startsAt,
-            'ends_at' => $startsAt->copy()->addMinutes($this->pick([60, 90, 120, 180])),
-            'resource_id' => $this->liftId($this->int(0, 99)),
-            'assigned_user_id' => $this->mechanic?->id,
+            'ends_at' => $startsAt->copy()->addMinutes($minutes),
+            'resource_id' => $liftId,
+            'assigned_user_id' => $this->chance(60) ? $this->mechanic?->id : null,
             'status' => $status,
             'source' => DemoWorkshop::SOURCE,
         ]);
@@ -722,45 +797,258 @@ final class DemoWorkshopData
         }
     }
 
-    private function createUpcomingAppointments(): void
+    /**
+     * Some visits came from an automatic reminder: the message went out, the
+     * customer booked, and the paid invoice counts for the rule.
+     *
+     * @param  array{at: Carbon, customer: Customer, vehicle: Vehicle, jobs: list<int>, status: WorkOrderStatus, kind: string}  $visit
+     */
+    private function createReminderResult(array $visit, WorkOrder $workOrder): void
     {
-        $vehicles = Vehicle::query()->orderBy('plate')->limit(40)->get();
+        $serviceType = DemoCatalog::JOBS[$visit['jobs'][0]]['service_type'];
+        $recipe = self::REMINDED_BY[$serviceType ?? ''] ?? null;
+        $rule = $recipe === null ? null : AutomationRule::query()->where('recipe_key', $recipe)->where('is_active', true)->first();
+        $invoice = BillingDocument::query()
+            ->where('work_order_id', $workOrder->id)
+            ->where('type', BillingDocumentType::Invoice->value)
+            ->where('status', BillingDocumentStatus::Paid->value)
+            ->first();
+        $appointment = Appointment::query()->where('work_order_id', $workOrder->id)->first();
 
-        foreach ($vehicles as $index => $vehicle) {
-            if ($index % 3 !== 0) {
-                continue;
-            }
+        if ($rule === null || $invoice === null || $appointment === null || ! $this->chance(45)) {
+            return;
+        }
 
-            $job = $this->pick(DemoCatalog::JOBS);
-            $startsAt = $this->now->copy()->addDays($this->int(0, 20))->setTime($this->int(7, 15), $this->pick([0, 30]));
+        $sentAt = $visit['at']->copy()->subDays($this->int(9, 25))->setTime(10, 0);
 
-            if ($startsAt->isWeekend()) {
-                $startsAt->next(Carbon::MONDAY)->setTime(8, 0);
-            }
-
-            Appointment::query()->create([
-                'customer_id' => $vehicle->customer_id,
-                'vehicle_id' => $vehicle->id,
-                'title' => $job['title'],
-                'service_type' => $job['service_type'] ?? 'service',
-                'starts_at' => $startsAt,
-                'ends_at' => $startsAt->copy()->addMinutes(90),
-                'resource_id' => $this->liftId($index),
-                'assigned_user_id' => $this->mechanic?->id,
-                'status' => $this->chance(55) ? 'bestaetigt' : 'geplant',
-                'source' => DemoWorkshop::SOURCE,
-                'notes' => $this->chance(30) ? 'Kunde wartet vor Ort.' : null,
+        $occurrence = $this->at($sentAt, function () use ($rule, $visit, $sentAt): AutomationOccurrence {
+            $occurrence = AutomationOccurrence::query()->create([
+                'rule_id' => $rule->id,
+                'rule_version' => $rule->version,
+                'subject_type' => 'vehicle',
+                'subject_id' => $visit['vehicle']->id,
+                'occurrence_key' => 'demo:'.$visit['at']->toDateString(),
+                'anchor_date' => $visit['at']->toDateString(),
+                'status' => AutomationOccurrence::STATUS_ACTIVE,
             ]);
+
+            AutomationExecution::query()->create([
+                'occurrence_id' => $occurrence->id,
+                'step_index' => 0,
+                'action' => 'message.send',
+                'params' => is_array($rule->steps[0]['params'] ?? null) ? $rule->steps[0]['params'] : [],
+                'planned_at' => $sentAt,
+                'executed_at' => $sentAt,
+                'status' => AutomationExecution::STATUS_SENT,
+                'attempts' => 1,
+            ]);
+
+            return $occurrence;
+        });
+
+        $paidAt = $invoice->payments()->max('paid_at');
+
+        $this->at(Carbon::parse($paidAt ?? $visit['at']), function () use ($occurrence, $appointment, $invoice): void {
+            $occurrence->update([
+                'status' => AutomationOccurrence::STATUS_CONVERTED,
+                'converted_appointment_id' => $appointment->id,
+            ]);
+            $appointment->update(['automation_occurrence_id' => $occurrence->id]);
+            $this->recordAttribution->forPaidInvoice($invoice);
+        });
+    }
+
+    /**
+     * Fill the lifts of the coming and the last working days, so that the
+     * planning board and the hall on the start page show a believable week:
+     * nearly full today, thinner towards the end of the horizon.
+     */
+    private function createHallSchedule(): void
+    {
+        if ($this->lifts === []) {
+            return;
+        }
+
+        $pool = array_values(array_filter(
+            Vehicle::query()->orderBy('plate')->get()->all(),
+            fn (Vehicle $vehicle): bool => ! isset($this->planned[$vehicle->id]),
+        ));
+        $vehicles = $this->random->shuffleArray($pool);
+
+        if ($pool === []) {
+            return;
+        }
+
+        // Today first: when the pool is small, today is the day that counts.
+        $offsets = [0, ...range(1, self::SCHEDULE_DAYS_AHEAD), ...range(-1, -self::SCHEDULE_DAYS_BACK)];
+
+        foreach ($offsets as $offset) {
+            // The days that lie behind show mostly the longer jobs, so that a
+            // full month does not send the same car into the hall every week.
+            $jobs = array_values(array_filter(
+                DemoCatalog::JOBS,
+                fn (array $job): bool => $offset >= 0 || $this->jobMinutes($job) >= 90 || $this->chance(35),
+            ));
+
+            $fill = match (true) {
+                $offset === 0 => 92,
+                $offset < 0 => 72,
+                $offset <= 2 => 76,
+                $offset <= 5 => 52,
+                $offset <= 9 => 32,
+                default => 18,
+            };
+
+            foreach ($this->lifts as $index => $lift) {
+                $closing = $this->workday($offset)->setTime(17, 0);
+                $cursor = $this->workday($offset)->setTime(7, 30);
+
+                while ($cursor->lessThan($closing)) {
+                    // The alignment rig takes the short jobs, the lifts take everything.
+                    $job = $this->pick($index === 3
+                        ? array_values(array_filter($jobs, fn (array $job): bool => $this->jobMinutes($job) <= 120))
+                        : $jobs);
+                    $minutes = $this->jobMinutes($job);
+                    $ends = $cursor->copy()->addMinutes($minutes);
+
+                    if ($this->isBusy($lift->id, $cursor, $ends) || $ends->greaterThan($closing)) {
+                        $cursor->addMinutes(30);
+
+                        continue;
+                    }
+
+                    if (! $this->chance($fill)) {
+                        $cursor->addMinutes(60);
+
+                        continue;
+                    }
+
+                    // Every car comes once ahead; the days behind start over when all were there.
+                    if ($vehicles === [] && $offset < 0) {
+                        $vehicles = $this->random->shuffleArray($pool);
+                    }
+
+                    $vehicle = array_pop($vehicles);
+
+                    if ($vehicle === null) {
+                        break;
+                    }
+
+                    $this->occupy($lift->id, $cursor, $ends);
+
+                    Appointment::query()->create([
+                        'customer_id' => $vehicle->customer_id,
+                        'vehicle_id' => $vehicle->id,
+                        'title' => $job['title'],
+                        'service_type' => $job['service_type'] ?? 'service',
+                        'starts_at' => $cursor->copy()->utc(),
+                        'ends_at' => $ends->copy()->utc(),
+                        'resource_id' => $lift->id,
+                        'assigned_user_id' => $this->chance(55) ? $this->mechanic?->id : null,
+                        'status' => $offset < 0 ? 'erschienen' : ($this->chance(70) ? 'bestaetigt' : 'geplant'),
+                        'source' => DemoWorkshop::SOURCE,
+                        'notes' => $this->chance(30) ? 'Kunde wartet vor Ort.' : null,
+                    ]);
+
+                    $cursor = $ends->copy()->addMinutes($this->pick([0, 15, 30]));
+                }
+            }
         }
     }
 
-    private function liftId(int $index): ?string
+    /** @param  array{lines: list<array{0: string, 1: string, 2: float|int, 3: string, 4: int}>}  $job */
+    private function jobMinutes(array $job): int
     {
-        if ($this->lifts === []) {
-            return null;
+        $hours = array_sum(array_map(
+            static fn (array $line): float => $line[0] === 'labor' ? (float) $line[2] : 0.0,
+            $job['lines'],
+        ));
+
+        return max(45, (int) ceil($hours * 4) * 15);
+    }
+
+    /** Midnight (local time) of the working day $offset days away; 0 is today or the next working day. */
+    private function workday(int $offset): Carbon
+    {
+        $day = $this->now->copy()->setTimezone(self::TIMEZONE)->startOfDay();
+
+        while (! $this->isWorkday($day)) {
+            $day->addDay();
         }
 
-        return $this->lifts[$index % count($this->lifts)]->id;
+        for ($left = abs($offset); $left > 0;) {
+            $day->addDays($offset <=> 0);
+            $left -= $this->isWorkday($day) ? 1 : 0;
+        }
+
+        return $day;
+    }
+
+    /** Monday to Friday without the public holidays of Lower Saxony. */
+    private function isWorkday(Carbon $day): bool
+    {
+        if ($day->isWeekend() || in_array($day->format('m-d'), ['01-01', '05-01', '10-03', '10-31', '12-25', '12-26'], true)) {
+            return false;
+        }
+
+        $year = $day->year;
+        $a = $year % 19;
+        $b = intdiv($year, 100);
+        $c = $year % 100;
+        $d = (19 * $a + $b - intdiv($b, 4) - intdiv($b - intdiv($b + 8, 25) + 1, 3) + 15) % 30;
+        $e = (32 + 2 * ($b % 4) + 2 * intdiv($c, 4) - $d - $c % 4) % 7;
+        $f = $d + $e - 7 * intdiv($a + 11 * $d + 22 * $e, 451) + 114;
+        $easter = Carbon::parse(sprintf('%04d-%02d-%02d', $year, intdiv($f, 31), $f % 31 + 1), self::TIMEZONE);
+
+        return ! in_array(
+            $day->toDateString(),
+            array_map(static fn (int $days): string => $easter->copy()->addDays($days)->toDateString(), [-2, 1, 39, 50]),
+            true,
+        );
+    }
+
+    /**
+     * The wanted time on any free lift, otherwise the next free half hour.
+     *
+     * @return array{0: Carbon, 1: string|null}
+     */
+    private function freeSlot(Carbon $startsAt, int $minutes): array
+    {
+        $first = $this->int(0, max(0, count($this->lifts) - 1));
+
+        for ($try = 0; $try < 40; $try++) {
+            $ends = $startsAt->copy()->addMinutes($minutes);
+
+            foreach (array_keys($this->lifts) as $step) {
+                $lift = $this->lifts[($first + $step) % count($this->lifts)];
+
+                if (! $this->isBusy($lift->id, $startsAt, $ends)) {
+                    $this->occupy($lift->id, $startsAt, $ends);
+
+                    return [$startsAt->copy()->utc(), $lift->id];
+                }
+            }
+
+            $startsAt = $startsAt->copy()->addMinutes(30);
+        }
+
+        return [$startsAt->copy()->utc(), null];
+    }
+
+    private function isBusy(string $liftId, Carbon $from, Carbon $to): bool
+    {
+        foreach ($this->busy[$liftId] ?? [] as [$start, $end]) {
+            if ($from->getTimestamp() < $end && $to->getTimestamp() > $start) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function occupy(string $liftId, Carbon $from, Carbon $to): void
+    {
+        $this->busy[$liftId][] = [$from->getTimestamp(), $to->getTimestamp()];
     }
 
     private function uniquePlate(string $code): string

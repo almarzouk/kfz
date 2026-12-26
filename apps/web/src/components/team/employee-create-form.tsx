@@ -127,7 +127,7 @@ export function EmployeeCreateForm({ onCancel }: EmployeeCreateFormProps) {
   return (
     <Card className="overflow-hidden">
       <div className="border-b border-slate-100 px-6 py-5">
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
           Neuer Mitarbeiter
         </h2>
         <p className="mt-1 text-sm text-slate-500">
@@ -137,7 +137,7 @@ export function EmployeeCreateForm({ onCancel }: EmployeeCreateFormProps) {
 
       <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
         <FormSection title="Persönliche Daten">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Label htmlFor="first_name" required>
               Vorname
               <Input
@@ -169,7 +169,7 @@ export function EmployeeCreateForm({ onCancel }: EmployeeCreateFormProps) {
           title="Kontakt & Adresse"
           description="Telefon und Anschrift für interne Kontaktdaten."
         >
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Label htmlFor="phone">
               Telefon
               <Input
@@ -207,7 +207,7 @@ export function EmployeeCreateForm({ onCancel }: EmployeeCreateFormProps) {
         </FormSection>
 
         <FormSection title="Beschäftigung">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Label htmlFor="weekly_hours">
               Wochenstunden
               <Input
@@ -228,7 +228,7 @@ export function EmployeeCreateForm({ onCancel }: EmployeeCreateFormProps) {
                   className="h-12 w-20 shrink-0 cursor-pointer px-2 py-2"
                   {...form.register("color")}
                 />
-                <span className="font-mono text-sm text-slate-500">
+                <span className="tabular-nums text-sm text-slate-500">
                   {form.watch("color")}
                 </span>
               </div>
@@ -262,7 +262,7 @@ export function EmployeeCreateForm({ onCancel }: EmployeeCreateFormProps) {
           </label>
 
           {createLogin ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Label htmlFor="email" className="sm:col-span-2">
                 E-Mail (Benutzername)
                 <Input

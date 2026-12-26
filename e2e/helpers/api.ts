@@ -7,10 +7,24 @@ const CSRF_COOKIE_URL = new URL("/sanctum/csrf-cookie", API_BASE).toString();
 export const E2E_EMAIL = process.env.E2E_EMAIL ?? "demo@zunfta.de";
 export const E2E_PASSWORD = process.env.E2E_PASSWORD ?? "Password123!";
 
+const WEB_ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000").origin;
+
+/**
+ * Sanctum opens the session only for requests that name the web app as their origin,
+ * and then asks for the CSRF token as well. Without both, every call after the login is a 401.
+ */
+async function asWebApp(request: APIRequestContext) {
+  const { cookies } = await request.storageState();
+  const token = cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value ?? "";
+
+  return { Accept: "application/json", Origin: WEB_ORIGIN, "X-XSRF-TOKEN": decodeURIComponent(token) };
+}
+
 export async function loginViaApi(request: APIRequestContext, email: string, password: string) {
   await request.get(CSRF_COOKIE_URL);
 
   const response = await request.post(`${API_BASE}/auth/login`, {
+    headers: await asWebApp(request),
     data: { email, password },
   });
 
@@ -23,6 +37,7 @@ export async function loginViaApi(request: APIRequestContext, email: string, pas
 
 export async function createCustomer(request: APIRequestContext, name: { first: string; last: string }) {
   const response = await request.post(`${API_BASE}/customers`, {
+    headers: await asWebApp(request),
     data: {
       type: "private",
       first_name: name.first,
@@ -41,6 +56,7 @@ export async function createCustomer(request: APIRequestContext, name: { first: 
 
 export async function createVehicle(request: APIRequestContext, customerId: string, plate: string) {
   const response = await request.post(`${API_BASE}/vehicles`, {
+    headers: await asWebApp(request),
     data: {
       customer_id: customerId,
       plate,
@@ -63,6 +79,7 @@ export async function createWorkOrder(
   vehicleId: string,
 ) {
   const response = await request.post(`${API_BASE}/work-orders`, {
+    headers: await asWebApp(request),
     data: {
       customer_id: customerId,
       vehicle_id: vehicleId,
@@ -83,6 +100,7 @@ export async function addWorkOrderItem(
   title: string,
 ) {
   const response = await request.post(`${API_BASE}/work-orders/${workOrderId}/items`, {
+    headers: await asWebApp(request),
     data: {
       type: "labor",
       title,
@@ -107,6 +125,7 @@ export async function transitionWorkOrder(
   status: string,
 ) {
   const response = await request.post(`${API_BASE}/work-orders/${workOrderId}/transition-status`, {
+    headers: await asWebApp(request),
     data: { status },
   });
 
@@ -117,8 +136,19 @@ export async function transitionWorkOrder(
   return response.json();
 }
 
+export async function fetchWorkOrderStatus(request: APIRequestContext, workOrderId: string): Promise<string> {
+  const response = await request.get(`${API_BASE}/work-orders/${workOrderId}`, { headers: await asWebApp(request) });
+
+  if (!response.ok()) {
+    throw new Error(`Fetch work order failed: ${await response.text()}`);
+  }
+
+  const body = await response.json();
+  return (body.data ?? body).status;
+}
+
 export async function issueApprovalLink(request: APIRequestContext, workOrderId: string) {
-  const response = await request.post(`${API_BASE}/work-orders/${workOrderId}/approval-link`);
+  const response = await request.post(`${API_BASE}/work-orders/${workOrderId}/approval-link`, { headers: await asWebApp(request) });
 
   if (!response.ok()) {
     throw new Error(`Issue approval link failed: ${await response.text()}`);
@@ -129,6 +159,7 @@ export async function issueApprovalLink(request: APIRequestContext, workOrderId:
 
 export async function createInvoiceFromWorkOrder(request: APIRequestContext, workOrderId: string) {
   const response = await request.post(`${API_BASE}/billing-documents/from-work-order/${workOrderId}`, {
+    headers: await asWebApp(request),
     data: { type: "invoice" },
   });
 
@@ -140,6 +171,7 @@ export async function createInvoiceFromWorkOrder(request: APIRequestContext, wor
   const documentId = body.data?.id ?? body.id;
 
   await request.patch(`${API_BASE}/billing-documents/${documentId}`, {
+    headers: await asWebApp(request),
     data: {
       issue_date: new Date().toISOString().slice(0, 10),
       service_date: new Date().toISOString().slice(0, 10),
@@ -147,7 +179,7 @@ export async function createInvoiceFromWorkOrder(request: APIRequestContext, wor
     },
   });
 
-  const finalized = await request.post(`${API_BASE}/billing-documents/${documentId}/finalize`);
+  const finalized = await request.post(`${API_BASE}/billing-documents/${documentId}/finalize`, { headers: await asWebApp(request) });
 
   if (!finalized.ok()) {
     throw new Error(`Finalize invoice failed: ${await finalized.text()}`);
@@ -158,6 +190,7 @@ export async function createInvoiceFromWorkOrder(request: APIRequestContext, wor
 
 export async function recordPayment(request: APIRequestContext, documentId: string, amountCents: number) {
   const response = await request.post(`${API_BASE}/billing-documents/${documentId}/payments`, {
+    headers: await asWebApp(request),
     data: {
       method: "ueberweisung",
       amount_cents: amountCents,
@@ -197,6 +230,7 @@ export async function fetchPlantafel(request: APIRequestContext): Promise<Planta
 
   const response = await request.get(
     `${API_BASE}/plantafel?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
+    { headers: await asWebApp(request) },
   );
 
   if (!response.ok()) {
@@ -209,6 +243,7 @@ export async function fetchPlantafel(request: APIRequestContext): Promise<Planta
 
 export async function createWorkshopResource(request: APIRequestContext, name: string) {
   const response = await request.post(`${API_BASE}/resources`, {
+    headers: await asWebApp(request),
     data: { name, kind: "lift" },
   });
 
@@ -230,6 +265,7 @@ export async function createAppointment(
   },
 ) {
   const response = await request.post(`${API_BASE}/appointments`, {
+    headers: await asWebApp(request),
     data: {
       ...payload,
       status: "geplant",

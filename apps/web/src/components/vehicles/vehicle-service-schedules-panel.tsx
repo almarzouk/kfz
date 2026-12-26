@@ -12,7 +12,7 @@ export function VehicleServiceSchedulesPanel({ vehicleId }: VehicleServiceSchedu
   const { data: schedules, isLoading } = useVehicleServiceSchedules(vehicleId);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="rounded-xl bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold text-slate-900">Service-Fälligkeiten</h2>
@@ -38,7 +38,7 @@ export function VehicleServiceSchedulesPanel({ vehicleId }: VehicleServiceSchedu
                     ? new Intl.DateTimeFormat("de-DE", { dateStyle: "long" }).format(
                         new Date(schedule.next_due_at),
                       )
-                    : "—"}
+                    : "–"}
                   {schedule.next_due_km
                     ? ` · spätestens ${schedule.next_due_km.toLocaleString("de-DE")} km`
                     : ""}

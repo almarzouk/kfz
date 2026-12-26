@@ -32,7 +32,7 @@ function VehicleRow({
   selected: boolean;
   onToggle: () => void;
 }) {
-  const label = [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "—";
+  const label = [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "–";
 
   return (
     <TableRow>
@@ -50,11 +50,11 @@ function VehicleRow({
       <TableCell>
         <TableIdentityCell
           leading={<Avatar name={vehicle.customer_display_name ?? "?"} size="sm" />}
-          primary={vehicle.customer_display_name ?? "—"}
+          primary={vehicle.customer_display_name ?? "–"}
         />
       </TableCell>
       <TableCell className="text-right tabular-nums text-slate-500">
-        {vehicle.latest_mileage_km ? `${vehicle.latest_mileage_km.toLocaleString("de-DE")} km` : "—"}
+        {vehicle.latest_mileage_km ? `${vehicle.latest_mileage_km.toLocaleString("de-DE")} km` : "–"}
       </TableCell>
     </TableRow>
   );

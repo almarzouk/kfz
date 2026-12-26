@@ -1,0 +1,47 @@
+/* Tablet on the workshop wall: big keys, readable from two steps away. */
+@layer components {
+  .station { display: flex; flex-direction: column; width: 100%; max-width: 1120px; min-height: 100vh; margin-inline: auto; padding: 28px 24px 40px; color: #fff; }
+  .station-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .station-head h1 { font-size: 1.625rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+  .station-head p { font-weight: 500; }
+  .station-offline { padding: 6px 12px; border-radius: 4px; background: #f2b600; color: var(--ink); font-weight: 700; }
+  .station-quiet { min-height: 48px; padding-inline: 18px; border-radius: 5px; background: #3a4246; font-weight: 700; }
+  .station-quiet:hover { background: #4b555a; }
+  .station h2 { font-size: clamp(2rem, 4.6vw, 3.25rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+  .station input { color: var(--ink); background: #fff; }
+  .station-identify { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; margin-block: auto; padding-block: 32px; }
+  .station-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .station-pad button, .station-actions button { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 104px; border-radius: 6px; background: #f1f4f3; color: var(--ink); font-size: 2.125rem; font-weight: 900; letter-spacing: -0.02em; box-shadow: 0 5px 0 #0f1213; transition: translate 0.08s, box-shadow 0.08s; }
+  .station-pad button:hover, .station-actions button:hover { background: #fff; }
+  .station-pad button:active, .station-actions button:active { translate: 0 4px; box-shadow: 0 1px 0 #0f1213; }
+  .station .station-go { background: var(--orange); font-size: 1.625rem; }
+  .station .station-go:hover { background: #ff7a33; }
+  .station .station-go:disabled { background: #59625f; color: #fff; }
+  .station-body { width: 100%; max-width: 860px; margin: auto; padding-block: 32px; }
+  .station-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; }
+  .station-actions button { min-height: 132px; font-size: 1.75rem; }
+  .station-alert { margin-top: 18px; padding: 14px 18px; border-radius: 5px; background: #fff; color: #8f1d17; font-weight: 700; }
+  .station-done { display: grid; place-items: center; width: 128px; height: 128px; margin-inline: auto; border-radius: 8px; background: #1f8f5f; }
+  @media (width < 820px) {
+    .station-identify { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .station-pad button { min-height: 76px; }
+    .station-actions button { min-height: 96px; font-size: 1.25rem; }
+  }
+}
+
+/* Head of a detail page */
+@layer components {
+  .record { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  .record-car { flex: none; width: 148px; height: auto; margin-block: -6px; }
+  .record-text { flex: 1 1 320px; min-width: 0; }
+  .record h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: clamp(1.75rem, 3vw, 2.375rem); font-weight: 900; letter-spacing: -0.035em; line-height: 1.05; }
+  .record h1 > span { letter-spacing: 0; }
+  .record ul { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 8px; font-size: 1rem; font-weight: 500; color: #333a38; }
+  .record li + li::before { content: ""; display: inline-block; width: 2px; height: 0.8em; margin-inline: 12px; background: #a8b1ae; }
+  @media (width < 640px) {
+    .record ul { flex-direction: column; }
+    .record li + li::before { content: none; }
+  }
+  .record li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .record-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+}

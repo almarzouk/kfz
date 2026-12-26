@@ -3,9 +3,9 @@ import { cn } from "../lib/utils";
 
 /** Shared field metrics — keep search, text inputs, and selects aligned */
 export const fieldBaseClass =
-  "w-full rounded-xl border bg-white text-sm leading-normal text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60";
+  "w-full rounded-lg border bg-white text-base leading-normal text-slate-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 sm:text-[15px]";
 
-export const fieldSizeClass = "h-12 px-5 py-3";
+export const fieldSizeClass = "h-11 px-3.5 py-2";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   variant?: "default" | "auth" | "search";
@@ -21,11 +21,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         fieldBaseClass,
         fieldSizeClass,
         error
-          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/10"
-          : "border-slate-200/80",
+          ? "border-rose-600 focus:border-rose-600 focus:ring-rose-600"
+          : "border-slate-400",
         variant === "search" &&
-          "rounded-2xl pl-[3.25rem] pr-5 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
-        variant === "auth" && "h-[52px] text-[15px]",
+          "pl-11 pr-4 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
+        variant === "auth" && "h-12",
         className,
       )}
       {...props}

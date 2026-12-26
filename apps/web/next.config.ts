@@ -5,6 +5,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Next 16 blocks its dev resources for every host but localhost; without them the
+  // page never becomes interactive under 127.0.0.1, which is what the E2E run uses.
+  allowedDevOrigins: ["127.0.0.1"],
   transpilePackages: ["@werkstattos/ui", "@werkstattos/api-client"],
   async rewrites() {
     const apiOrigin = process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8000";

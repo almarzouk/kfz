@@ -37,7 +37,7 @@ export function EmployeeList() {
       {showCreate ? <EmployeeCreateForm onCancel={() => setShowCreate(false)} /> : null}
 
       {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <SkeletonCard key={index} />
           ))}
@@ -48,7 +48,7 @@ export function EmployeeList() {
           description="Legen Sie Profile für Ihr Werkstatt-Team an."
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {employees.map((employee) => {
             const criticalQuals =
               employee.qualifications?.filter((item) => item.expiry_status === "critical").length ?? 0;

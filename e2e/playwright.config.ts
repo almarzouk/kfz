@@ -28,8 +28,11 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: "php artisan serve --host=127.0.0.1 --port=8000",
-          cwd: "../api",
+          // PHP's own server instead of `artisan serve`: that one reads its child's
+          // log line by line and hangs once Playwright stops draining the pipe.
+          command:
+            "php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php",
+          cwd: "../api/public",
           // /up only needs the app to boot; /api/v1/health also wants a queue heartbeat.
           url: "http://127.0.0.1:8000/up",
           reuseExistingServer: !process.env.CI,
@@ -37,7 +40,9 @@ export default defineConfig({
           env: {
             APP_ENV: "local",
             APP_DEBUG: "true",
+            PHP_CLI_SERVER_WORKERS: "4",
           },
+          stderr: "ignore",
         },
         {
           command: "pnpm dev",

@@ -15,7 +15,7 @@ export default function LegalLayout({
         </Link>
       </header>
       <main className="mx-auto max-w-2xl px-6 py-10">{children}</main>
-      <footer className="border-t border-slate-200 px-6 py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200 px-6 py-4 text-center text-[13px] text-slate-500">
         <LegalLinks />
       </footer>
     </div>

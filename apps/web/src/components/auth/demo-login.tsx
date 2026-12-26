@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiClientError, apiFetch, ensureCsrfCookie } from "@/lib/api";
@@ -14,7 +13,7 @@ type DemoLoginStatus = { enabled: boolean; accounts: { key: string; role: string
 const LABELS: Record<string, { title: string; description: string }> = {
   werkstatt: {
     title: "Werkstatt als Inhaber ansehen",
-    description: "Kfz-Meisterbetrieb Brandt & Söhne · Aufträge, Termine, Rechnungen, Team",
+    description: "Kfz-Meisterbetrieb Brandt & Söhne",
   },
 };
 
@@ -72,20 +71,12 @@ export function DemoLogin() {
   }
 
   return (
-    <section
-      aria-labelledby="demo-login-title"
-      className="mt-8 rounded-2xl border border-brand-200 bg-brand-50/60 p-5"
-      data-testid="demo-login"
-    >
-      <h2 id="demo-login-title" className="text-sm font-semibold text-slate-900">
+    <section aria-labelledby="demo-login-title" data-testid="demo-login">
+      <h2 id="demo-login-title" className="mb-3 text-xl font-extrabold tracking-tight text-slate-900">
         Demo ausprobieren
       </h2>
-      <p className="mt-1 text-sm text-slate-600">
-        Ein Klick meldet Sie ohne Passwort mit einem schreibgeschützten Demo-Zugang an. Alle Daten sind
-        erfunden.
-      </p>
 
-      <ul className="mt-4 grid gap-2">
+      <ul className="grid gap-2">
         {status.data.accounts.map((account) => {
           const label = LABELS[account.key] ?? { title: "Demo-Zugang", description: "" };
 
@@ -96,13 +87,10 @@ export function DemoLogin() {
                 data-testid={`demo-login-${account.key}`}
                 disabled={mutation.isPending}
                 onClick={start}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60"
+                className="demo-door"
               >
-                <span>
-                  <span className="block text-sm font-semibold text-slate-900">{label.title}</span>
-                  <span className="block text-xs text-slate-500">{label.description}</span>
-                </span>
-                <LogIn className="size-4 shrink-0 text-brand-700" aria-hidden />
+                <b>{label.title}</b>
+                {label.description ? <span>{label.description}</span> : null}
               </button>
             </li>
           );
@@ -110,14 +98,13 @@ export function DemoLogin() {
       </ul>
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm font-semibold text-red-700">
           {error}
         </p>
       ) : null}
 
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
-        <Eye className="size-3.5" aria-hidden />
-        Demo-Zugänge können alles ansehen, aber nichts ändern.
+      <p className="mt-3 text-sm text-slate-600">
+        Ein Klick ohne Passwort. Der Zugang darf alles ansehen und nichts ändern, alle Daten sind erfunden.
       </p>
     </section>
   );

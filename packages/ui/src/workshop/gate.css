@@ -1,0 +1,76 @@
+/* Sign-in: the workshop from outside */
+@layer components {
+  .auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(480px, 0.78fr); min-height: 100vh; }
+  .auth-side { position: sticky; top: 0; height: 100vh; }
+  .auth-panel { display: flex; flex-direction: column; background: #fff; }
+  .auth-body { flex: 1; display: grid; align-content: center; justify-items: center; padding: 40px clamp(20px, 5vw, 72px); }
+  .auth-body > * { width: 100%; max-width: 460px; }
+  .auth-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding: 16px clamp(20px, 5vw, 72px) 20px; font-size: 0.875rem; color: #545e5a; }
+
+  .gate { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; overflow: hidden; }
+  .gate-sign { display: flex; align-items: center; gap: 0.32em; margin-bottom: clamp(18px, 4vh, 44px); font-size: clamp(3rem, 6.4vw, 6.25rem); font-weight: 900; letter-spacing: -0.055em; line-height: 0.9; color: #1c2120; }
+  .gate-mark { width: 0.82em; height: 0.82em; }
+  .gate-frame { position: relative; width: min(78%, 720px, 84vh); aspect-ratio: 1.12; padding: 14px 16px 0; background: #262c2f; overflow: hidden; }
+  .gate-hall { position: absolute; inset: 14px 16px 0; background: linear-gradient(#fffdf4, #eef1ee 60%, #dfe5e2 87.700%, #8b9591 87.700%, #8b9591 88.100%, #b9c2be 88.100%); }
+  .gate-hall .ws-bay-art { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: auto; height: 100%; }
+  .gate-door { position: absolute; inset: 14px 16px 0; display: grid; grid-template-rows: repeat(6, 1fr) 14px; translate: 0 -27%; transition: translate 0.9s cubic-bezier(0.45, 0.05, 0.25, 1); }
+  .gate-panel { position: relative; display: flex; align-items: center; justify-content: space-evenly; background: repeating-linear-gradient(#ff6a1c 0 15px, #ff5f0a 15px 17px, #e65102 17px 19px); box-shadow: inset 0 -3px 0 #b53f00, inset 0 2px 0 #ff9254; }
+  .gate-panel i { width: 17%; height: 58%; border: 5px solid #262c2f; border-radius: 6px; background: linear-gradient(115deg, #fff6d5 0 38%, #ffe9a8 38% 52%, #fff6d5 52%); }
+  .gate-seal { background: #14181a; }
+  .gate-ground { position: relative; flex: none; align-self: stretch; height: clamp(46px, 9vh, 92px); background: linear-gradient(#8b9591 0 4px, #aab4b0 4px); }
+  .gate-ground::after { content: ""; position: absolute; left: 50%; top: 4px; translate: -50% 0; width: min(74%, 690px, 80vh); height: 100%; background: linear-gradient(#fff3c4, transparent); clip-path: polygon(0 0, 100% 0, 112% 100%, -12% 100%); opacity: 0.75; }
+
+  .auth:has(.demo-door:is(:hover, :focus-visible, :disabled)) .gate-door,
+  .gate-frame:hover .gate-door { translate: 0 -93%; }
+  .auth:has(#email:focus) .gate-door { translate: 0 -36%; }
+  .auth:has(#password:focus) .gate-door { translate: 0 -52%; }
+
+  .demo-door { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 84px; padding: 14px 22px; border-radius: 5px; background: var(--orange); color: var(--ink); text-align: left; transition: background-color 0.15s, transform 0.12s; }
+  .demo-door:hover { background: #ff7a30; }
+  .demo-door:active { transform: translateY(2px); }
+  .demo-door b { font-size: 1.3125rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+  .demo-door span { margin-top: 3px; font-size: 0.9375rem; font-weight: 500; }
+
+  @media (width < 1024px) {
+    .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .auth-side { position: relative; height: 216px; }
+    .gate-sign { position: absolute; left: 20px; top: 24px; margin: 0; font-size: 1.875rem; }
+    .gate { flex-direction: column; align-items: flex-end; }
+    .gate-frame { width: 196px; aspect-ratio: 1.06; margin-right: 20px; padding: 8px 9px 0; }
+    .gate-hall, .gate-door { inset: 8px 9px 0; }
+    .gate-door { grid-template-rows: repeat(6, 1fr) 7px; }
+    .gate-panel { background: repeating-linear-gradient(#ff6a1c 0 7px, #ff5f0a 7px 8px, #e65102 8px 9px); }
+    .gate-panel i { border-width: 2px; border-radius: 3px; }
+    .gate-ground { height: 20px; }
+    .gate-ground::after { display: none; }
+    .auth-body { align-content: start; padding-block: 30px 24px; }
+  }
+}
+
+/* Platform: the same door in graphite, and the fronts of the yard */
+@layer components {
+  .gate[data-tone="steel"] .gate-panel { background: repeating-linear-gradient(#444e52 0 15px, #3c464a 15px 17px, #333c40 17px 19px); box-shadow: inset 0 -3px 0 #1c2224, inset 0 2px 0 #5a656a; }
+  .gate[data-tone="steel"] .gate-frame { background: var(--orange); }
+  .gate[data-tone="steel"] .gate-panel i { border-color: #14181a; }
+
+  .front { position: relative; display: flex; flex-direction: column; }
+  .front-roof { height: 16px; margin-inline: -8px; background: linear-gradient(#4a5357 0 3px, #262c2f 3px); }
+  .front-wall { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 14px 18px 0; background: linear-gradient(90deg, #dfe4e2 0 1.500px, transparent 1.500px) 0 0 / 33.330% 100%, #f1f4f3; }
+  .front-sign { align-self: stretch; padding: 9px 12px 10px; background: #1c2120; color: #fff; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .front-windows { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; align-self: stretch; margin-block: 12px 14px; }
+  .front-windows i { height: 20px; background: #59656a; box-shadow: inset 0 0 0 2px #262c2f; }
+  .front-windows i[data-lit] { background: #ffe08a; }
+  .front-gate { position: relative; width: 74%; aspect-ratio: 1.12; margin-top: auto; overflow: hidden; border: 7px solid #262c2f; border-bottom: 0; background: #262c2f; }
+  .front-gate .gate-hall, .front-gate .gate-door { inset: 0; }
+  .front-gate .gate-door { grid-template-rows: repeat(6, 1fr) 6px; translate: 0 0; }
+  .front-gate .gate-panel { background: repeating-linear-gradient(#ff6a1c 0 7px, #ff5f0a 7px 8px, #e65102 8px 9px); }
+  .front-gate .gate-panel i { width: 20%; border-width: 2.500px; border-radius: 3px; }
+  .front[data-door="open"] .gate-door { translate: 0 -82%; }
+  .front[data-door="half"] .gate-door { translate: 0 -42%; }
+  .front[data-door="shut"] .gate-panel { background: repeating-linear-gradient(#8f9995 0 7px, #87918d 7px 8px, #79837f 8px 9px); box-shadow: inset 0 -3px 0 #5f6965, inset 0 2px 0 #a7b0ac; }
+  .front[data-door="shut"] .gate-panel i { background: #4a5357; }
+  :is(a, button):hover > .front[data-door="open"] .gate-door { translate: 0 -100%; }
+  :is(a, button):hover > .front[data-door="half"] .gate-door { translate: 0 -62%; }
+  .front-lamp { position: absolute; right: 5%; bottom: 34%; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #262c2f; background: #aab3b0; }
+  .front-lamp[data-on] { background: #ff4a3d; box-shadow: 0 0 0 6px rgb(212 58 47 / 0.28); }
+}

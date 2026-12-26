@@ -19,6 +19,7 @@ import {
 import { Can } from "@/components/auth/Can";
 import { TimeEntryCorrectionDialog } from "@/components/time/time-entry-correction-dialog";
 import { useEmployees } from "@/lib/team/hooks";
+import { clock, dayLabel, localTime } from "@/lib/hall/time";
 import { timesheetExportUrl } from "@/lib/time/api";
 import { useTimesheet } from "@/lib/time/hooks";
 import {
@@ -33,6 +34,9 @@ function currentMonth(): string {
 
   return `${now.getFullYear()}-${month}`;
 }
+
+const monthLabel = (month: string) =>
+  new Date(`${month}-15T12:00:00Z`).toLocaleDateString("de-DE", { month: "long", year: "numeric", timeZone: "UTC" });
 
 function monthOptions(): string[] {
   const options: string[] = [];
@@ -70,7 +74,7 @@ export function TimesheetPage() {
           resolvedEmployeeId ? (
             <a
               href={timesheetExportUrl(resolvedEmployeeId, month)}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200/80 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-400 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
               CSV exportieren
             </a>
@@ -79,6 +83,7 @@ export function TimesheetPage() {
         filters={
           <div className="flex flex-wrap gap-3">
             <Select
+              aria-label="Mitarbeiter"
               className="min-w-[220px]"
               value={resolvedEmployeeId}
               onChange={(event) => setEmployeeId(event.target.value)}
@@ -90,13 +95,14 @@ export function TimesheetPage() {
               ))}
             </Select>
             <Select
+              aria-label="Monat"
               className="min-w-[160px]"
               value={month}
               onChange={(event) => setMonth(event.target.value)}
             >
               {monthOptions().map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {monthLabel(option)}
                 </option>
               ))}
             </Select>
@@ -107,23 +113,23 @@ export function TimesheetPage() {
       {timesheet?.warnings.length ? (
         <div className="space-y-2">
           {timesheet.warnings.map((warning) => (
-            <Alert key={`${warning.date}-${warning.code}`} variant="warning" title={warning.message}>
-              {warning.date}
+            <Alert key={`${warning.date}-${warning.code}`} variant="warning" title={dayLabel(warning.date)}>
+              {warning.message}
             </Alert>
           ))}
         </div>
       ) : null}
 
       {timesheet ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Stat label="Soll (Monat)" value={formatDurationMinutes(timesheet.target_minutes)} />
           <Stat label="Anwesenheit" value={formatDurationMinutes(timesheet.totals.attendance)} />
-          <Stat label="Auftragszeit" value={formatDurationMinutes(timesheet.totals.work)} />
-          <Stat label="Gesamt" value={formatDurationMinutes(timesheet.totals.all)} />
+          <Stat label="Davon Pause" value={formatDurationMinutes(timesheet.totals.break)} />
+          <Stat label="Auf Aufträge gestempelt" value={formatDurationMinutes(timesheet.totals.work)} />
         </div>
       ) : null}
 
-      <DataTable title={selectedEmployee ? `Stundenliste — ${selectedEmployee.display_name}` : "Stundenliste"}>
+      <DataTable title={selectedEmployee ? `Stundenliste von ${selectedEmployee.display_name}` : "Stundenliste"}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -159,20 +165,20 @@ export function TimesheetPage() {
               ) : (
                 timesheet.entries.map((entry) => (
                   <TableRow key={entry.id}>
-                    <TableCell>{entry.started_at.slice(0, 10)}</TableCell>
+                    <TableCell>{dayLabel(localTime(entry.started_at).day, "short")}</TableCell>
                     <TableCell>
                       <Badge variant="secondary">{TIME_ENTRY_KIND_LABELS[entry.kind]}</Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-[13px] text-slate-600">
-                      {entry.started_at.slice(11, 16)}
+                    <TableCell className="tabular-nums text-[13px] text-slate-600">
+                      {clock(localTime(entry.started_at).minute)}
                     </TableCell>
-                    <TableCell className="font-mono text-[13px] text-slate-600">
-                      {entry.ended_at ? entry.ended_at.slice(11, 16) : "läuft"}
+                    <TableCell className="tabular-nums text-[13px] text-slate-600">
+                      {entry.ended_at ? clock(localTime(entry.ended_at).minute) : "läuft"}
                     </TableCell>
                     <TableCell className="font-medium tabular-nums text-slate-900">
                       {formatDurationMinutes(Math.round(entry.duration_seconds / 60))}
                     </TableCell>
-                    <TableCell className="text-slate-600">{entry.work_order_number ?? "—"}</TableCell>
+                    <TableCell className="text-slate-600">{entry.work_order_number ?? "–"}</TableCell>
                     <TableCell className="text-right">
                       <Can permission="time.admin.view">
                         <Button
@@ -202,9 +208,9 @@ export function TimesheetPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-4">
+    <div className="rounded-xl bg-white px-5 py-4">
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{value}</p>
+      <p className="mt-1 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">{value}</p>
     </div>
   );
 }

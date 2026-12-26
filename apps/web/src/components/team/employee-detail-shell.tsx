@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Badge, Button, Input } from "@werkstattos/ui";
 import { Can } from "@/components/auth/Can";
 import { employeeBadgePdfUrl } from "@/lib/team/api";
+import { RecordHeader } from "@/components/layout/record-header";
+import { formatDeDate } from "@/lib/format-date";
 import {
   useApproveAvailability,
   useCreateAvailability,
@@ -54,39 +55,28 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
   }
 
   if (isError || !employee) {
-    return <p className="text-sm text-red-600">Mitarbeiter nicht gefunden.</p>;
+    return <h1 className="text-xl font-extrabold text-red-700">Mitarbeiter nicht gefunden.</h1>;
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/team" className="text-sm text-brand-700 hover:underline">
-          ← Team
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold text-slate-900">{employee.display_name}</h1>
-            <p className="text-sm text-slate-600">
-              {employee.user_email ?? "Kein Benutzerkonto verknüpft"}
-            </p>
-          </div>
-          <Badge variant={employee.active ? "secondary" : "outline"} shape="rounded">
-            {employee.active ? "Aktiv" : "Inaktiv"}
-          </Badge>
-        </div>
-      </div>
+      <RecordHeader
+        title={employee.display_name}
+        badge={<Badge variant={employee.active ? "success" : "secondary"}>{employee.active ? "Aktiv" : "Inaktiv"}</Badge>}
+        facts={[employee.user_email ?? "Kein Benutzerkonto verknüpft"]}
+      />
 
-      <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 rounded-xl bg-white p-4 md:grid-cols-2">
         <div>
           <h2 className="font-semibold text-slate-900">Stammdaten</h2>
           <dl className="mt-3 space-y-2 text-sm">
             <div>
               <dt className="text-slate-500">Wochenstunden</dt>
-              <dd>{employee.weekly_hours ?? "—"}</dd>
+              <dd>{employee.weekly_hours ?? "–"}</dd>
             </div>
             <div>
               <dt className="text-slate-500">Eintritt</dt>
-              <dd>{employee.employment_start ?? "—"}</dd>
+              <dd>{employee.employment_start ?? "–"}</dd>
             </div>
             <div>
               <dt className="text-slate-500">Farbe Plantafel</dt>
@@ -95,7 +85,7 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
                   className="inline-block h-4 w-4 rounded-full"
                   style={{ backgroundColor: employee.color ?? "#94a3b8" }}
                 />
-                {employee.color ?? "—"}
+                {employee.color ?? "–"}
               </dd>
             </div>
           </dl>
@@ -107,9 +97,10 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
               <h3 className="text-sm font-semibold text-slate-900">Kiosk-PIN</h3>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Input
+                  aria-label="Neue Kiosk-PIN"
                   className="min-h-11 max-w-[160px]"
                   inputMode="numeric"
-                  placeholder="4–6 Ziffern"
+                  placeholder="4 bis 6 Ziffern"
                   value={pinInput}
                   onChange={(event) => setPinInput(event.target.value)}
                 />
@@ -121,7 +112,7 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
                   PIN setzen
                 </Button>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[13px] text-slate-500">
                 {employee.has_pin ? "PIN ist hinterlegt." : "Noch kein PIN gesetzt."}
               </p>
             </div>
@@ -132,7 +123,7 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
                 href={employeeBadgePdfUrl(employee.id)}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-medium text-white"
+                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-600 bg-brand-500 px-4 text-sm font-medium text-slate-900"
               >
                 Badge PDF
               </a>
@@ -152,7 +143,7 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
         </Can>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <section className="rounded-xl bg-white p-4">
         <h2 className="font-semibold text-slate-900">Qualifikationen</h2>
         <div className="mt-3 space-y-2">
           {(employee.qualifications ?? []).length === 0 ? (
@@ -165,7 +156,7 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
               >
                 <div>
                   <p className="font-medium text-slate-900">{qualification.label}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[13px] text-slate-500">
                     {qualification.expires_at
                       ? `Gültig bis ${qualification.expires_at}`
                       : "Ohne Ablaufdatum"}
@@ -179,7 +170,6 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
                         ? "warning"
                         : "secondary"
                     }
-                    shape="rounded"
                   >
                     {expiryLabel(qualification.expiry_status)}
                   </Badge>
@@ -199,9 +189,10 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
         </div>
 
         <Can permission="employees.manage">
-          <div className="mt-4 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
             <select
-              className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm"
+              aria-label="Art der Qualifikation"
+              className="min-h-11 rounded-lg border border-slate-400 px-3 text-sm"
               value={qualType}
               onChange={(event) => {
                 const preset = QUALIFICATION_PRESETS.find((item) => item.type === event.target.value);
@@ -216,11 +207,13 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
               ))}
             </select>
             <Input
+              aria-label="Bezeichnung"
               className="min-h-11"
               value={qualLabel}
               onChange={(event) => setQualLabel(event.target.value)}
             />
             <Input
+              aria-label="Gültig bis"
               className="min-h-11"
               type="date"
               value={qualExpires}
@@ -243,7 +236,7 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
         </Can>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <section className="rounded-xl bg-white p-4">
         <h2 className="font-semibold text-slate-900">Abwesenheiten</h2>
         <div className="mt-3 space-y-2">
           {(employee.availabilities ?? []).length === 0 ? (
@@ -256,13 +249,13 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
               >
                 <div>
                   <p className="font-medium text-slate-900">{availability.kind_label}</p>
-                  <p className="text-xs text-slate-500">
-                    {availability.starts_on} – {availability.ends_on}
+                  <p className="text-[13px] text-slate-500">
+                    {formatDeDate(availability.starts_on)} bis {formatDeDate(availability.ends_on)}
                     {availability.note ? ` · ${availability.note}` : ""}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={availability.is_approved ? "secondary" : "warning"} shape="rounded">
+                  <Badge variant={availability.is_approved ? "secondary" : "warning"}>
                     {availability.is_approved ? "Genehmigt" : "Offen"}
                   </Badge>
                   <Can permission="employees.manage">
@@ -283,9 +276,10 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
         </div>
 
         <Can permission="employees.manage">
-          <div className="mt-4 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-5">
             <select
-              className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm"
+              aria-label="Grund der Abwesenheit"
+              className="min-h-11 rounded-lg border border-slate-400 px-3 text-sm"
               value={absenceKind}
               onChange={(event) => setAbsenceKind(event.target.value as AvailabilityKind)}
             >
@@ -296,18 +290,21 @@ export function EmployeeDetailShell({ employeeId }: EmployeeDetailShellProps) {
               ))}
             </select>
             <Input
+              aria-label="Abwesend von"
               className="min-h-11"
               type="date"
               value={absenceStart}
               onChange={(event) => setAbsenceStart(event.target.value)}
             />
             <Input
+              aria-label="Abwesend bis"
               className="min-h-11"
               type="date"
               value={absenceEnd}
               onChange={(event) => setAbsenceEnd(event.target.value)}
             />
             <Input
+              aria-label="Notiz"
               className="min-h-11"
               placeholder="Notiz"
               value={absenceNote}

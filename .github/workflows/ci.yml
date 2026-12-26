@@ -160,6 +160,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Finalising an invoice renders its PDF; the golden path needs it.
+      gotenberg:
+        image: gotenberg/gotenberg:8
+        ports:
+          - 3100:3000
+        options: >-
+          --health-cmd "curl -f http://localhost:3000/health"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 

@@ -45,20 +45,20 @@ export function BillingStatusBanner() {
     tone = "red";
   } else if (automationBlocked) {
     message =
-      "Automatisierungs-Limit erreicht — geplante Nachrichten sind pausiert, bis Sie upgraden.";
+      "Das Kontingent für automatische Nachrichten ist erreicht. Geplante Nachrichten ruhen, bis Sie den Tarif erweitern.";
     tone = "red";
   } else if (automationWarn) {
-    message = "Sie haben 80 % Ihres Automatisierungs-Kontingents verbraucht.";
+    message = "Sie haben 80 % Ihres Kontingents für automatische Nachrichten verbraucht.";
   } else if (trialingSoon) {
     message = "Ihre Testphase endet bald. Wählen Sie einen Plan, um weiterzuarbeiten.";
   }
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3 text-sm ${
+      className={`flex flex-wrap items-center justify-between gap-3 px-[clamp(16px,2.4vw,36px)] py-2.5 text-sm font-medium ${
         tone === "red"
-          ? "border-red-200 bg-red-50 text-red-900"
-          : "border-amber-200 bg-amber-50 text-amber-900"
+          ? "bg-red-100 text-red-900"
+          : "bg-amber-100 text-amber-900"
       }`}
     >
       <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export function BillingStatusBanner() {
           className={`inline-flex min-h-9 items-center justify-center rounded-lg px-3 text-sm font-medium ${
             tone === "red"
               ? "bg-red-600 text-white hover:bg-red-700"
-              : "border border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+              : "bg-white text-amber-900 hover:bg-amber-50"
           }`}
         >
           Abrechnung öffnen

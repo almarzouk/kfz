@@ -1,76 +1,123 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Button, Input } from "@werkstattos/ui";
+import { Button, Select } from "@werkstattos/ui";
+import { SlotPicker, slotDay, slotRange, slotTime, type BookingService, type BookingSlot } from "@/components/booking/slot-picker";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { apiFetchEnvelope } from "@/lib/api";
-import { usePortalSession } from "@/lib/portal/hooks";
-
-type Service = { id: string; name: string; duration_minutes: number };
-type Slot = { starts_at: string; resource_id: string; resource_name: string };
+import { usePortalSession, usePortalVehicles } from "@/lib/portal/hooks";
 
 export default function PortalBookingPage() {
   const { data: session } = usePortalSession();
-  const [services, setServices] = useState<Service[]>([]);
-  const [slots, setSlots] = useState<Slot[]>([]);
+  const signedIn = Boolean(session?.authenticated);
+  const { data: vehicles } = usePortalVehicles();
   const [serviceId, setServiceId] = useState("");
-  const [slot, setSlot] = useState<Slot | null>(null);
+  const [slot, setSlot] = useState<BookingSlot | null>(null);
   const [vehicleId, setVehicleId] = useState("");
-  const [done, setDone] = useState(false);
+  const [state, setState] = useState<"open" | "sending" | "done" | "failed">("open");
 
-  if (session?.authenticated && services.length === 0) {
-    void apiFetchEnvelope<Service[]>("/portal/booking/services").then((envelope) => setServices(envelope.data));
-  }
-
-  async function loadSlots(id: string) {
-    setServiceId(id);
-    const from = new Date().toISOString();
-    const to = new Date(Date.now() + 7 * 86400000).toISOString();
-    const envelope = await apiFetchEnvelope<Slot[]>(
-      `/portal/booking/slots?service_id=${id}&from=${from}&to=${to}`,
-    );
-    setSlots(envelope.data);
-  }
+  const services = useQuery({
+    queryKey: ["portal", "booking", "services"],
+    queryFn: () => apiFetchEnvelope<BookingService[]>("/portal/booking/services").then((envelope) => envelope.data),
+    enabled: signedIn,
+  });
+  const slots = useQuery({
+    queryKey: ["portal", "booking", "slots", serviceId],
+    queryFn: () =>
+      apiFetchEnvelope<BookingSlot[]>(`/portal/booking/slots?service_id=${serviceId}&${slotRange()}`).then(
+        (envelope) => envelope.data,
+      ),
+    enabled: signedIn && Boolean(serviceId),
+  });
 
   async function book() {
     if (!slot) return;
-    await apiFetchEnvelope("/portal/booking", {
-      method: "POST",
-      body: JSON.stringify({
-        bookable_service_id: serviceId,
-        starts_at: slot.starts_at,
-        resource_id: slot.resource_id,
-        vehicle_id: vehicleId || undefined,
-      }),
-    });
-    setDone(true);
+    setState("sending");
+
+    try {
+      await apiFetchEnvelope("/portal/booking", {
+        method: "POST",
+        body: JSON.stringify({
+          bookable_service_id: serviceId,
+          starts_at: slot.starts_at,
+          resource_id: slot.resource_id,
+          vehicle_id: vehicleId || undefined,
+        }),
+      });
+      setState("done");
+    } catch {
+      setState("failed");
+    }
   }
 
-  if (!session?.authenticated) return null;
+  if (!signedIn) return null;
 
   return (
-    <PortalShell branding={session.branding}>
-      <div className="mx-auto max-w-lg space-y-4 px-4 py-8">
-        <h1 className="text-xl font-semibold">Termin buchen</h1>
-        {done ? (
-          <p className="text-sm text-green-700">Termin wurde gebucht.</p>
+    <PortalShell branding={session?.branding}>
+      <div className="portal-main">
+        <h1>Termin buchen</h1>
+        {state === "done" && slot ? (
+          <p role="status" className="mycar-none mt-6">
+            Termin wurde gebucht: {slotDay(slot.starts_at)} um {slotTime(slot.starts_at)} Uhr.
+          </p>
         ) : (
-          <>
-            <select className="w-full rounded-lg border px-3 py-2" onChange={(e) => void loadSlots(e.target.value)}>
-              <option value="">Leistung wählen…</option>
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
-            <select className="w-full rounded-lg border px-3 py-2" onChange={(e) => setSlot(slots[Number(e.target.value)] ?? null)}>
-              <option value="">Zeit wählen…</option>
-              {slots.map((s, i) => (
-                <option key={s.starts_at} value={i}>{new Date(s.starts_at).toLocaleString("de-DE")}</option>
-              ))}
-            </select>
-            <Input placeholder="Fahrzeug-ID (optional)" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} />
-            <Button onClick={() => void book()}>Buchen</Button>
-          </>
+          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
+            <div className="space-y-5 rounded-xl bg-white p-6">
+              <label className="block space-y-2 font-semibold">
+                <span>Was ist zu tun?</span>
+                <Select
+                  value={serviceId}
+                  onChange={(event) => {
+                    setServiceId(event.target.value);
+                    setSlot(null);
+                  }}
+                >
+                  <option value="">Leistung wählen…</option>
+                  {services.data?.map((service) => (
+                    <option key={service.id} value={service.id}>
+                      {service.name}, {service.duration_minutes} Min.
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="block space-y-2 font-semibold">
+                <span>Für welches Auto?</span>
+                <Select value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>
+                  <option value="">Noch offen</option>
+                  {vehicles?.map((vehicle) => (
+                    <option key={vehicle.id} value={vehicle.id}>
+                      {vehicle.plate}, {[vehicle.brand, vehicle.model].filter(Boolean).join(" ")}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <Button size="lg" className="w-full" disabled={!slot || state === "sending"} onClick={() => void book()}>
+                {slot ? `${slotTime(slot.starts_at)} Uhr buchen` : "Erst eine Zeit wählen"}
+              </Button>
+              {state === "failed" ? (
+                <p role="alert" className="text-sm font-semibold text-red-700">
+                  Die Buchung hat nicht geklappt. Vielleicht war die Zeit gerade weg, bitte eine andere wählen.
+                </p>
+              ) : null}
+            </div>
+
+            <div className="rounded-xl bg-white p-6">
+              <SlotPicker
+                slots={slots.data}
+                loading={slots.isLoading}
+                hint={
+                  serviceId
+                    ? null
+                    : services.data && services.data.length === 0
+                      ? "Die Werkstatt bietet gerade keine Online-Termine an."
+                      : "Die freien Zeiten der nächsten sieben Tage erscheinen hier, sobald die Leistung feststeht."
+                }
+                value={slot}
+                onChange={setSlot}
+              />
+            </div>
+          </div>
         )}
       </div>
     </PortalShell>

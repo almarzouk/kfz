@@ -295,12 +295,6 @@ parameters:
 			path: app/Domain/Dashboard/DashboardQuery.php
 
 		-
-			message: '#^Method App\\Domain\\Dashboard\\DashboardQuery\:\:recentOrders\(\) should return list\<array\<string, mixed\>\> but returns array\<int, array\{id\: string, number\: string, status\: string, status_label\: string\|null, customer_name\: string\|null, vehicle_plate\: string\|null, vehicle_model\: string, gross_cents\: int, \.\.\.\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Domain/Dashboard/DashboardQuery.php
-
-		-
 			message: '#^Offset ''count'' on array\{label\: string, count\: int, open_cents\: int\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1

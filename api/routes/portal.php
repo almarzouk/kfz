@@ -10,6 +10,7 @@ use App\Http\Controllers\Portal\PortalMediaController;
 use App\Http\Controllers\Portal\PortalProfileController;
 use App\Http\Controllers\Portal\PortalSubscriptionController;
 use App\Http\Controllers\Portal\PortalVehicleController;
+use App\Http\Controllers\Portal\PortalVisitController;
 use App\Http\Controllers\SevenIoWebhookController;
 use App\Http\Middleware\AllowPreTenantLookups;
 use App\Http\Middleware\SetPortalContext;
@@ -28,6 +29,7 @@ Route::middleware(['auth:portal', SetPortalContext::class])->prefix('portal')->g
 
     Route::get('/dashboard', PortalDashboardController::class);
     Route::get('/vehicles', [PortalVehicleController::class, 'index']);
+    Route::get('/visits', PortalVisitController::class);
     Route::get('/vehicles/{vehicle}/timeline', [PortalVehicleController::class, 'timeline']);
     Route::get('/invoices', [PortalInvoiceController::class, 'index']);
     Route::get('/invoices/{billingDocument}/pdf', [PortalInvoiceController::class, 'pdf']);

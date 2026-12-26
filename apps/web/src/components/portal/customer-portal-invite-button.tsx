@@ -29,7 +29,7 @@ export function CustomerPortalInviteButton({ customerId, email }: CustomerPortal
       >
         {invite.isPending ? "Einladung wird gesendet…" : "Portal-Einladung senden"}
       </Button>
-      {url ? <p className="text-xs text-slate-500">Einladungslink: {url}</p> : null}
+      {url ? <p className="text-[13px] text-slate-500">Einladungslink: {url}</p> : null}
       {invite.error ? <p className="text-sm text-red-600">{invite.error.message}</p> : null}
     </div>
   );

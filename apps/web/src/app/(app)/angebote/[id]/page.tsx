@@ -8,10 +8,6 @@ export default async function QuoteDetailPage({ params }: PageProps) {
   const { id } = await params;
 
   return (
-    <BillingDocumentEditor
-      documentId={id}
-      basePath="/angebote"
-      listLabel="Angebote"
-    />
+    <BillingDocumentEditor documentId={id} />
   );
 }

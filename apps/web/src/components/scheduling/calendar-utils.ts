@@ -7,8 +7,7 @@ import {
   type AppointmentStatus,
 } from "@/lib/scheduling/types";
 
-export const SLOT_HEIGHT_PX = 44;
-export const RESOURCE_COLUMN_MIN_WIDTH = 160;
+export const SLOT_HEIGHT_PX = 36;
 
 export function startOfWeek(date: Date): Date {
   const copy = new Date(date);
@@ -102,38 +101,46 @@ export function formatGermanTimeRange(startsAt: string, endsAt: string): string 
   const time = (value: Date) =>
     value.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
-  return `${time(start)} – ${time(end)}`;
+  return `${time(start)} bis ${time(end)}`;
 }
 
-export const appointmentEventStyles: Record<
-  AppointmentStatus,
-  { container: string; accent: string }
-> = {
-  angefragt: {
-    container: "border-amber-200 bg-amber-50 text-amber-950",
-    accent: "bg-amber-400",
-  },
-  geplant: {
-    container: "border-sky-200 bg-sky-50 text-sky-950",
-    accent: "bg-sky-400",
-  },
-  bestaetigt: {
-    container: "border-brand-200 bg-brand-50 text-brand-950",
-    accent: "bg-brand-500",
-  },
-  erschienen: {
-    container: "border-emerald-200 bg-emerald-50 text-emerald-950",
-    accent: "bg-emerald-500",
-  },
-  no_show: {
-    container: "border-rose-200 bg-rose-50 text-rose-950 opacity-80",
-    accent: "bg-rose-500",
-  },
-  storniert: {
-    container: "border-slate-200 bg-slate-100 text-slate-500 line-through opacity-70",
-    accent: "bg-slate-400",
-  },
+/** Fill and marker of an appointment; the text on it is always ink. */
+export const appointmentTone: Record<AppointmentStatus, { background: string; mark: string }> = {
+  angefragt: { background: "#fdeeb8", mark: "#f2b600" },
+  geplant: { background: "#d6e7f3", mark: "#2f7cb0" },
+  bestaetigt: { background: "#ffdcc7", mark: "#ff5f0a" },
+  erschienen: { background: "#cdeadb", mark: "#1f8f5f" },
+  no_show: { background: "#f8d3cf", mark: "#c0281d" },
+  storniert: { background: "#dfe4e2", mark: "#66706c" },
 };
+
+type Laned = { appointment: Appointment; lane: number; lanes: number };
+
+/** Appointments that overlap share the width of their column. */
+export function assignLanes(appointments: Appointment[]): Laned[] {
+  const sorted = [...appointments].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const result: Laned[] = [];
+  let group: Laned[] = [];
+  let ends: string[] = [];
+
+  const close = () => {
+    for (const entry of group) entry.lanes = ends.length;
+    result.push(...group);
+    group = [];
+    ends = [];
+  };
+
+  for (const appointment of sorted) {
+    if (group.length && ends.every((end) => end <= appointment.starts_at)) close();
+    const free = ends.findIndex((end) => end <= appointment.starts_at);
+    const lane = free === -1 ? ends.length : free;
+    ends[lane] = appointment.ends_at;
+    group.push({ appointment, lane, lanes: 1 });
+  }
+  close();
+
+  return result;
+}
 
 export function gridHeightPx(): number {
   return slotLabels().length * SLOT_HEIGHT_PX;

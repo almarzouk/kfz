@@ -25,7 +25,7 @@ export function VehicleHuPanel({ vehicle }: VehicleHuPanelProps) {
   const huDue = vehicle.hu_due;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="rounded-xl bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold text-slate-900">Hauptuntersuchung (HU)</h2>

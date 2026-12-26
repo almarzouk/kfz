@@ -17,7 +17,8 @@ Route::middleware([AllowPreTenantLookups::class, AuthenticateKioskStation::class
     Route::post('/events/sync', [KioskController::class, 'sync']);
 });
 
-Route::middleware(['auth:sanctum', SetTenantContext::class, EnsureTenantNotSuspended::class])->group(function (): void {
+// Managed from the staff web app, so these need its session (the `api` group reads it).
+Route::middleware(['api', 'auth:sanctum', SetTenantContext::class, EnsureTenantNotSuspended::class])->group(function (): void {
     Route::get('/stations', [KioskStationController::class, 'index']);
     Route::post('/stations', [KioskStationController::class, 'store']);
     Route::post('/stations/{kioskStation}/revoke', [KioskStationController::class, 'revoke']);
