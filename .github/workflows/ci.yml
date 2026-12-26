@@ -82,7 +82,9 @@ jobs:
           REDIS_CLIENT: predis
 
       - name: Run quality gates
-        run: composer quality
+        run: |
+          set -o pipefail
+          composer quality 2>&1 | tee "$RUNNER_TEMP/quality.log"
         env:
           DB_CONNECTION: pgsql
           DB_HOST: 127.0.0.1
@@ -92,6 +94,12 @@ jobs:
           DB_PASSWORD: werkstattos
           REDIS_HOST: 127.0.0.1
           REDIS_CLIENT: predis
+
+      - name: Name the failed checks
+        if: failure()
+        run: |
+          sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/quality.log" \
+            | grep -E "FAILED|Failed asserting|exceeded the timeout|\[ERROR\]|Line .*:" | head -10 | sed 's/^ */::error::/' || true
 
       - name: Validate EN16931 e-invoices (ZUGFeRD)
         run: ./vendor/bin/pest tests/Feature/Billing/EInvoiceTest.php
