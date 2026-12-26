@@ -203,6 +203,8 @@ jobs:
           # No MinIO in CI: keep uploads and documents on the local disk.
           sed -i 's/^FILESYSTEM_DISK=.*/FILESYSTEM_DISK=local/' .env
           echo "DOCUMENTS_DISK_DRIVER=local" >> .env
+          # The API that Playwright starts later reads only .env, not the variables of this step.
+          sed -i 's/^DB_DATABASE=.*/DB_DATABASE=werkstattos_test/' .env
           php artisan key:generate --ansi
           php artisan migrate --force
           php artisan db:seed --force
